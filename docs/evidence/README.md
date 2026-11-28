@@ -1,0 +1,11 @@
+# Infinite evidence pack
+
+The evidence pack is the chronological record of how Infinite was understood, planned, built, tested, reviewed, documented, shipped, and automated. It lets someone trace each stage to its deliverables, checks, and outstanding decisions.
+
+At each stage close, add a numbered Markdown entry in this directory, such as `02-plan.md`, and link it below. Keep prior entries as a record of what was known at the time. If a later stage changes a decision, link the earlier entry from the new one.
+
+Each entry includes the stage and date, work completed, Codex capabilities and available model identification, links to deliverables or verification artifacts, and any limitations or follow-up decisions. Record actual results and distinguish them from proposed targets. Use synthetic examples. Keep credentials, real user data, and confidential material out of evidence.
+
+## Stage entries
+
+- [01 · Understand](01-understand.md)
