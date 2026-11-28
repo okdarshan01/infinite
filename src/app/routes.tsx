@@ -1,0 +1,113 @@
+import { HashRouter, Link, Navigate, Route, Routes } from 'react-router';
+import {
+  BackupScreen,
+  CoachSettingsScreen,
+  SettingsScreen,
+} from '../features/settings/settings-screen';
+import { Icon } from '../shared/ui/icons';
+import type { IconName } from '../shared/ui/icons';
+import { Card, EmptyState } from '../shared/ui/surfaces';
+import { ToastProvider } from '../shared/ui/toast';
+import { Onboarding } from './onboarding';
+import { PwaUpdates } from './pwa-updates';
+import { detailRoutes, searchSection, workspaceSections } from './sections';
+import type { Section } from './sections';
+import { useSettings } from './settings-context';
+import { Shell } from './shell';
+import styles from './routes.module.css';
+
+function PlannedPage({ section }: { section: Section }) {
+  return (
+    <Card className={styles.stage}>
+      <EmptyState
+        title={section.title}
+        description={section.description}
+        icon={<Icon name={section.icon} size={23} />}
+      />
+      <div aria-hidden="true" className={styles.illustration}>
+        <div className={styles.paperBack} />
+        <div className={styles.paper}>
+          <Icon name={section.icon} size={38} />
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function MissingRecord({
+  label,
+  list,
+  icon,
+}: {
+  label: string;
+  list: string;
+  icon: IconName;
+}) {
+  return (
+    <Card>
+      <EmptyState
+        title="This item isn’t available"
+        description={label + ' records will be available in a later milestone.'}
+        icon={<Icon name={icon} />}
+        action={<Link to={list}>Back to the section</Link>}
+      />
+    </Card>
+  );
+}
+
+function NotFound() {
+  return (
+    <Card>
+      <EmptyState
+        title="We couldn’t find that page"
+        description="The address may have changed. Return to Notes to continue."
+        icon={<Icon name="info" />}
+        action={<Link to="/notes">Go to Notes</Link>}
+      />
+    </Card>
+  );
+}
+
+function Start() {
+  const { workspace } = useSettings();
+  return (
+    <Navigate replace to={workspace.onboarded ? '/notes' : '/onboarding'} />
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <HashRouter>
+      <ToastProvider>
+        <Routes>
+          <Route path="/" element={<Start />} />
+          <Route path="/onboarding" element={<Onboarding />} />
+          <Route element={<Shell />}>
+            {[...workspaceSections, searchSection].map((section) => (
+              <Route
+                path={section.path}
+                key={section.path}
+                element={<PlannedPage section={section} />}
+              />
+            ))}
+            {detailRoutes.map(({ path, ...route }) => (
+              <Route
+                path={path}
+                key={path}
+                element={<MissingRecord {...route} />}
+              />
+            ))}
+            <Route path="/settings" element={<SettingsScreen />} />
+            <Route path="/settings/backup" element={<BackupScreen />} />
+            <Route path="/settings/coach" element={<CoachSettingsScreen />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+        <PwaUpdates />
+      </ToastProvider>
+    </HashRouter>
+  );
+}
