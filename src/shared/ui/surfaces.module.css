@@ -1,0 +1,83 @@
+.card {
+  padding: var(--space-6);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.card:has(a:hover),
+.card:has(a:focus-visible) {
+  border-color: var(--control-border);
+}
+
+.card[data-selected] {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+
+.card[data-unavailable] {
+  color: var(--ink-muted);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.empty p {
+  max-inline-size: 49ch;
+  color: var(--ink-secondary);
+}
+
+.medallion {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+  margin-block-end: var(--space-1);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-card);
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.action {
+  margin-block-start: var(--space-2);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  font: var(--weight-display) 1.5rem / 1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.logo svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.skeleton {
+  display: grid;
+  inline-size: min(100%, 27rem);
+  gap: var(--space-3);
+}
+
+.skeleton span {
+  display: block;
+  block-size: 1rem;
+  border-radius: var(--radius-inline);
+  background: var(--accent-wash);
+}
+
+.skeleton span:first-child {
+  inline-size: 60%;
+  block-size: 1.375rem;
+}
+
+.skeleton span:last-child {
+  inline-size: 80%;
+}

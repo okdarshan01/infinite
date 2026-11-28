@@ -1,0 +1,35 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-block-end: 1px solid var(--divider);
+}
+
+.list button {
+  min-block-size: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.list button:hover:not(:disabled),
+.list button:active:not(:disabled) {
+  background: var(--accent-wash);
+}
+
+.list button[aria-selected='true'] {
+  color: var(--accent);
+  border-block-end-color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+.list button:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.panel {
+  margin-block-start: var(--space-4);
+}
