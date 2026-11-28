@@ -25,6 +25,39 @@ At the end of every stage, append an entry to the evidence pack in `docs/evidenc
 - Ship every feature with tests that cover its primary workflow and meaningful failure cases.
 - Prefer few dependencies. For each new dependency, explain its purpose, why existing options are insufficient, and its impact on maintenance in the PR.
 
+## Stack and source layout
+
+- Use Vite, React, strict TypeScript, React Router hash routes, and Dexie over IndexedDB. Use TipTap for notes and `pdfjs-dist` with a local worker for reading. Use plain CSS, CSS variables, CSS Modules, and self-hosted fonts.
+- Use `vite-plugin-pwa` for the installable offline shell and `@zip.js/zip.js` for backups. Host the static build on GitHub Pages. Begin GitHub Actions CI on the first Build PR.
+- Use Vitest and Testing Library for unit and component tests, Playwright and axe for browser checks, and ESLint and Prettier for source checks. All coach tests use a mock provider and synthetic data.
+- Keep routing and the shell in `src/app/`, workflows in `src/features/`, Dexie and migrations in `src/db/`, and backup codecs in `src/backup/`. Keep shared primitives and utilities in `src/shared/` and design tokens in `src/styles/`. Put static assets in `public/`, browser tests and synthetic data in `tests/`, workflows in `.github/workflows/`, and documentation in `docs/`.
+
+See the [architecture](docs/architecture.md) and [decision records](docs/adr/README.md).
+
+## Commands and checks
+
+Set up these commands in the first Build milestone. Run them from the repository root after the Build scaffold exists.
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install the locked dependencies with the pinned Node LTS version. |
+| `npm run dev` | Start the Vite development server. |
+| `npm run format:check`, `npm run lint`, `npm run typecheck` | Check Prettier, ESLint, and strict TypeScript. |
+| `npm run test:unit` | Run Vitest unit and Testing Library component tests once. |
+| `npm run build`, `npm run preview` | Build and serve the static production output locally. |
+| `npx playwright install chromium`, `npm run test:e2e` | Install the browser and run production-build Playwright tests, including axe checks. |
+
+PR CI runs formatting, lint, strict types, unit and component tests, the production build, and Playwright checks. Run the relevant checks locally before opening a PR. During Test, also verify release workflows in current desktop Chrome and Edge.
+
+## Definition of Done
+
+- The feature meets its story acceptance criteria through the normal entry point and handles supported existing data.
+- Required tests pass, including relevant failure states, migrations, offline behavior, and local data recovery. CI is green and no console errors occur in verified workflows.
+- Keyboard navigation, focus, screen-reader labels, both themes, and applicable empty, loading, and error states work. Verify privacy boundaries and use synthetic data throughout.
+- The PR explains behavior, dependencies, and verification. Update affected documentation and link evidence. Resolve known defects in the shipped scope before release.
+
+Use the [backlog checklist](docs/backlog.md#bug-prevention-checklist) on each applicable story.
+
 ## UX principles
 
 - Use a restrained, classic palette, serif display type, a clean sans-serif body, and generous spacing.

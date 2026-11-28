@@ -9,3 +9,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 ## Stage entries
 
 - [01 · Understand](01-understand.md)
+- [02 · Plan](02-plan.md)

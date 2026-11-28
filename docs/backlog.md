@@ -1,0 +1,64 @@
+# Infinite Build backlog
+
+[Milestones](02-plan.md#four-week-milestone-plan) · [Architecture](architecture.md) · [Design system](design-system.md)
+
+Sizes are solo Build timeboxes including tests. S is half a day, M is one day, and L is one and a half days. B1, B2, B3, and B4 allocate 5, 5, 4.5, and 2 days respectively, with half a day left for B3 integration. Recheck estimates after the PDF and backup spikes. The final three working days remain reserved for release stages.
+
+## Epic · Foundation
+
+| Story | Milestone / size | Acceptance criteria | Required tests |
+| --- | --- | --- | --- |
+| F1 · Scaffold and CI | B1 / L | The first PR adds npm scripts, strict TypeScript, format and lint checks, Vitest, and a production build smoke test. GitHub Actions runs all checks and Playwright on pull requests. | Verify a passing CI run, a deliberate failing check on the feature branch, and the production Playwright smoke test. |
+| F2 · Navigation and themes | B1 / L | The shell has a labeled, responsive navigation with visible focus, current-route state, and missing-route recovery. Light, Dark, and System apply across the shell and persist. | Component tests for navigation and theme behavior. Playwright keyboard and narrow-layout tests. Axe in both themes. |
+| F3 · Local workspace and first run | B1 / M | A new workspace opens onboarding and offers Start writing and Restore a backup. Start writing lands in the Notes area and preserves a requested deep link through onboarding when appropriate. Opening storage with existing data uses that workspace. | Unit tests for initial schema and defaults. Playwright fresh-profile and reopen flows. Simulate storage failure. Complete note and restore targets in N1 and D3. |
+| F4 · Install and offline | B1 / M | A repository-subpath build supports direct hash links, an installable manifest, and offline reload after caching. Updates activate after pending edits are saved. | Playwright subpath reload and offline smoke test. Verify manifest scope and an update using two production builds. Manually confirm installability in Chrome and Edge. |
+
+## Epic · Reading, notes, and goals
+
+| Story | Milestone / size | Acceptance criteria | Required tests |
+| --- | --- | --- | --- |
+| N1 · Write and link a note | B2 / L | Create a note from the shell or Notes, format it with the supported marks and lists, optionally link a goal, and see honest save status. The note reopens with the same content. Deleting it requires confirmation. | Component tests for toolbar labels and save states. Unit tests for document schema, save conflict, and goal link. Playwright create, edit, reload, delete, and offline edit. Observe the first-note timing task. |
+| N2 · Set a goal | B2 / S | Create or edit a titled goal with a local due date. Complete and reopen it. Goal detail shows linked notes, and adds habits when P1 is available. | Unit tests for status and date rules. Playwright create, edit, and reopen a goal with linked content. |
+| N3 · Import and read a PDF | B2 / L | An unencrypted text PDF within the limit opens locally with page and zoom controls. Unsupported, oversize, and quota-failing files leave the existing library intact. Removing a PDF confirms the action and reclaims its bytes. | Unit tests for metadata and blob transactions. Playwright read, reload offline, and handle unsupported input. Measure 20 MB first-page time and test deletion and renderer cleanup. |
+| N4 · Convert a highlight | B2 / L | Save a pointer selection or keyboard-selected text range and create one note containing the quote with a source link. Repeating the command reopens that note. After source removal, the note retains the title, page, and excerpt. | Unit tests for anchors, deduplication, and deletion fallback. Playwright highlight, send to note, follow the source link, and repeat using the keyboard text panel. |
+
+## Epic · Progress and review
+
+| Story | Milestone / size | Acceptance criteria | Required tests |
+| --- | --- | --- | --- |
+| P1 · Log habits and view streaks | B3 / M | Add and edit named habits in one sheet, link a goal, toggle check-ins, and correct earlier dates. Show the current streak without counting future days. | Unit tests for streak boundaries, daylight-saving dates, uniqueness, and corrections. Playwright add, toggle, and reload offline. |
+| P2 · Use the weekly calendar | B3 / S | Browse Monday-start weeks and select a day. Show due goals, check-ins, and single-day study entries. Allow study entries to be created, edited, or deleted. | Unit tests for week-date mapping and projections. Playwright browse weeks and manage one entry in desktop and narrow layouts. |
+| P3 · Save a weekly review | B3 / S | For a chosen week, show the linked activity defined in the data model. Save and reopen a reflection and one next action. Corrections update the summary while preserving the reflection. | Unit tests for week filtering and linkage. Playwright run the goal, highlight note, and habit workflow through a saved review and reload. |
+
+## Epic · Find and recover
+
+| Story | Milestone / size | Acceptance criteria | Required tests |
+| --- | --- | --- | --- |
+| D1 · Search across the workspace | B3 / S | Search locally across the fields listed in the MVP. Group matches, open the matching record, show useful copy for zero results, and keep query text out of URLs. | Unit tests for match normalization and grouping. Playwright search and follow deep links offline. Measure warm search on the synthetic corpus. |
+| D2 · Use the command palette | B3 / S | Open with Ctrl+K, Cmd+K, or the launcher. Filter commands, navigate with keys, create a note, and close with focus restoration. | Testing Library keyboard and focus tests. Playwright use navigation and New note commands from different routes. Axe on the open overlay. |
+| D3 · Export and restore a backup | B3 / L | Export one versioned workspace with its PDFs and restore it after validation and confirmation. Offer a current-workspace export before replacement. Report progress and leave the workspace accessible on cancel, quota failure, or interruption. | Unit tests for format and reference validation, version rejection, and size limits. Playwright round-trip PDF bytes, links, and records, attempt a corrupt restore, test a concurrent tab and interrupted confirmation, and verify a large streamed backup. |
+
+## Epic · Growth Coach and integration
+
+| Story | Milestone / size | Acceptance criteria | Required tests |
+| --- | --- | --- | --- |
+| C1 · Offline prompts and human help | B4 / S | Show practical prompts, a transient local reflection draft, and a persistent help entry. For detected crisis language, surface reviewed human-help guidance and prevent a provider call. Show guidance while offline and when no region or key is selected. | Unit tests for direct and indirect crisis phrases, everyday study language, and regional fallback. Playwright initial use, no key, offline help, and zero requests. |
+| C2 · Settings, consent, and streaming | B4 / M | Allow provider setup in the gated experience. The key remains in tab memory, each category starts off, and the preview enumerates the exact content and endpoint. The mock streams, stops, and reports failure. Clear chat removes local history. | Unit tests for context filters, confirmation invalidation, endpoint checks, SSE chunking, cancellation, and storage exclusions. Playwright with the mock for success, retry, stop, and provider change. |
+| C3 · Integrate the release candidate | B4 / S | All planned modules can be reached from their documented entry points. The public build exposes offline coaching and explains live availability. Verify the CI artifact, backup progress, and the connected workflow with no network access after precache. | Run CI, a production network capture, all-mode axe smoke tests, and the connected-workflow Playwright check. Record whether the live gate has enough evidence for reconsideration. |
+
+## Definition of Done
+
+- The story meets its acceptance criteria through its normal entry point and stays within the MVP.
+- Required tests pass, including failure cases and supported existing data. The branch passes formatting, lint, strict type checking, unit and component tests, production build, and relevant Playwright and axe checks.
+- Primary actions work with keyboard and assistive technology, including focus and status feedback. Review both themes and narrow layouts.
+- Offline and storage behavior is verified. No workspace content leaves the browser without the approved coach flow.
+- The feature PR describes the change, dependencies, and verification. Link relevant evidence and document visible or operational changes.
+- Resolve known defects within the shipped scope and recheck the fix before release.
+
+## Bug-prevention checklist
+
+- Check empty, loading, success, error, disabled, and recovery states. Remove controls without an action and preserve pending input on recoverable failures.
+- Exercise first run, reload, offline use after precache, service-worker update, and online-only coach behavior.
+- Use the keyboard for the entire workflow, including dialogs, focus return, editor, and PDF text selection. Verify screen-reader labels and announcements.
+- Verify the local dates, persistence, links, and migrations of existing records. Test concurrent edits, failed saves, quota, corrupt imports, and interrupted restore where relevant.
+- Check permissions and outgoing requests, with synthetic data and mock credentials. Confirm zero console errors and no unhandled rejections in release workflows.
