@@ -6,12 +6,14 @@ Sizes are solo Build timeboxes including tests. S is half a day, M is one day, a
 
 ## Epic · Foundation
 
-| Story | Milestone / size | Acceptance criteria | Required tests |
-| --- | --- | --- | --- |
-| F1 · Scaffold and CI | B1 / L | The first PR adds npm scripts, strict TypeScript, format and lint checks, Vitest, and a production build smoke test. GitHub Actions runs all checks and Playwright on pull requests. | Verify a passing CI run, a deliberate failing check on the feature branch, and the production Playwright smoke test. |
-| F2 · Navigation and themes | B1 / L | The shell has a labeled, responsive navigation with visible focus, current-route state, and missing-route recovery. Light, Dark, and System apply across the shell and persist. | Component tests for navigation and theme behavior. Playwright keyboard and narrow-layout tests. Axe in both themes. |
-| F3 · Local workspace and first run | B1 / M | A new workspace opens onboarding and offers Start writing and Restore a backup. Start writing lands in the Notes area and preserves a requested deep link through onboarding when appropriate. Opening storage with existing data uses that workspace. | Unit tests for initial schema and defaults. Playwright fresh-profile and reopen flows. Simulate storage failure. Complete note and restore targets in N1 and D3. |
-| F4 · Install and offline | B1 / M | A repository-subpath build supports direct hash links, an installable manifest, and offline reload after caching. Updates activate after pending edits are saved. | Playwright subpath reload and offline smoke test. Verify manifest scope and an update using two production builds. Manually confirm installability in Chrome and Edge. |
+| Story | Status | Milestone / size | Acceptance criteria | Required tests |
+| --- | --- | --- | --- | --- |
+| F1 · Scaffold and CI | Implemented, hosted CI pending | B1 / L | The first PR adds npm scripts, strict TypeScript, format and lint checks, Vitest, and a production build smoke test. GitHub Actions runs all checks and Playwright on pull requests. | Verify a passing CI run, a deliberate failing check on the feature branch, and the production Playwright smoke test. |
+| F2 · Navigation and themes | Done | B1 / L | The shell has a labeled, responsive navigation with visible focus, current-route state, and missing-route recovery. Light, Dark, and System apply across the shell and persist. | Component tests for navigation and theme behavior. Playwright keyboard and narrow-layout tests. Axe in both themes. |
+| F3 · Local workspace and first run | Done | B1 / M | A new workspace opens onboarding and offers Start writing and Restore a backup. Start writing lands in the Notes area and preserves a requested deep link through onboarding when appropriate. Opening storage with existing data uses that workspace. | Unit tests for initial schema and defaults. Playwright fresh-profile and reopen flows. Simulate storage failure. Complete note and restore targets in N1 and D3. |
+| F4 · Install and offline | Done | B1 / M | A repository-subpath build supports direct hash links, an installable manifest, and offline reload after caching. Updates activate after pending edits are saved. | Playwright subpath reload and offline smoke test. Verify manifest scope and an update using two production builds. Manually confirm installability in Chrome and Edge. |
+
+See the [B1 verification record](evidence/03-build-m1.md).
 
 ## Epic · Reading, notes, and goals
 
