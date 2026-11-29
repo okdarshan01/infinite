@@ -11,3 +11,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 - [01 · Understand](01-understand.md)
 - [02 · Plan](02-plan.md)
 - [03 · Build milestone 1](03-build-m1.md)
+- [04 · Build milestone 2 · Notes](04-build-m2-notes.md)
