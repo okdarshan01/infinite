@@ -15,10 +15,10 @@ afterEach(async () => {
 });
 
 describe('workspace schema', () => {
-  it('opens v2 with the planned tables and local-first defaults', async () => {
+  it('opens v3 with the planned tables and local-first defaults', async () => {
     const db = freshDatabase();
     const settings = await new SettingsRepository(db).read();
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(3);
     expect(db.tables.map((table) => table.name)).toEqual([
       'workspaceGenerations',
       'deviceMeta',
@@ -93,6 +93,58 @@ describe('workspace schema', () => {
     expect(await database.noteFolders.toArray()).toEqual([]);
   });
 
+  it('adds Library defaults and indexes while keeping v2 metadata and anchors', async () => {
+    const name = 'infinite-v2-library-' + crypto.randomUUID();
+    const previous = new InfiniteDatabase(name, schemaVersions.slice(0, 2));
+    database = previous;
+    const {
+      workspace: { workspaceId },
+    } = await new SettingsRepository(previous).read();
+    await previous.table('libraryItems').add({
+      workspaceId,
+      itemId: 'guide',
+      title: 'Guide',
+      blobId: 'original',
+      lastPage: 2,
+      pageCount: 4,
+      byteLength: 10,
+      revision: 3,
+    });
+    await previous.table('highlights').add({
+      workspaceId,
+      itemId: 'guide',
+      highlightId: 'example',
+      page: 2,
+      quote: 'Example',
+      textRange: { start: 4, end: 11 },
+      revision: 2,
+    });
+    previous.close();
+    database = new InfiniteDatabase(name);
+    expect(
+      await database.libraryItems.get([workspaceId, 'guide']),
+    ).toMatchObject({
+      title: 'Guide',
+      lastPage: 2,
+      lastZoom: 'width',
+      status: 'reading',
+      progress: 50,
+      tagIds: [],
+      revision: 3,
+    });
+    expect(
+      await database.highlights
+        .where('[workspaceId+itemId]')
+        .equals([workspaceId, 'guide'])
+        .first(),
+    ).toMatchObject({
+      quote: 'Example',
+      textRange: { start: 4, end: 11 },
+      tone: 'sage',
+      revision: 2,
+    });
+  });
+
   it('runs and retains the result of a later transactional migration', async () => {
     const db = freshDatabase();
     const repository = new SettingsRepository(db);
@@ -103,7 +155,7 @@ describe('workspace schema', () => {
     database = new InfiniteDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 3,
+        version: 4,
         stores: { workspaceSettings: 'workspaceId, displayName' },
         upgrade: async (transaction) => {
           await transaction
@@ -113,7 +165,7 @@ describe('workspace schema', () => {
       },
     ]);
     const migrated = await new SettingsRepository(database).read();
-    expect(database.verno).toBe(3);
+    expect(database.verno).toBe(4);
     expect(migrated.workspace).toMatchObject({
       onboarded: true,
       displayName: 'River Vale',
@@ -129,7 +181,7 @@ describe('workspace schema', () => {
     const failed = new InfiniteDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 3,
+        version: 4,
         stores: {},
         upgrade: async (transaction) => {
           await transaction

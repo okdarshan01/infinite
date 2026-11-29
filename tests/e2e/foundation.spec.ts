@@ -413,8 +413,8 @@ test('reloads a deep link offline with a scoped manifest and same-origin assets'
   const manifest = await request.get('manifest.webmanifest');
   expect(manifest.ok()).toBe(true);
   expect(await manifest.json()).toMatchObject({
-    start_url: '/Infinite/',
-    scope: '/Infinite/',
+    start_url: '/infinite/',
+    scope: '/infinite/',
     display: 'standalone',
     icons: expect.arrayContaining([
       expect.objectContaining({ sizes: '192x192' }),

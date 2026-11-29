@@ -1,5 +1,54 @@
 import type { DocumentNode } from '../../db/models';
 
+export interface NotePdfSource {
+  label: string;
+  itemId?: string;
+  highlightId?: string;
+  page: number;
+  pdfTitle: string;
+  quote: string;
+}
+
+export function sourceHref(attrs: Record<string, unknown>) {
+  const { itemId, page, highlightId } = attrs;
+  if (
+    typeof itemId !== 'string' ||
+    !/^[a-z0-9_-]{1,100}$/i.test(itemId) ||
+    typeof page !== 'number' ||
+    !Number.isSafeInteger(page) ||
+    page < 1
+  )
+    return undefined;
+  const highlight =
+    typeof highlightId === 'string' && /^[a-z0-9_-]{1,100}$/i.test(highlightId)
+      ? '&highlight=' + encodeURIComponent(highlightId)
+      : '';
+  return (
+    '#/library/' + encodeURIComponent(itemId) + '?page=' + page + highlight
+  );
+}
+
+export function detachPdfSource(
+  document: DocumentNode,
+  itemId?: string,
+  highlightId?: string,
+): DocumentNode {
+  if (
+    document.type === 'pdfSource' &&
+    ((itemId && document.attrs?.itemId === itemId) ||
+      (highlightId && document.attrs?.highlightId === highlightId))
+  ) {
+    return { type: 'text', text: String(document.attrs?.label ?? '') };
+  }
+  if (!document.content?.length) return document;
+  const content = document.content.map((node) =>
+    detachPdfSource(node, itemId, highlightId),
+  );
+  return content.some((node, index) => node !== document.content?.[index])
+    ? { ...document, content }
+    : document;
+}
+
 export function emptyDocument(): DocumentNode {
   return { type: 'doc', content: [{ type: 'paragraph' }] };
 }
@@ -18,6 +67,23 @@ function inlineNodes(value: unknown): DocumentNode[] {
   return children(value).flatMap<DocumentNode>((raw) => {
     const node = asNode(raw);
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }];
+    if (node.type === 'pdfSource') {
+      const attrs = asNode(node.attrs);
+      if (typeof attrs.label !== 'string' || !attrs.label) return [];
+      return sourceHref(attrs)
+        ? [
+            {
+              type: 'pdfSource',
+              attrs: {
+                label: attrs.label,
+                itemId: attrs.itemId,
+                page: attrs.page,
+                highlightId: attrs.highlightId,
+              },
+            },
+          ]
+        : [{ type: 'text', text: attrs.label }];
+    }
     if (node.type !== 'text' || typeof node.text !== 'string' || !node.text)
       return [];
     const marks = [
@@ -99,6 +165,7 @@ export function paragraphsFromText(text: string): DocumentNode[] {
 export function plainTextOf(node: DocumentNode): string {
   if (node.type === 'text') return node.text ?? '';
   if (node.type === 'hardBreak') return '\n';
+  if (node.type === 'pdfSource') return String(node.attrs?.label ?? '');
   const separator =
     node.type === 'paragraph' || node.type === 'heading' ? '' : '\n';
   return (node.content ?? []).map(plainTextOf).join(separator);
@@ -107,7 +174,7 @@ export function plainTextOf(node: DocumentNode): string {
 export function appendDocument(
   previous: DocumentNode,
   blocks: readonly DocumentNode[],
-  source?: string,
+  source?: string | NotePdfSource,
 ): DocumentNode {
   const existing = normalizeDocument(previous).content ?? [];
   const body =
@@ -116,18 +183,37 @@ export function appendDocument(
     !existing[0].content?.length
       ? []
       : existing;
-  const label = source?.trim();
+  const label = typeof source === 'string' ? source.trim() : undefined;
   return normalizeDocument({
     type: 'doc',
     content: [
       ...body,
       ...blocks,
       ...(label ? paragraphsFromText('Source: ' + label) : []),
+      ...(source && typeof source !== 'string'
+        ? [
+            {
+              type: 'paragraph',
+              content: [
+                { type: 'text', text: 'Source: ' },
+                {
+                  type: 'pdfSource',
+                  attrs: {
+                    label: source.label,
+                    itemId: source.itemId,
+                    page: source.page,
+                    highlightId: source.highlightId,
+                  },
+                },
+              ],
+            },
+          ]
+        : []),
     ],
   });
 }
 
-function markdownText(text: string): string {
+export function markdownText(text: string): string {
   return text.replace(/([\\`*_[\]<>#!|.+-])/g, '\\$1');
 }
 
@@ -145,6 +231,11 @@ function markdownBlock(node: DocumentNode, indent = ''): string {
     );
   }
   if (node.type === 'hardBreak') return '  \n';
+  if (node.type === 'pdfSource') {
+    const label = markdownText(String(node.attrs?.label ?? ''));
+    const href = sourceHref(node.attrs ?? {});
+    return href ? '[' + label + '](' + href + ')' : label;
+  }
   if (node.type === 'doc')
     return body.map((block) => markdownBlock(block)).join('\n\n');
   if (node.type === 'heading') {

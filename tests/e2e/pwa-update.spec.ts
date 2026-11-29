@@ -7,7 +7,7 @@ import { extname, join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { build } from 'vite';
 
-const basePath = '/Infinite/';
+const basePath = '/infinite/';
 const contentTypes: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',

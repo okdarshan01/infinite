@@ -67,7 +67,44 @@ const schemaV2: SchemaVersion = {
   },
 };
 
-export const schemaVersions: readonly SchemaVersion[] = [schemaV1, schemaV2];
+const schemaV3: SchemaVersion = {
+  version: 3,
+  stores: {
+    libraryItems:
+      '[workspaceId+itemId], [workspaceId+addedAt], &[workspaceId+blobId], [workspaceId+contentHash]',
+    highlights:
+      '[workspaceId+highlightId], [workspaceId+itemId+page], [workspaceId+itemId]',
+  },
+  upgrade: async (transaction) => {
+    await transaction
+      .table<LibraryItem>('libraryItems')
+      .toCollection()
+      .modify((item) => {
+        item.lastZoom = 'width';
+        item.status =
+          item.lastPage > 1
+            ? item.lastPage === item.pageCount
+              ? 'finished'
+              : 'reading'
+            : 'to-read';
+        item.progress =
+          item.lastPage > 1
+            ? Math.round((item.lastPage / Math.max(item.pageCount, 1)) * 100)
+            : 0;
+        item.tagIds = [];
+      });
+    await transaction
+      .table<Highlight>('highlights')
+      .toCollection()
+      .modify({ tone: 'sage' });
+  },
+};
+
+export const schemaVersions: readonly SchemaVersion[] = [
+  schemaV1,
+  schemaV2,
+  schemaV3,
+];
 type EntityKey = [workspaceId: string, entityId: string];
 
 export class InfiniteDatabase extends Dexie {

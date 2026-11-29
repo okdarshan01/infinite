@@ -1,3 +1,4 @@
+import Dexie from 'dexie';
 import type { Table } from 'dexie';
 import type { InfiniteDatabase } from '../../db/database';
 import { database } from '../../db/instance';
@@ -16,6 +17,7 @@ import {
   normalizeDocument,
   plainTextOf,
 } from './note-document';
+import type { NotePdfSource } from './note-document';
 import { selectNotes } from './note-search';
 import type { NoteFilters } from './note-search';
 
@@ -129,11 +131,23 @@ export class NotesRepository {
     workspaceId: string,
     noteId: string,
     blocks: readonly DocumentNode[],
-    source?: string,
+    source?: string | NotePdfSource,
   ) {
     return this.change(workspaceId, noteId, undefined, (note) => {
       const bodyJson = appendDocument(note.bodyJson, blocks, source);
-      return { bodyJson, plainText: plainTextOf(bodyJson) };
+      const link =
+        typeof source === 'object' && !note.source
+          ? {
+              source: {
+                itemId: source.itemId,
+                pdfTitle: source.pdfTitle,
+                page: source.page,
+                quote: source.quote,
+              },
+              highlightId: source.highlightId,
+            }
+          : {};
+      return { bodyJson, plainText: plainTextOf(bodyJson), ...link };
     });
   }
 
@@ -416,6 +430,7 @@ export class NotesRepository {
       noteTags,
       goals,
     } = this.db;
+    if (Dexie.currentTransaction?.db === this.db) return action();
     const run = async () =>
       this.db.transaction(
         'rw',
