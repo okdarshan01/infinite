@@ -15,10 +15,10 @@ afterEach(async () => {
 });
 
 describe('workspace schema', () => {
-  it('opens v1 with the planned tables and local-first defaults', async () => {
+  it('opens v2 with the planned tables and local-first defaults', async () => {
     const db = freshDatabase();
     const settings = await new SettingsRepository(db).read();
-    expect(db.verno).toBe(1);
+    expect(db.verno).toBe(2);
     expect(db.tables.map((table) => table.name)).toEqual([
       'workspaceGenerations',
       'deviceMeta',
@@ -34,6 +34,8 @@ describe('workspace schema', () => {
       'calendarItems',
       'weeklyReviews',
       'coachMessages',
+      'noteFolders',
+      'noteTags',
     ]);
     expect(settings.device).toMatchObject({
       theme: 'system',
@@ -48,6 +50,49 @@ describe('workspace schema', () => {
     ).toMatchObject({ state: 'active', revision: 0 });
   });
 
+  it('upgrades a populated v1 note without changing its content or revision', async () => {
+    const name = 'infinite-v1-test-' + crypto.randomUUID();
+    const old = new InfiniteDatabase(name, schemaVersions.slice(0, 1));
+    database = old;
+    const { workspace } = await new SettingsRepository(old).read();
+    await old.table('notes').add({
+      workspaceId: workspace.workspaceId,
+      noteId: 'test-note',
+      title: 'Synthetic reading',
+      bodyJson: {
+        type: 'doc',
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: 'Example' }] },
+        ],
+      },
+      plainText: 'Example',
+      createdOn: '2026-11-29',
+      revision: 3,
+      createdAt: '2026-11-29T03:00:00.000Z',
+      updatedAt: '2026-11-29T03:01:00.000Z',
+      goalId: 'test-goal',
+      highlightId: 'test-highlight',
+      source: { pdfTitle: 'Synthetic PDF', page: 2, quote: 'Example' },
+    });
+    old.close();
+    database = new InfiniteDatabase(name);
+    const note = await database.notes.get([workspace.workspaceId, 'test-note']);
+    expect(note).toMatchObject({
+      title: 'Synthetic reading',
+      plainText: 'Example',
+      revision: 3,
+      goalId: 'test-goal',
+      highlightId: 'test-highlight',
+      source: { pdfTitle: 'Synthetic PDF', page: 2, quote: 'Example' },
+      folderId: null,
+      tagIds: [],
+      pinned: false,
+      archived: false,
+      trashedAt: null,
+    });
+    expect(await database.noteFolders.toArray()).toEqual([]);
+  });
+
   it('runs and retains the result of a later transactional migration', async () => {
     const db = freshDatabase();
     const repository = new SettingsRepository(db);
@@ -58,7 +103,7 @@ describe('workspace schema', () => {
     database = new InfiniteDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 2,
+        version: 3,
         stores: { workspaceSettings: 'workspaceId, displayName' },
         upgrade: async (transaction) => {
           await transaction
@@ -68,7 +113,7 @@ describe('workspace schema', () => {
       },
     ]);
     const migrated = await new SettingsRepository(database).read();
-    expect(database.verno).toBe(2);
+    expect(database.verno).toBe(3);
     expect(migrated.workspace).toMatchObject({
       onboarded: true,
       displayName: 'River Vale',
@@ -84,7 +129,7 @@ describe('workspace schema', () => {
     const failed = new InfiniteDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 2,
+        version: 3,
         stores: {},
         upgrade: async (transaction) => {
           await transaction

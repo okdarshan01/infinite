@@ -11,6 +11,8 @@ import type {
   LibraryItem,
   LocalDate,
   Note,
+  NoteFolder,
+  NoteTag,
   PdfBlob,
   Sheet,
   WeeklyReview,
@@ -48,7 +50,24 @@ const schemaV1: SchemaVersion = {
   },
 };
 
-export const schemaVersions: readonly SchemaVersion[] = [schemaV1];
+const schemaV2: SchemaVersion = {
+  version: 2,
+  stores: {
+    noteFolders: '[workspaceId+folderId]',
+    noteTags: '[workspaceId+tagId]',
+  },
+  upgrade: async (transaction) => {
+    await transaction.table('notes').toCollection().modify({
+      folderId: null,
+      tagIds: [],
+      pinned: false,
+      archived: false,
+      trashedAt: null,
+    });
+  },
+};
+
+export const schemaVersions: readonly SchemaVersion[] = [schemaV1, schemaV2];
 type EntityKey = [workspaceId: string, entityId: string];
 
 export class InfiniteDatabase extends Dexie {
@@ -57,6 +76,8 @@ export class InfiniteDatabase extends Dexie {
   declare deviceSettings: Table<DeviceSettings, 'device'>;
   declare workspaceSettings: Table<WorkspaceSettings, string>;
   declare notes: Table<Note, EntityKey>;
+  declare noteFolders: Table<NoteFolder, EntityKey>;
+  declare noteTags: Table<NoteTag, EntityKey>;
   declare sheets: Table<Sheet, EntityKey>;
   declare habitLogs: Table<HabitLog, [string, string, string, LocalDate]>;
   declare libraryItems: Table<LibraryItem, EntityKey>;

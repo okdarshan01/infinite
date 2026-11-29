@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { HashRouter, Link, Navigate, Route, Routes } from 'react-router';
 import {
   BackupScreen,
@@ -6,15 +7,17 @@ import {
 } from '../features/settings/settings-screen';
 import { Icon } from '../shared/ui/icons';
 import type { IconName } from '../shared/ui/icons';
-import { Card, EmptyState } from '../shared/ui/surfaces';
+import { Card, EmptyState, Skeleton } from '../shared/ui/surfaces';
 import { ToastProvider } from '../shared/ui/toast';
 import { Onboarding } from './onboarding';
 import { PwaUpdates } from './pwa-updates';
-import { detailRoutes, searchSection, workspaceSections } from './sections';
+import { detailRoutes, workspaceSections } from './sections';
 import type { Section } from './sections';
 import { useSettings } from './settings-context';
 import { Shell } from './shell';
 import styles from './routes.module.css';
+
+const NotesScreen = lazy(() => import('../features/notes/notes-screen'));
 
 function PlannedPage({ section }: { section: Section }) {
   return (
@@ -86,20 +89,40 @@ export function AppRoutes() {
           <Route path="/" element={<Start />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route element={<Shell />}>
-            {[...workspaceSections, searchSection].map((section) => (
-              <Route
-                path={section.path}
-                key={section.path}
-                element={<PlannedPage section={section} />}
-              />
-            ))}
-            {detailRoutes.map(({ path, ...route }) => (
-              <Route
-                path={path}
-                key={path}
-                element={<MissingRecord {...route} />}
-              />
-            ))}
+            <Route
+              path="/notes/:noteId?"
+              element={
+                <Suspense fallback={<Skeleton label="Opening notes" />}>
+                  <NotesScreen />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/search"
+              element={
+                <Suspense fallback={<Skeleton label="Opening search" />}>
+                  <NotesScreen searchOnly />
+                </Suspense>
+              }
+            />
+            {workspaceSections
+              .filter(({ path }) => path !== '/notes')
+              .map((section) => (
+                <Route
+                  path={section.path}
+                  key={section.path}
+                  element={<PlannedPage section={section} />}
+                />
+              ))}
+            {detailRoutes
+              .filter(({ list }) => list !== '/notes')
+              .map(({ path, ...route }) => (
+                <Route
+                  path={path}
+                  key={path}
+                  element={<MissingRecord {...route} />}
+                />
+              ))}
             <Route path="/settings" element={<SettingsScreen />} />
             <Route path="/settings/backup" element={<BackupScreen />} />
             <Route path="/settings/coach" element={<CoachSettingsScreen />} />
