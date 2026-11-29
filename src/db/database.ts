@@ -6,6 +6,7 @@ import type {
   DeviceMeta,
   DeviceSettings,
   Goal,
+  GoalMilestone,
   HabitLog,
   Highlight,
   LibraryItem,
@@ -100,10 +101,48 @@ const schemaV3: SchemaVersion = {
   },
 };
 
+const schemaV4: SchemaVersion = {
+  version: 4,
+  stores: {
+    goalMilestones: '[workspaceId+goalId+milestoneId], [workspaceId+goalId]',
+    habitLogs:
+      '[workspaceId+sheetId+habitId+localDate], [workspaceId+localDate], [workspaceId+sheetId+habitId]',
+  },
+  upgrade: async (transaction) => {
+    await transaction
+      .table<Sheet>('sheets')
+      .toCollection()
+      .modify((sheet) => {
+        sheet.habits = sheet.habits.map((habit) => ({
+          ...habit,
+          revision: 0,
+          links: [],
+          startOn: habit.createdOn,
+          schedules: [
+            { effectiveOn: habit.createdOn, rule: { kind: 'daily' } },
+          ],
+        }));
+      });
+    await transaction
+      .table<HabitLog>('habitLogs')
+      .toCollection()
+      .modify({ state: 'completed' });
+    await transaction
+      .table<CalendarItem>('calendarItems')
+      .toCollection()
+      .modify({
+        kind: 'event',
+        completed: false,
+        links: [],
+      });
+  },
+};
+
 export const schemaVersions: readonly SchemaVersion[] = [
   schemaV1,
   schemaV2,
   schemaV3,
+  schemaV4,
 ];
 type EntityKey = [workspaceId: string, entityId: string];
 
@@ -120,6 +159,7 @@ export class InfiniteDatabase extends Dexie {
   declare libraryItems: Table<LibraryItem, EntityKey>;
   declare pdfBlobs: Table<PdfBlob, EntityKey>;
   declare highlights: Table<Highlight, EntityKey>;
+  declare goalMilestones: Table<GoalMilestone, [string, string, string]>;
   declare goals: Table<Goal, EntityKey>;
   declare calendarItems: Table<CalendarItem, EntityKey>;
   declare weeklyReviews: Table<WeeklyReview, [string, LocalDate]>;
