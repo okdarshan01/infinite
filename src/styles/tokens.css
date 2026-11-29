@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#f8f5ee, #151922);
+  --surface: light-dark(#fffcf6, #1d2330);
+  --raised: light-dark(#ffffff, #252d3b);
+  --ink: light-dark(#252421, #f2efe7);
+  --ink-secondary: light-dark(#55534d, #c7c4ba);
+  --ink-muted: light-dark(#68645c, #aca99f);
+  --divider: light-dark(#dad2c4, #384455);
+  --control-border: light-dark(#837766, #8491a4);
+  --accent: light-dark(#315a50, #a9cdbc);
+  --accent-hover: light-dark(#264b42, #bfe1d0);
+  --on-accent: light-dark(#ffffff, #162820);
+  --accent-wash: light-dark(#e3ece6, #253d36);
+  --focus: light-dark(#315a50, #a9cdbc);
+  --scrim: light-dark(rgb(37 36 33 / 38%), rgb(0 0 0 / 58%));
+  --success: light-dark(#28603e, #a4d6ae);
+  --success-wash: light-dark(#e8f3e8, #20372d);
+  --caution: light-dark(#784611, #f2c681);
+  --caution-wash: light-dark(#fff2da, #3a2d20);
+  --error: light-dark(#892f35, #f0acad);
+  --error-wash: light-dark(#fcebec, #452c34);
+  --info: light-dark(#2d5677, #adcdf1);
+  --info-wash: light-dark(#eaf2fa, #22364c);
+
+  --font-display: 'Source Serif 4', Georgia, serif;
+  --font-body: 'Source Sans 3', system-ui, sans-serif;
+  --weight-regular: 400;
+  --weight-display: 500;
+  --weight-semibold: 600;
+  --display-size: 2.5rem;
+  --display-line: 3rem;
+  --display-compact-size: 2rem;
+  --display-compact-line: 2.5rem;
+  --page-size: 1.875rem;
+  --page-line: 2.375rem;
+  --section-size: 1.375rem;
+  --section-line: 1.875rem;
+  --body-size: 1rem;
+  --body-line: 1.5rem;
+  --control-size: 0.9375rem;
+  --control-line: 1.375rem;
+  --metadata-size: 0.875rem;
+  --metadata-line: 1.25rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-inline: 0.25rem;
+  --radius-control: 0.375rem;
+  --radius-card: 0.625rem;
+  --radius-dialog: 0.875rem;
+  --radius-pill: 999px;
+  --elevation-popover: 0 2px 8px rgb(37 36 33 / 8%);
+  --elevation-dialog: 0 12px 32px rgb(0 0 0 / 16%);
+  --motion-hover: 120ms;
+  --motion-overlay: 180ms;
+  --motion-distance: 4px;
+  --motion-curve: ease-out;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --touch-target: 2.75rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-hover: 0ms;
+    --motion-overlay: 0ms;
+    --motion-distance: 0px;
+  }
+}

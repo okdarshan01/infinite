@@ -1,0 +1,139 @@
+export type Theme = 'system' | 'light' | 'dark';
+export type ContextCategory = 'goals' | 'streaks' | 'notes' | 'history';
+export type LocalDate = `${number}-${number}-${number}`;
+
+interface WorkspaceRecord {
+  workspaceId: string;
+}
+
+interface EditableRecord extends WorkspaceRecord {
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}
+
+export interface WorkspaceGeneration extends WorkspaceRecord {
+  state: 'staging' | 'active' | 'retired';
+  createdAt: string;
+  revision: number;
+}
+
+export interface DeviceMeta {
+  id: 'device';
+  activeWorkspaceId: string;
+}
+
+interface DocumentNode {
+  type: string;
+  text?: string;
+  attrs?: Record<string, unknown>;
+  content?: DocumentNode[];
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
+}
+
+export interface Note extends EditableRecord {
+  noteId: string;
+  title: string;
+  bodyJson: DocumentNode;
+  plainText: string;
+  createdOn: LocalDate;
+  goalId?: string;
+  highlightId?: string;
+  source?: { itemId?: string; pdfTitle: string; page: number; quote: string };
+}
+
+export interface Habit {
+  habitId: string;
+  title: string;
+  goalId?: string;
+  createdOn: LocalDate;
+  status: 'active' | 'archived';
+}
+
+export interface Sheet extends EditableRecord {
+  sheetId: string;
+  title: string;
+  kind: 'habits';
+  habits: Habit[];
+}
+
+export interface HabitLog extends WorkspaceRecord {
+  sheetId: string;
+  habitId: string;
+  localDate: LocalDate;
+  checkedAt: string;
+}
+
+export interface LibraryItem extends EditableRecord {
+  itemId: string;
+  title: string;
+  originalFilename: string;
+  blobId: string;
+  byteLength: number;
+  addedAt: string;
+  pageCount: number;
+  lastPage: number;
+}
+
+export interface PdfBlob extends WorkspaceRecord {
+  blobId: string;
+  blob: Blob;
+  byteLength: number;
+  mediaType: 'application/pdf';
+}
+
+export interface Highlight extends EditableRecord {
+  highlightId: string;
+  itemId: string;
+  page: number;
+  quote: string;
+  textRange: { start: number; end: number };
+  rectangles?: { x: number; y: number; width: number; height: number }[];
+}
+
+export interface Goal extends EditableRecord {
+  goalId: string;
+  title: string;
+  description?: string;
+  dueDate: LocalDate;
+  status: 'open' | 'complete';
+  completedOn?: LocalDate;
+}
+
+export interface CalendarItem extends EditableRecord {
+  calendarItemId: string;
+  title: string;
+  localDate: LocalDate;
+  details?: string;
+}
+
+export interface WeeklyReview extends EditableRecord {
+  weekStart: LocalDate;
+  reflection: string;
+  nextAction: string;
+  savedAt: string;
+}
+
+export interface CoachMessage extends WorkspaceRecord {
+  messageId: string;
+  turnId: string;
+  role: 'user' | 'assistant';
+  text: string;
+  state: 'complete' | 'stopped' | 'failed';
+  createdAt: string;
+}
+
+export interface WorkspaceSettings extends WorkspaceRecord {
+  formatVersion: 1;
+  onboarded: boolean;
+  displayName?: string;
+}
+
+export interface DeviceSettings {
+  id: 'device';
+  theme: Theme;
+  lastBackupAt?: string;
+  helpRegion?: string;
+  provider?: { origin: string; path: string; model: string };
+  allowedContext: ContextCategory[];
+}

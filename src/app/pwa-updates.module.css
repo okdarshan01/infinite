@@ -1,0 +1,21 @@
+.update {
+  position: fixed;
+  z-index: 5;
+  inset-block-end: var(--space-4);
+  inset-inline-start: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-inline-size: calc(100% - var(--space-8));
+  padding: var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-card);
+  background: var(--raised);
+  box-shadow: var(--elevation-popover);
+}
+
+.error {
+  flex-basis: 100%;
+  color: var(--error);
+}

@@ -1,0 +1,98 @@
+.dialog {
+  inline-size: min(35rem, calc(100% - var(--space-8)));
+  max-block-size: calc(100dvh - var(--space-8));
+  overflow: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-dialog);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--elevation-dialog);
+  animation: enter var(--motion-overlay) var(--motion-curve);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+}
+
+.dialogHeader {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+@keyframes enter {
+  from {
+    /* Keep interactive overlays opaque throughout the entrance. */
+    translate: 0 var(--motion-distance);
+  }
+}
+
+.menuRoot,
+.tooltipRoot {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  min-inline-size: 9rem;
+  display: grid;
+  padding: var(--space-1);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-card);
+  background: var(--raised);
+  box-shadow: var(--elevation-popover);
+  animation: enter var(--motion-overlay) var(--motion-curve);
+}
+
+.menu button {
+  min-block-size: var(--touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.menu button:hover:not(:disabled),
+.menu button:focus-visible,
+.menu button[aria-checked='true'] {
+  background: var(--accent-wash);
+}
+
+.menu button:active:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.menu button:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: min(15rem, 62vw);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-inline);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--elevation-popover);
+  font-size: var(--metadata-size);
+  line-height: var(--metadata-line);
+}

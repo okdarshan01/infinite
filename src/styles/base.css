@@ -1,0 +1,62 @@
+:root {
+  background: var(--canvas);
+  color: var(--ink);
+  font: var(--weight-regular) var(--body-size) / var(--body-line)
+    var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+body {
+  min-inline-size: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+}
+
+h1 {
+  font-size: var(--page-size);
+  line-height: var(--page-line);
+}
+
+h2,
+h3 {
+  font-size: var(--section-size);
+  line-height: var(--section-line);
+}
+
+p {
+  max-inline-size: 72ch;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.16em;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+::selection {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
