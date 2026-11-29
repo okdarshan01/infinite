@@ -21,6 +21,9 @@
   "dependencies": {
     "@fontsource/source-sans-3": "^5.2.8",
     "@fontsource/source-serif-4": "^5.2.8",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
     "dexie": "^4.2.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",

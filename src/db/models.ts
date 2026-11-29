@@ -23,7 +23,7 @@ export interface DeviceMeta {
   activeWorkspaceId: string;
 }
 
-interface DocumentNode {
+export interface DocumentNode {
   type: string;
   text?: string;
   attrs?: Record<string, unknown>;
@@ -37,9 +37,28 @@ export interface Note extends EditableRecord {
   bodyJson: DocumentNode;
   plainText: string;
   createdOn: LocalDate;
+  folderId: string | null;
+  tagIds: string[];
+  pinned: boolean;
+  archived: boolean;
+  trashedAt: string | null;
   goalId?: string;
   highlightId?: string;
   source?: { itemId?: string; pdfTitle: string; page: number; quote: string };
+}
+
+export interface NoteFolder extends EditableRecord {
+  folderId: string;
+  name: string;
+  parentId: string | null;
+}
+
+export type TagColor = 'accent' | 'neutral' | 'quiet';
+
+export interface NoteTag extends EditableRecord {
+  tagId: string;
+  name: string;
+  color: TagColor;
 }
 
 export interface Habit {
