@@ -325,11 +325,55 @@ test('reports blocked local storage and can retry', async ({ page }) => {
   ).toBeVisible();
 });
 
+async function freezeNextDialogEntrance(page: Page) {
+  await page.evaluate(() => {
+    const observer = new MutationObserver((records) => {
+      for (const { target } of records) {
+        if (!(target instanceof HTMLDialogElement) || !target.open) continue;
+        for (const animation of target.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 50;
+        }
+        observer.disconnect();
+        break;
+      }
+    });
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['open'],
+      subtree: true,
+    });
+  });
+}
+
+async function inspectDialogContrast(page: Page, name: string) {
+  const dialog = page.getByRole('dialog', { name });
+  await expect(dialog).toBeVisible();
+  expect(
+    await dialog.evaluate((element) =>
+      element
+        .getAnimations()
+        .some(
+          (animation) =>
+            animation.playState === 'paused' && animation.currentTime === 50,
+        ),
+    ),
+    name + ' should be held at its opening frame',
+  ).toBe(true);
+  await expect(dialog).toHaveCSS('opacity', '1');
+  expect((await new AxeBuilder({ page }).analyze()).violations, name).toEqual(
+    [],
+  );
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test(
     'has zero axe violations on every route in ' + theme,
     async ({ page }) => {
-      await page.emulateMedia({ colorScheme: theme });
+      await page.emulateMedia({
+        colorScheme: theme,
+        reducedMotion: 'no-preference',
+      });
       await page.goto('./');
       await expect(
         page.getByRole('heading', { name: 'Welcome to Infinite.' }),
@@ -351,21 +395,14 @@ for (const theme of ['light', 'dark'] as const) {
           ).toEqual([]);
         });
       }
+      await freezeNextDialogEntrance(page);
       await page.getByRole('button', { name: 'Search and commands' }).click();
-      await expect(
-        page.getByRole('dialog', { name: 'Command palette' }),
-      ).toBeVisible();
-      expect(
-        (await new AxeBuilder({ page }).analyze()).violations,
-        'command palette',
-      ).toEqual([]);
+      await inspectDialogContrast(page, 'Command palette');
       await page.keyboard.press('Escape');
       await page.setViewportSize({ width: 320, height: 780 });
+      await freezeNextDialogEntrance(page);
       await page.getByRole('button', { name: 'Open navigation' }).click();
-      expect(
-        (await new AxeBuilder({ page }).analyze()).violations,
-        'mobile drawer',
-      ).toEqual([]);
+      await inspectDialogContrast(page, 'Workspace navigation');
     },
   );
 }
