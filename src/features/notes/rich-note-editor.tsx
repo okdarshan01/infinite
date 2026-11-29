@@ -1,5 +1,5 @@
 import { Fragment, Slice } from '@tiptap/pm/model';
-import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import { Node, EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import type { Editor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import { useEffect, useRef, useState } from 'react';
@@ -10,12 +10,43 @@ import { Dialog } from '../../shared/ui/dialog';
 import { Skeleton } from '../../shared/ui/surfaces';
 import {
   normalizeDocument,
+  sourceHref,
   paragraphsFromText,
   plainTextOf,
 } from './note-document';
 import styles from './notes.module.css';
 
+const PdfSource = Node.create({
+  name: 'pdfSource',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  addAttributes: () => ({
+    label: { default: '' },
+    itemId: { default: null },
+    page: { default: 1 },
+    highlightId: { default: null },
+  }),
+  renderHTML({ node }) {
+    const href = sourceHref(node.attrs);
+    return href
+      ? [
+          'a',
+          {
+            href,
+            contenteditable: 'false',
+            'data-pdf-source': 'true',
+            tabindex: '0',
+          },
+          String(node.attrs.label),
+        ]
+      : ['span', { contenteditable: 'false' }, String(node.attrs.label)];
+  },
+  renderText: ({ node }) => String(node.attrs.label),
+});
+
 const extensions = [
+  PdfSource,
   StarterKit.configure({
     heading: { levels: [1, 2, 3] },
     blockquote: false,
@@ -243,7 +274,23 @@ export function RichNoteEditor({
   return (
     <>
       <Toolbar editor={editor} openBlocks={() => setInsertOpen(true)} />
-      <div className={styles.body} data-empty={!plain ? 'true' : undefined}>
+      <div
+        className={styles.body}
+        data-empty={!plain ? 'true' : undefined}
+        onKeyDownCapture={(event) => {
+          const target = event.target;
+          if (
+            event.key !== 'Enter' ||
+            !(target instanceof HTMLAnchorElement) ||
+            target.dataset.pdfSource !== 'true'
+          )
+            return;
+          // ProseMirror handles Enter as an editing command inside its root.
+          event.preventDefault();
+          event.stopPropagation();
+          target.click();
+        }}
+      >
         <EditorContent editor={editor} />
       </div>
       <p className={styles.wordCount}>

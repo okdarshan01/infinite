@@ -7,10 +7,12 @@ import { extname, join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { build } from 'vite';
 
-const basePath = '/Infinite/';
+const basePath = '/infinite/';
 const contentTypes: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.wasm': 'application/wasm',
   '.css': 'text/css',
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
@@ -77,6 +79,8 @@ test('prompts for a second production build and keeps saved settings after reloa
     await expect(
       page.getByRole('heading', { name: 'Notes', level: 1 }),
     ).toBeVisible();
+    // The reader adds support assets to the offline install. Wait for activation before asserting control.
+    await page.evaluate(() => navigator.serviceWorker.ready);
     await expect
       .poll(() =>
         page.evaluate(() => navigator.serviceWorker.controller?.state),

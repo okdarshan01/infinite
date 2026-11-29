@@ -9,13 +9,13 @@ export default defineConfig({
   use: {
     browserName: 'chromium',
     launchOptions: browserPath ? { executablePath: browserPath } : {},
-    baseURL: 'http://127.0.0.1:4173/Infinite/',
+    baseURL: 'http://127.0.0.1:4173/infinite/',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173/Infinite/',
+    url: 'http://127.0.0.1:4173/infinite/',
     reuseExistingServer: false,
   },
 });

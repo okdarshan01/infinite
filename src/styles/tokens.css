@@ -12,6 +12,11 @@
   --accent-hover: light-dark(#264b42, #bfe1d0);
   --on-accent: light-dark(#ffffff, #162820);
   --accent-wash: light-dark(#e3ece6, #253d36);
+  --pdf-soft-surround: light-dark(#e9e2d4, #10141b);
+  --pdf-sage: #80ab97;
+  --pdf-mist: #b6c8c0;
+  --pdf-stone: #a49a8d;
+  --pdf-sand: #dbc4a1;
   --focus: light-dark(#315a50, #a9cdbc);
   --scrim: light-dark(rgb(37 36 33 / 38%), rgb(0 0 0 / 58%));
   --success: light-dark(#28603e, #a4d6ae);

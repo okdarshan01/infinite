@@ -83,6 +83,16 @@ export interface HabitLog extends WorkspaceRecord {
   checkedAt: string;
 }
 
+export type ReadingStatus = 'to-read' | 'reading' | 'finished';
+export type PdfZoom = number | 'width' | 'page';
+export type HighlightTone = 'sage' | 'mist' | 'stone' | 'sand';
+export interface PageRectangle {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface LibraryItem extends EditableRecord {
   itemId: string;
   title: string;
@@ -92,6 +102,14 @@ export interface LibraryItem extends EditableRecord {
   addedAt: string;
   pageCount: number;
   lastPage: number;
+  lastZoom: PdfZoom;
+  status: ReadingStatus;
+  progress: number;
+  author?: string;
+  contentHash?: string;
+  coverThumbnail?: Blob;
+  tagIds: string[];
+  lastOpenedAt?: string;
 }
 
 export interface PdfBlob extends WorkspaceRecord {
@@ -107,7 +125,10 @@ export interface Highlight extends EditableRecord {
   page: number;
   quote: string;
   textRange: { start: number; end: number };
-  rectangles?: { x: number; y: number; width: number; height: number }[];
+  rectangles?: PageRectangle[];
+  tone: HighlightTone;
+  comment?: string;
+  noteId?: string;
 }
 
 export interface Goal extends EditableRecord {
@@ -151,6 +172,10 @@ export interface WorkspaceSettings extends WorkspaceRecord {
 export interface DeviceSettings {
   id: 'device';
   theme: Theme;
+  libraryView?: 'grid' | 'list';
+  pdfContinuous?: boolean;
+  pdfSoftSurround?: boolean;
+  libraryPersistence?: 'granted' | 'unavailable';
   lastBackupAt?: string;
   helpRegion?: string;
   provider?: { origin: string; path: string; model: string };

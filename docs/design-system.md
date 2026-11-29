@@ -30,7 +30,7 @@ Semantic colours are for status only. Pair each ink with its wash and an icon or
 | Error | `#892F35` / `#FCEBEC` | `#F0ACAD` / `#452C34` |
 | Information | `#2D5677` / `#EAF2FA` | `#ADCDF1` / `#22364C` |
 
-Use the chosen system theme until local preferences load. Apply token changes at the app root so dialogs, skeletons, and offline states inherit them. Preserve the source PDF colours in both themes. Use a translucent highlight on the document surface and a selectable, labeled highlight entry beside it.
+Use the chosen system theme until local preferences load. Apply token changes at the app root so dialogs, skeletons, and offline states inherit them. Preserve the source PDF colours in both themes. Soft surround applies `#E9E2D4` in light and `#10141B` in dark to the area outside the page. Use a translucent highlight on the document surface and a selectable, labeled highlight entry beside it. The page palette uses Sage `#80AB97`, Mist `#B6C8C0`, Stone `#A49A8D`, and Sand `#DBC4A1` with translucent fills in both themes. Keep the tone names visible in the selection toolbar and highlight controls.
 
 ## Typography and geometry
 

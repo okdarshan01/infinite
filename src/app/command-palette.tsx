@@ -1,7 +1,11 @@
 import { liveQuery } from 'dexie';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { IconName } from '../shared/ui/icons';
-import type { Note } from '../db/models';
+import { pdfPagePath } from '../features/library/library-domain';
+import { libraryRepository } from '../features/library/library-repository';
+import { queueLibraryFiles } from '../features/library/library-upload-request';
+import { notesRepository } from '../features/notes/notes-repository';
+import type { LibraryItem, Note } from '../db/models';
 import { flushPendingEdits } from './pending-edits';
 import { useSettings } from './settings-context';
 import { useNavigate } from 'react-router';
@@ -13,44 +17,51 @@ import styles from './shell.module.css';
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const { workspace } = useSettings();
+  const fileInput = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [notes, setNotes] = useState<Note[]>([]);
+  const [pdfs, setPdfs] = useState<LibraryItem[]>([]);
   const [error, setError] = useState('');
   const busy = useRef(false);
 
   useEffect(() => {
-    let closed = false;
-    let unsubscribe: (() => void) | undefined;
-    void import('../features/notes/notes-repository')
-      .then(({ notesRepository }) => {
-        if (closed) return;
-        const subscription = liveQuery(() =>
-          notesRepository.list(workspace.workspaceId),
-        ).subscribe({
-          next: setNotes,
-          error: () =>
-            setError(
-              'Notes couldn’t be searched. You can still navigate between sections.',
-            ),
-        });
-        unsubscribe = () => subscription.unsubscribe();
-      })
-      .catch(() => setError('Notes couldn’t be searched.'));
-    return () => {
-      closed = true;
-      unsubscribe?.();
-    };
+    const subscription = liveQuery(() =>
+      notesRepository.list(workspace.workspaceId),
+    ).subscribe({
+      next: setNotes,
+      error: () =>
+        setError(
+          'Notes couldn’t be searched. You can still navigate between sections.',
+        ),
+    });
+    return () => subscription.unsubscribe();
+  }, [workspace.workspaceId]);
+
+  useEffect(() => {
+    const subscription = liveQuery(() =>
+      libraryRepository.list(workspace.workspaceId),
+    ).subscribe({
+      next: setPdfs,
+      error: () => setError('Library titles couldn’t be searched.'),
+    });
+    return () => subscription.unsubscribe();
   }, [workspace.workspaceId]);
 
   const term = query.trim().toLocaleLowerCase();
   const base = [
     ...navigationCommands.map((item) => ({
       ...item,
-      label: item.path === '/search' ? 'Search notes' : item.label,
+      label:
+        item.path === '/search'
+          ? 'Search workspace'
+          : item.path === '/library'
+            ? 'Open Library'
+            : item.label,
     })),
+    { path: 'add-pdf', label: 'Add PDF', icon: 'library' as IconName },
     { path: 'new-note', label: 'New note', icon: 'notes' as IconName },
   ];
   const matches = term
@@ -70,6 +81,14 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const commands = [
     ...base.filter(({ label }) => label.toLocaleLowerCase().includes(term)),
     ...matches,
+    ...pdfs
+      .filter((item) => term && item.title.toLocaleLowerCase().includes(term))
+      .slice(0, 8)
+      .map((item) => ({
+        path: pdfPagePath(item.itemId),
+        label: item.title,
+        icon: 'library' as IconName,
+      })),
   ];
   const selected = Math.min(active, Math.max(0, commands.length - 1));
 
@@ -79,12 +98,14 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
 
   async function choose(path: string) {
     if (busy.current) return;
+    if (path === 'add-pdf') {
+      fileInput.current?.click();
+      return;
+    }
     busy.current = true;
     try {
       await flushPendingEdits();
       if (path === 'new-note') {
-        const { notesRepository } =
-          await import('../features/notes/notes-repository');
         const note = await notesRepository.create(workspace.workspaceId);
         onClose();
         void navigate('/notes/' + note.noteId, { state: { focusTitle: true } });
@@ -108,15 +129,29 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog title="Command palette" open onClose={onClose} initialFocus={input}>
+      <input
+        ref={fileInput}
+        type="file"
+        hidden
+        multiple
+        accept=".pdf,application/pdf"
+        aria-label="Choose PDFs from command palette"
+        onChange={(event) => {
+          const files = Array.from(event.currentTarget.files ?? []);
+          if (!files.length) return;
+          queueLibraryFiles(files);
+          void choose('/library');
+        }}
+      />
       <label className={styles.visuallyHidden} htmlFor={listId + '-filter'}>
-        Find a section or note
+        Find a section, note or PDF
       </label>
       <input
         ref={input}
         id={listId + '-filter'}
         className={styles.paletteInput}
         value={query}
-        placeholder="Find a section or note"
+        placeholder="Find a section, note or PDF"
         role="combobox"
         aria-expanded={commands.length > 0}
         aria-autocomplete="list"
@@ -169,7 +204,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         </ul>
       ) : (
         <p className={styles.paletteEmpty} role="status">
-          No sections match. Try a different section or note title.
+          No sections match. Try a different section or title.
         </p>
       )}
     </Dialog>

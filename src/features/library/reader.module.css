@@ -1,0 +1,346 @@
+.reader,
+.header,
+.panel,
+.picker {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+}
+
+.header h2 {
+  overflow-wrap: anywhere;
+}
+
+.header p,
+.progress,
+.panel p {
+  color: var(--ink-secondary);
+}
+
+.actions,
+.search,
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search,
+.jump {
+  align-items: end;
+}
+
+.jump input {
+  inline-size: 5rem;
+}
+
+.zoomLabel {
+  inline-size: 4.75rem;
+  text-align: center;
+  color: var(--ink-secondary);
+}
+
+.workArea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.viewport {
+  position: relative;
+  block-size: clamp(22rem, 66dvh, 56rem);
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-card);
+  background: var(--raised);
+}
+
+.viewport[data-soft-surround='true'] {
+  background: var(--pdf-soft-surround);
+}
+
+.pageStack {
+  position: relative;
+  padding-block: var(--space-3);
+  min-block-size: 100%;
+}
+
+.pageStack[data-continuous='true'] {
+  padding: 0;
+}
+
+.pageSlot {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.pageStack[data-continuous='true'] .pageSlot {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.renderedPage {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-block-size: 7rem;
+}
+
+.paper {
+  position: relative;
+  isolation: isolate;
+  background: #fff;
+  flex: none;
+  box-shadow: var(--elevation-popover);
+}
+
+.paper canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.pageState,
+.pageText {
+  color: var(--ink-secondary);
+  margin: var(--space-2) auto;
+  inline-size: min(calc(100% - 2rem), 37rem);
+}
+
+.pageText {
+  position: relative;
+  z-index: 4;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+}
+
+.textLayer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-inverse: calc(1 / var(--min-font-size));
+
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: clip;
+  line-height: 1;
+  text-align: start;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  forced-color-adjust: none;
+  user-select: text;
+}
+
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+}
+
+.textLayer > :not(:global(.markedContent)),
+.textLayer :global(.markedContent) span:not(:global(.markedContent)) {
+  font-size: calc(var(--text-scale-factor) * var(--font-height, 0));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
+    scale(var(--min-inverse));
+}
+
+.textLayer :global(.markedContent) {
+  display: contents;
+}
+
+.textLayer ::selection {
+  color: transparent;
+  background: rgb(49 90 80 / 32%);
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.swatch {
+  display: inline-block;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  flex: none;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-inline);
+  background: var(--tone-color);
+}
+
+[data-tone='sage'] {
+  --tone-color: var(--pdf-sage);
+}
+
+[data-tone='mist'] {
+  --tone-color: var(--pdf-mist);
+}
+
+[data-tone='stone'] {
+  --tone-color: var(--pdf-stone);
+}
+
+[data-tone='sand'] {
+  --tone-color: var(--pdf-sand);
+}
+
+.marks rect {
+  fill: var(--tone-color);
+  fill-opacity: 0.42;
+}
+
+.marks rect[data-search='true'] {
+  fill: var(--pdf-sand);
+  fill-opacity: 0.62;
+}
+
+.marks rect[data-current='true'] {
+  stroke: #315a50;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.highlightTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-start: var(--space-2);
+}
+
+.highlightTools[data-floating='true'] {
+  position: absolute;
+  z-index: 6;
+  inline-size: max-content;
+  max-inline-size: min(23rem, 88vw);
+  padding: var(--space-2);
+  margin: 0;
+  transform: translate(clamp(-7rem, -25%, 0rem), calc(-100% - 0.35rem));
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-popover);
+}
+
+.highlightTools button {
+  gap: var(--space-1);
+}
+
+.panel {
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-card);
+  max-height: clamp(22rem, 66dvh, 56rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.highlightList,
+.outline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outline ul {
+  padding-inline-start: var(--space-3);
+}
+
+.highlightList {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+
+.highlightList li {
+  padding: var(--space-2);
+  background: var(--raised);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+}
+
+.highlightList li[data-current='true'] {
+  border-color: var(--accent);
+}
+
+.highlightList blockquote {
+  margin: var(--space-2) 0;
+  font-family: var(--font-display);
+}
+
+.comment {
+  white-space: pre-wrap;
+}
+
+.previews {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.previews button {
+  flex-direction: column;
+}
+
+.previews img {
+  max-block-size: 6rem;
+  inline-size: 100%;
+  object-fit: contain;
+}
+
+.noteMatches {
+  display: grid;
+  max-height: 14rem;
+  overflow: auto;
+  gap: var(--space-2);
+  border: 1px solid var(--divider);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+}
+
+.radio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--error);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 68rem) {
+  .workArea[data-panel] {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 30%);
+  }
+}
+
+.pageColumn {
+  min-inline-size: 0;
+}
+
+/* PDF.js uses this offscreen canvas for text metrics. */
+:global(.hiddenCanvasElement) {
+  display: none;
+}
