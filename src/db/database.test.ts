@@ -15,10 +15,10 @@ afterEach(async () => {
 });
 
 describe('workspace schema', () => {
-  it('opens v4 with the planned tables and local-first defaults', async () => {
+  it('opens v5 with the planned tables and local-first defaults', async () => {
     const db = freshDatabase();
     const settings = await new SettingsRepository(db).read();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(5);
     expect(db.tables.map((table) => table.name)).toEqual([
       'workspaceGenerations',
       'deviceMeta',
@@ -225,6 +225,76 @@ describe('workspace schema', () => {
     });
   });
 
+  it('freezes the existing habit table header by default and preserves v4 history', async () => {
+    const name = 'infinite-v4-sheet-' + crypto.randomUUID();
+    const previous = new InfiniteDatabase(name, schemaVersions.slice(0, 4));
+    database = previous;
+    const {
+      workspace: { workspaceId },
+    } = await new SettingsRepository(previous).read();
+    const day = '2026-11-15';
+    await previous.sheets.add({
+      workspaceId,
+      title: 'Practice',
+      sheetId: 'practice',
+      kind: 'habits',
+      createdAt: '',
+      updatedAt: '',
+      revision: 3,
+      habits: [
+        {
+          habitId: 'journal',
+          title: 'Journal',
+          revision: 2,
+          links: [],
+          startOn: day,
+          createdOn: day,
+          status: 'active',
+          schedules: [
+            { effectiveOn: day, rule: { kind: 'weekdays', days: [1] } },
+          ],
+        },
+      ],
+    });
+    await previous.habitLogs.add({
+      workspaceId,
+      sheetId: 'practice',
+      habitId: 'journal',
+      localDate: '2026-11-16',
+      checkedAt: '2026-11-16T09:00:00Z',
+      state: 'skipped',
+      note: 'A rest day',
+    });
+    previous.close();
+    database = new InfiniteDatabase(name);
+    expect(await database.sheets.get([workspaceId, 'practice'])).toMatchObject({
+      title: 'Practice',
+      frozenHeader: true,
+      revision: 3,
+      habits: [
+        {
+          habitId: 'journal',
+          revision: 2,
+          schedules: [
+            { effectiveOn: day, rule: { kind: 'weekdays', days: [1] } },
+          ],
+        },
+      ],
+    });
+    expect(
+      await database.habitLogs.get([
+        workspaceId,
+        'practice',
+        'journal',
+        '2026-11-16',
+      ]),
+    ).toMatchObject({
+      state: 'skipped',
+      note: 'A rest day',
+      checkedAt: '2026-11-16T09:00:00Z',
+    });
+  });
+
   it('runs and retains the result of a later transactional migration', async () => {
     const db = freshDatabase();
     const repository = new SettingsRepository(db);
@@ -235,7 +305,7 @@ describe('workspace schema', () => {
     database = new InfiniteDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 5,
+        version: 6,
         stores: { workspaceSettings: 'workspaceId, displayName' },
         upgrade: async (transaction) => {
           await transaction
@@ -245,7 +315,7 @@ describe('workspace schema', () => {
       },
     ]);
     const migrated = await new SettingsRepository(database).read();
-    expect(database.verno).toBe(5);
+    expect(database.verno).toBe(6);
     expect(migrated.workspace).toMatchObject({
       onboarded: true,
       displayName: 'River Vale',
@@ -261,7 +331,7 @@ describe('workspace schema', () => {
     const failed = new InfiniteDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 5,
+        version: 6,
         stores: {},
         upgrade: async (transaction) => {
           await transaction

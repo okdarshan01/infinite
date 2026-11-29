@@ -107,6 +107,7 @@ it('produces bounded aggregate progress without private content, and counts read
   const result = progressSummary(
     {
       goals: [goal],
+      habitSheet: { kind: 'habits' },
       milestones,
       habits: [habit],
       logs: [log, { ...log, localDate: '2026-11-30' }],
@@ -144,6 +145,7 @@ it('produces bounded aggregate progress without private content, and counts read
         streakUnit: 'days',
       },
     ],
+    sheets: { habitTableCount: 1 },
     overdue: { goals: 1, tasks: 1 },
     activity: { notesCreated: 1, pdfsAdded: 1, pdfsLastOpened: 1 },
   });

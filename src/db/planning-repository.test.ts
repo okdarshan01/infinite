@@ -217,3 +217,66 @@ it('preserves unavailable link labels and calendar tasks while resetting plannin
     'workspace changed',
   );
 });
+
+it('commits a range of check-ins atomically and rejects conflicts without partial writes', async () => {
+  const { repo, workspaceId } = await profile();
+  const habit = await repo.saveHabit(workspaceId, habitDraft);
+  const firstDay = { habitId: habit.habitId, localDate: '2026-03-06' as const };
+  const secondDay = {
+    habitId: habit.habitId,
+    localDate: '2026-03-07' as const,
+  };
+  const past = await repo.logHabit(
+    workspaceId,
+    habit.habitId,
+    firstDay.localDate,
+    'completed',
+    'A small step',
+  );
+  await expect(
+    repo.updateHabitLogs(workspaceId, [
+      { ...firstDay, state: 'skipped', expected: past.saved },
+      { ...secondDay, localDate: '2026-03-09', state: 'completed' },
+    ]),
+  ).rejects.toThrow('earlier date');
+  expect(await repo.checkIns(workspaceId)).toEqual([past.saved]);
+
+  const edits = await repo.updateHabitLogs(workspaceId, [
+    {
+      ...firstDay,
+      state: 'skipped',
+      note: past.saved?.note,
+      expected: past.saved,
+    },
+    { ...secondDay, state: 'completed', expected: null },
+  ]);
+  expect(edits).toMatchObject([
+    { saved: { state: 'skipped', note: 'A small step' } },
+    { saved: { state: 'completed' } },
+  ]);
+  await expect(
+    repo.updateHabitLogs(workspaceId, [
+      { ...secondDay, expected: null },
+      { ...firstDay },
+    ]),
+  ).rejects.toThrow('changed');
+  expect(await repo.checkIns(workspaceId)).toHaveLength(2);
+
+  const undo = await repo.updateHabitLogs(workspaceId, [
+    {
+      ...firstDay,
+      state: past.saved?.state,
+      note: past.saved?.note,
+      restoredAt: past.saved?.checkedAt,
+      expected: edits[0].saved,
+    },
+    { ...secondDay, expected: edits[1].saved },
+  ]);
+  expect(undo[0].saved).toEqual(past.saved);
+  expect(await repo.checkIns(workspaceId)).toEqual([past.saved]);
+  await repo.setHabitTableHeader(workspaceId, false);
+  expect(await repo.habitSheet(workspaceId)).toMatchObject({
+    frozenHeader: false,
+    habits: [{ habitId: habit.habitId }],
+  });
+});

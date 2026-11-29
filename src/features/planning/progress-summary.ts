@@ -6,6 +6,7 @@ import type {
   HabitLog,
   LibraryItem,
   Note,
+  Sheet,
 } from '../../db/models';
 import {
   habitCompletion,
@@ -23,6 +24,7 @@ interface SummaryRecords {
   logs: readonly HabitLog[];
   entries: readonly CalendarItem[];
   notes: readonly Pick<Note, 'createdOn' | 'trashedAt'>[];
+  habitSheet?: Pick<Sheet, 'kind'>;
   reading: readonly Pick<LibraryItem, 'addedAt' | 'lastOpenedAt'>[];
 }
 
@@ -81,6 +83,7 @@ export function progressSummary(
     range: { from, through },
     goals,
     habits,
+    sheets: { habitTableCount: records.habitSheet ? 1 : 0 },
     overdue: {
       goals: records.goals.filter(
         (goal) =>

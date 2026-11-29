@@ -138,11 +138,23 @@ const schemaV4: SchemaVersion = {
   },
 };
 
+const schemaV5: SchemaVersion = {
+  version: 5,
+  stores: {},
+  upgrade: async (transaction) => {
+    await transaction
+      .table<Sheet>('sheets')
+      .toCollection()
+      .modify({ frozenHeader: true });
+  },
+};
+
 export const schemaVersions: readonly SchemaVersion[] = [
   schemaV1,
   schemaV2,
   schemaV3,
   schemaV4,
+  schemaV5,
 ];
 type EntityKey = [workspaceId: string, entityId: string];
 
