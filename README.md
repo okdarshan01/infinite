@@ -12,13 +12,25 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/Infinite/ or the URL Vite prints. Infinite stores workspace data in the current browser profile. An initial online load of the production build makes the app available offline in that profile.
+Open http://localhost:5173/infinite/ or the URL Vite prints. Infinite stores workspace data in the current browser profile. An initial online load of the production build makes the app available offline in that profile.
 
 ## Notes
 
 Create and format notes with headings, emphasis, and lists. Press `/` at the start of a block to choose a format. Organize notes with folders, tags, pins, and Archive. Search by title or text from Notes, or open the command palette with Ctrl+K or Cmd+K.
 
 Notes save automatically in this browser. Trash supports restore, and individual notes can be downloaded as Markdown or plain text. If another tab saves a conflicting edit, Infinite keeps your draft and offers to save it as a new note, download it, or load the saved version.
+
+## Library
+
+Add local PDFs up to 50 MiB each. Browse by title, author, status, or tag, and resume reading from your last page and zoom. The reader supports page thumbnails, document outlines, text search, continuous scrolling, a soft reading surround, and a keyboard-accessible page text panel.
+
+Select a passage, choose a named highlight color, and add a comment if you like. Send highlights to a new or existing note with links to the source pages, or download them as Markdown. Originals and highlights stay in this browser and can be opened offline after the production app is cached.
+
+## Known limitations
+
+- The Library supports unencrypted PDFs. Scanned pages are readable as images and require embedded text for search, copy, and text highlights. OCR, form interaction, and annotations beyond highlights and comments are outside this milestone.
+- Browser storage can be cleared. Keep original PDFs. Full workspace backup and restore is planned for a later milestone.
+- Notes can recover an immediate reload from the current tab’s session storage when the browser makes it available. An abrupt browser or device shutdown can interrupt a pending save.
 
 ## Checks
 
