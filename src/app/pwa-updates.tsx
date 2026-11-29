@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { settingsRepository } from '../db/instance';
 import { Button } from '../shared/ui/controls';
+import { flushPendingEdits } from './pending-edits';
 import styles from './pwa-updates.module.css';
 
 function activateWorker(worker: ServiceWorker): Promise<void> {
@@ -89,12 +90,18 @@ export function PwaUpdates() {
     setLoading(true);
     setError('');
     try {
-      if (!(await settingsRepository.whenIdle()))
-        throw new Error('A setting could not be saved.');
+      if (
+        !(await settingsRepository.whenIdle()) ||
+        !(await flushPendingEdits())
+      )
+        throw new Error('A workspace change could not be saved.');
       const waiting = registration.current?.waiting;
       if (waiting) await activateWorker(waiting);
-      if (!(await settingsRepository.whenIdle()))
-        throw new Error('A setting could not be saved.');
+      if (
+        !(await settingsRepository.whenIdle()) ||
+        !(await flushPendingEdits())
+      )
+        throw new Error('A workspace change could not be saved.');
       window.location.reload();
     } catch {
       setError(

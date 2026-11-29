@@ -26,7 +26,7 @@ export function Onboarding() {
     document.title = 'Welcome · Infinite';
   }, []);
 
-  async function finish(displayName: string) {
+  async function finish(displayName: string, createNote = false) {
     setSaving(true);
     setError('');
     try {
@@ -35,6 +35,16 @@ export function Onboarding() {
         displayName,
       );
       void navigator.storage?.persist().catch(() => false);
+      if (createNote && !returnTo) {
+        const { notesRepository } =
+          await import('../features/notes/notes-repository');
+        const note = await notesRepository.create(workspace.workspaceId);
+        void navigate('/notes/' + note.noteId, {
+          replace: true,
+          state: { focusTitle: true },
+        });
+        return;
+      }
       void navigate(destination, { replace: true });
     } catch {
       setError(
@@ -44,7 +54,8 @@ export function Onboarding() {
     }
   }
 
-  if (workspace.onboarded) return <Navigate replace to={destination} />;
+  if (workspace.onboarded && !saving && !error)
+    return <Navigate replace to={destination} />;
 
   return (
     <div className={styles.page}>
@@ -67,7 +78,7 @@ export function Onboarding() {
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              void finish(name);
+              void finish(name, true);
             }}
             className={styles.form}
           >

@@ -75,9 +75,7 @@ test('opens the welcome, saves the optional name locally, and skips it on reload
   ).toBeVisible();
   await page.getByRole('textbox', { name: 'Display name' }).fill('River');
   await page.getByRole('button', { name: 'Start writing' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Notes', level: 1 }),
-  ).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Note title' })).toBeFocused();
 
   const settings = await page.evaluate(
     () =>
@@ -103,9 +101,7 @@ test('opens the welcome, saves the optional name locally, and skips it on reload
   );
   expect(settings).toMatchObject({ displayName: 'River', onboarded: true });
   await page.reload();
-  await expect(
-    page.getByRole('heading', { name: 'Notes', level: 1 }),
-  ).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Note title' })).toBeVisible();
   await page.goto('./');
   await expect(page).toHaveURL(/#\/notes$/);
 });

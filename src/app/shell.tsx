@@ -1,5 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router';
+import {
+  Link,
+  Navigate,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from 'react-router';
 import { settingsRepository } from '../db/instance';
 import { Button, IconButton } from '../shared/ui/controls';
 import { Dialog } from '../shared/ui/dialog';
@@ -10,6 +17,7 @@ import { EmptyState, Logo } from '../shared/ui/surfaces';
 import { Tooltip } from '../shared/ui/tooltip';
 import { useToast } from '../shared/ui/toast';
 import { CommandPalette } from './command-palette';
+import { flushPendingEdits } from './pending-edits';
 import {
   getRouteLabel,
   isWorkspaceRoute,
@@ -45,6 +53,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Shell() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { workspace, device } = useSettings();
   const showToast = useToast();
   const [compact, setCompact] = useState(false);
@@ -95,7 +104,30 @@ export function Shell() {
   }
 
   return (
-    <div className={styles.shell} data-compact={compact || undefined}>
+    <div
+      className={styles.shell}
+      data-compact={compact || undefined}
+      onClickCapture={(event) => {
+        if (
+          !/^\/notes\/[^/]+\/?$/i.test(location.pathname) ||
+          !(event.target instanceof Element) ||
+          event.button ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.shiftKey
+        )
+          return;
+        const hash = event.target.closest('a')?.hash;
+        if (!hash?.startsWith('#/')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        void flushPendingEdits().then(() => {
+          setDrawer(false);
+          void navigate(hash.slice(1));
+        });
+      }}
+    >
       <a
         href="#main-content"
         className={styles.skip}
@@ -202,7 +234,11 @@ export function Shell() {
           aria-label={label}
         >
           <ErrorBoundary
-            key={location.pathname}
+            key={
+              /^\/notes(?:\/|$)/i.test(location.pathname)
+                ? '/notes'
+                : location.pathname
+            }
             fallback={(retry) => (
               <EmptyState
                 title="This page couldn’t open"
