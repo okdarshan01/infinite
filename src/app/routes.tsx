@@ -23,6 +23,15 @@ const LibrarySearchResults = lazy(
   () => import('../features/library/library-search'),
 );
 
+const GoalsScreen = lazy(() => import('../features/goals/goals-screen'));
+const HabitsScreen = lazy(() => import('../features/sheets/habits-screen'));
+const CalendarScreen = lazy(
+  () => import('../features/calendar/calendar-screen'),
+);
+const PlanningSearchResults = lazy(
+  () => import('../features/planning/planning-search'),
+);
+
 const NotesScreen = lazy(() => import('../features/notes/notes-screen'));
 
 function PlannedPage({ section }: { section: Section }) {
@@ -114,6 +123,7 @@ export function AppRoutes() {
                         fallback={<Skeleton label="Searching Library" />}
                       >
                         <LibrarySearchResults query={query} />
+                        <PlanningSearchResults query={query} />
                       </Suspense>
                     )}
                   />
@@ -136,8 +146,41 @@ export function AppRoutes() {
                 </Suspense>
               }
             />
+            <Route
+              path="/goals/:goalId?"
+              element={
+                <Suspense fallback={<Skeleton label="Opening goals" />}>
+                  <GoalsScreen />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/sheets/:habitId?"
+              element={
+                <Suspense fallback={<Skeleton label="Opening habits" />}>
+                  <HabitsScreen />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/calendar"
+              element={
+                <Suspense fallback={<Skeleton label="Opening Calendar" />}>
+                  <CalendarScreen />
+                </Suspense>
+              }
+            />
             {workspaceSections
-              .filter(({ path }) => path !== '/notes' && path !== '/library')
+              .filter(
+                ({ path }) =>
+                  ![
+                    '/notes',
+                    '/library',
+                    '/goals',
+                    '/sheets',
+                    '/calendar',
+                  ].includes(path),
+              )
               .map((section) => (
                 <Route
                   path={section.path}
@@ -146,7 +189,10 @@ export function AppRoutes() {
                 />
               ))}
             {detailRoutes
-              .filter(({ list }) => list !== '/notes' && list !== '/library')
+              .filter(
+                ({ list }) =>
+                  !['/notes', '/library', '/goals', '/sheets'].includes(list),
+              )
               .map(({ path, ...route }) => (
                 <Route
                   path={path}

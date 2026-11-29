@@ -1,0 +1,42 @@
+import type { PlanningRepository } from '../../db/planning-repository';
+import type { IconName } from '../../shared/ui/icons';
+
+export interface PlanningTitle {
+  group: 'Goals' | 'Habits';
+  icon: IconName;
+  path: string;
+  label: string;
+}
+
+export async function readPlanningTitles(
+  repository: PlanningRepository,
+  workspaceId: string,
+): Promise<PlanningTitle[]> {
+  const [goals, sheet] = await Promise.all([
+    repository.goals(workspaceId),
+    repository.habitSheet(workspaceId),
+  ]);
+  return [
+    ...goals.map((goal): PlanningTitle => ({
+      group: 'Goals',
+      icon: 'goals',
+      path: '/goals/' + goal.goalId,
+      label: goal.title,
+    })),
+    ...(sheet?.habits ?? []).map((habit): PlanningTitle => ({
+      group: 'Habits',
+      icon: 'sheets',
+      path: '/sheets/' + habit.habitId,
+      label: habit.title,
+    })),
+  ].sort((a, b) => a.label.localeCompare(b.label));
+}
+
+export function planningMatches(entries: PlanningTitle[], query: string) {
+  const term = query.trim().normalize('NFKC').toLocaleLowerCase();
+  return term
+    ? entries.filter((item) =>
+        item.label.normalize('NFKC').toLocaleLowerCase().includes(term),
+      )
+    : [];
+}

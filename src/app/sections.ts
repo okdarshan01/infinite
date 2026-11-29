@@ -23,8 +23,7 @@ export const workspaceSections = [
     label: 'Sheets',
     icon: 'sheets',
     title: 'Make practice visible',
-    description:
-      'Habit tables and daily check-ins are coming in a later milestone. You’ll be able to see how practice adds up over time.',
+    description: 'Check in on the practices that support your learning.',
   },
   {
     path: '/library',
@@ -40,15 +39,14 @@ export const workspaceSections = [
     icon: 'goals',
     title: 'Give your learning a direction',
     description:
-      'Goal setting is coming in a later milestone. Bring your notes and the habits that support them together in one place.',
+      'Set a target and bring related notes, reading, and habits together.',
   },
   {
     path: '/calendar',
     label: 'Calendar',
     icon: 'calendar',
     title: 'See the week ahead',
-    description:
-      'A weekly calendar is coming in a later milestone. It will bring your deadlines and daily habits into view.',
+    description: 'See study entries, goals, and habits by week.',
   },
   {
     path: '/review',
@@ -89,6 +87,7 @@ export const navigationCommands = [
 ];
 
 export const detailRoutes = [
+  { path: '/sheets/:habitId', label: 'Habit', list: '/sheets', icon: 'sheets' },
   { path: '/notes/:noteId', label: 'Note', list: '/notes', icon: 'notes' },
   { path: '/library/:itemId', label: 'PDF', list: '/library', icon: 'library' },
   { path: '/goals/:goalId', label: 'Goal', list: '/goals', icon: 'goals' },

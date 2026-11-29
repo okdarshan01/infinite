@@ -683,7 +683,7 @@ function NotesWorkspace({
             ref={search}
             type="search"
             value={query}
-            placeholder={searchResults ? 'Find a note or PDF' : 'Find a note'}
+            placeholder={searchResults ? 'Find saved work' : 'Find a note'}
             onChange={(event) => {
               setQuery(event.target.value);
               setVisible(pageSize);
