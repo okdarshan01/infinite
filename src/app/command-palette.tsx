@@ -5,6 +5,12 @@ import { pdfPagePath } from '../features/library/library-domain';
 import { libraryRepository } from '../features/library/library-repository';
 import { queueLibraryFiles } from '../features/library/library-upload-request';
 import { notesRepository } from '../features/notes/notes-repository';
+import { planningRepository } from '../db/planning-repository';
+import {
+  planningMatches,
+  readPlanningTitles,
+} from '../features/planning/planning-titles';
+import type { PlanningTitle } from '../features/planning/planning-titles';
 import type { LibraryItem, Note } from '../db/models';
 import { flushPendingEdits } from './pending-edits';
 import { useSettings } from './settings-context';
@@ -24,6 +30,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [active, setActive] = useState(0);
   const [notes, setNotes] = useState<Note[]>([]);
   const [pdfs, setPdfs] = useState<LibraryItem[]>([]);
+  const [planning, setPlanning] = useState<PlanningTitle[]>([]);
   const [error, setError] = useState('');
   const busy = useRef(false);
 
@@ -50,6 +57,16 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     return () => subscription.unsubscribe();
   }, [workspace.workspaceId]);
 
+  useEffect(() => {
+    const subscription = liveQuery(() =>
+      readPlanningTitles(planningRepository, workspace.workspaceId),
+    ).subscribe({
+      next: setPlanning,
+      error: () => setError('Goal and habit titles couldn’t be searched.'),
+    });
+    return () => subscription.unsubscribe();
+  }, [workspace.workspaceId]);
+
   const term = query.trim().toLocaleLowerCase();
   const base = [
     ...navigationCommands.map((item) => ({
@@ -59,9 +76,27 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           ? 'Search workspace'
           : item.path === '/library'
             ? 'Open Library'
-            : item.label,
+            : item.path === '/calendar'
+              ? 'Open Calendar'
+              : item.label,
     })),
     { path: 'add-pdf', label: 'Add PDF', icon: 'library' as IconName },
+    { path: '/goals?new=goal', label: 'New goal', icon: 'goals' as IconName },
+    {
+      path: '/sheets?new=habit',
+      label: 'New habit',
+      icon: 'sheets' as IconName,
+    },
+    {
+      path: '/calendar?new=event',
+      label: 'New event',
+      icon: 'calendar' as IconName,
+    },
+    {
+      path: 'go-today',
+      label: 'Go to Today',
+      icon: 'calendar' as IconName,
+    },
     { path: 'new-note', label: 'New note', icon: 'notes' as IconName },
   ];
   const matches = term
@@ -81,6 +116,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const commands = [
     ...base.filter(({ label }) => label.toLocaleLowerCase().includes(term)),
     ...matches,
+    ...planningMatches(planning, term).slice(0, 8),
     ...pdfs
       .filter((item) => term && item.title.toLocaleLowerCase().includes(term))
       .slice(0, 8)
@@ -111,7 +147,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         void navigate('/notes/' + note.noteId, { state: { focusTitle: true } });
       } else {
         onClose();
-        void navigate(path);
+        void navigate(path === 'go-today' ? '/calendar' : path);
       }
     } catch {
       setError('This command couldn’t finish. Try again.');

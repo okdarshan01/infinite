@@ -1,3 +1,4 @@
+import { PlanningSettings } from './planning-settings';
 import { useCallback, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { settingsRepository } from '../../db/instance';
@@ -8,7 +9,7 @@ import { Icon } from '../../shared/ui/icons';
 import { Card, EmptyState } from '../../shared/ui/surfaces';
 import { formatBytes } from '../library/library-domain';
 import { libraryRepository } from '../library/library-repository';
-import { useLibraryData } from '../library/use-library-data';
+import { useLiveData } from '../../shared/lib/use-live-data';
 import styles from './settings-screen.module.css';
 
 export function SettingsScreen() {
@@ -20,7 +21,7 @@ export function SettingsScreen() {
     () => libraryRepository.totalBytes(workspaceId),
     [workspaceId],
   );
-  const usage = useLibraryData(readUsage);
+  const usage = useLiveData(readUsage);
   const [error, setError] = useState('');
   const [pending, setPending] = useState<Theme | null>(null);
   const checkedTheme = pending ?? device.theme;
@@ -98,6 +99,7 @@ export function SettingsScreen() {
           </div>
         </div>
       </Card>
+      <PlanningSettings />
     </div>
   );
 }

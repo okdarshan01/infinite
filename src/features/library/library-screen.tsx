@@ -16,7 +16,7 @@ import {
 import type { LibraryFilters, LibrarySort } from './library-domain';
 import { LibraryImport } from './library-import';
 import { libraryRepository } from './library-repository';
-import { useLibraryData } from './use-library-data';
+import { useLiveData } from '../../shared/lib/use-live-data';
 import { useObjectUrl } from './use-object-url';
 import styles from './library.module.css';
 
@@ -362,7 +362,7 @@ export default function LibraryScreen() {
     ]);
     return { items, tags, attempt };
   }, [workspaceId, attempt]);
-  const result = useLibraryData(read);
+  const result = useLiveData(read);
   const continuing = result?.data?.items.find(
     (item) => item.status === 'reading',
   );

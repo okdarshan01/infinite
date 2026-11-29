@@ -26,11 +26,18 @@ Add local PDFs up to 50 MiB each. Browse by title, author, status, or tag, and r
 
 Select a passage, choose a named highlight color, and add a comment if you like. Send highlights to a new or existing note with links to the source pages, or download them as Markdown. Originals and highlights stay in this browser and can be opened offline after the production app is cached.
 
+## Goals, Habits, and Calendar
+
+Set a dated goal, break it into milestones, and link the notes and PDFs that support it. Open Habits from Sheets to check in, skip a scheduled day, or correct a past date. Calendar combines the selected week with a day agenda. Today shows study events and tasks, scheduled habits, goals due soon, and a reading link when a PDF is in progress.
+
+Calendar starts weeks on Monday by default. Settings can switch the display to Sunday. Weekly habit targets keep Monday boundaries so history stays consistent.
+
 ## Known limitations
 
 - The Library supports unencrypted PDFs. Scanned pages are readable as images and require embedded text for search, copy, and text highlights. OCR, form interaction, and annotations beyond highlights and comments are outside this milestone.
 - Browser storage can be cleared. Keep original PDFs. Full workspace backup and restore is planned for a later milestone.
 - Notes can recover an immediate reload from the current tab’s session storage when the browser makes it available. An abrupt browser or device shutdown can interrupt a pending save.
+- Calendar entries span one local day. Timed entries keep their recorded date and clock times when you travel. Recurrence, month and year planning views, and reminder notifications are deferred. Habits use a list within Sheets.
 
 ## Checks
 

@@ -1,6 +1,7 @@
 export type Theme = 'system' | 'light' | 'dark';
 export type ContextCategory = 'goals' | 'streaks' | 'notes' | 'history';
-export type LocalDate = `${number}-${number}-${number}`;
+export type { LocalDate } from '../shared/lib/local-date';
+import type { LocalDate, WeekStart } from '../shared/lib/local-date';
 
 interface WorkspaceRecord {
   workspaceId: string;
@@ -61,12 +62,30 @@ export interface NoteTag extends EditableRecord {
   color: TagColor;
 }
 
+export interface RecordLink {
+  kind: 'note' | 'pdf';
+  id: string;
+  label: string;
+}
+
+export type HabitSchedule =
+  | { kind: 'daily' }
+  | { kind: 'weekdays'; days: number[] }
+  | { kind: 'weekly'; target: number };
+
 export interface Habit {
   habitId: string;
   title: string;
+  description?: string;
   goalId?: string;
+  links: RecordLink[];
   createdOn: LocalDate;
+  startOn: LocalDate;
+  endOn?: LocalDate;
   status: 'active' | 'archived';
+  archivedOn?: LocalDate;
+  revision: number;
+  schedules: { effectiveOn: LocalDate; rule: HabitSchedule }[];
 }
 
 export interface Sheet extends EditableRecord {
@@ -81,6 +100,8 @@ export interface HabitLog extends WorkspaceRecord {
   habitId: string;
   localDate: LocalDate;
   checkedAt: string;
+  state: 'completed' | 'skipped';
+  note?: string;
 }
 
 export type ReadingStatus = 'to-read' | 'reading' | 'finished';
@@ -131,13 +152,32 @@ export interface Highlight extends EditableRecord {
   noteId?: string;
 }
 
+export type GoalStatus = 'open' | 'paused' | 'complete' | 'archived';
+export type GoalHorizon = 'day' | 'week' | 'month' | 'quarter' | 'year';
+
 export interface Goal extends EditableRecord {
   goalId: string;
   title: string;
   description?: string;
   dueDate: LocalDate;
-  status: 'open' | 'complete';
+  startOn?: LocalDate;
+  status: GoalStatus;
   completedOn?: LocalDate;
+  horizon?: GoalHorizon;
+  area?: string;
+  parentGoalId?: string;
+  progressMode?: 'manual' | 'milestones';
+  manualProgress?: number;
+  links?: RecordLink[];
+  activity?: { at: string; label: string }[];
+}
+
+export interface GoalMilestone extends EditableRecord {
+  milestoneId: string;
+  goalId: string;
+  title: string;
+  position: number;
+  completed: boolean;
 }
 
 export interface CalendarItem extends EditableRecord {
@@ -145,6 +185,11 @@ export interface CalendarItem extends EditableRecord {
   title: string;
   localDate: LocalDate;
   details?: string;
+  kind: 'event' | 'task';
+  completed: boolean;
+  startTime?: string;
+  endTime?: string;
+  links: RecordLink[];
 }
 
 export interface WeeklyReview extends EditableRecord {
@@ -172,6 +217,7 @@ export interface WorkspaceSettings extends WorkspaceRecord {
 export interface DeviceSettings {
   id: 'device';
   theme: Theme;
+  calendarWeekStart?: WeekStart;
   libraryView?: 'grid' | 'list';
   pdfContinuous?: boolean;
   pdfSoftSurround?: boolean;

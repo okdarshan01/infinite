@@ -1,0 +1,70 @@
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.statGrid > div {
+  padding: var(--space-3);
+  background: var(--raised);
+  border-radius: var(--radius-control);
+}
+
+.statGrid dt,
+.heatmap p {
+  color: var(--ink-secondary);
+  font-size: var(--metadata-size);
+}
+
+.statGrid dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.heatmapScroll {
+  overflow: auto;
+  max-inline-size: 100%;
+  padding: var(--space-1);
+}
+
+.heatmapCells {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1rem);
+  grid-auto-columns: 1rem;
+  gap: 0.2rem;
+  inline-size: max-content;
+}
+
+.heatmapCells span {
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-inline);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.heatmapCells span[data-state='completed'] {
+  background: var(--success-wash);
+  color: var(--success);
+}
+
+.heatmapCells span[data-state='skipped'] {
+  border-style: dashed;
+  color: var(--ink-secondary);
+}
+
+.heatmapCells span[data-state='open'] {
+  border-color: var(--accent);
+}

@@ -31,7 +31,7 @@ import { loadPdf, readablePdfError } from './pdf-engine';
 import type { PageSize, SelectionDraft } from './pdf-page';
 import { findText, pageText } from './pdf-text';
 import { OutlinePanel, readOutline, ThumbnailsPanel } from './reader-panels';
-import { useLibraryData } from './use-library-data';
+import { useLiveData } from '../../shared/lib/use-live-data';
 import { VirtualPages } from './virtual-pages';
 import type { Match } from './virtual-pages';
 import styles from './reader.module.css';
@@ -165,13 +165,13 @@ function Reader({
     () => libraryRepository.highlights(workspaceId, itemId),
     [workspaceId, itemId],
   );
-  const highlightData = useLibraryData(read);
+  const highlightData = useLiveData(read);
   const noteReader = useCallback(
     () =>
       sendEntries ? notesRepository.all(workspaceId) : Promise.resolve([]),
     [sendEntries, workspaceId],
   );
-  const noteData = useLibraryData(noteReader);
+  const noteData = useLiveData(noteReader);
   const highlights = highlightData?.data ?? [];
   const currentSearch =
     searchResult?.query === queryRun ? searchResult : undefined;
@@ -784,7 +784,7 @@ export default function ReaderScreen() {
     () => libraryRepository.get(workspaceId, itemId),
     [workspaceId, itemId],
   );
-  const result = useLibraryData(read);
+  const result = useLiveData(read);
   if (!result) return <Skeleton label="Finding your PDF" />;
   if (!result.data)
     return (

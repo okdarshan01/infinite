@@ -15,10 +15,10 @@ afterEach(async () => {
 });
 
 describe('workspace schema', () => {
-  it('opens v3 with the planned tables and local-first defaults', async () => {
+  it('opens v4 with the planned tables and local-first defaults', async () => {
     const db = freshDatabase();
     const settings = await new SettingsRepository(db).read();
-    expect(db.verno).toBe(3);
+    expect(db.verno).toBe(4);
     expect(db.tables.map((table) => table.name)).toEqual([
       'workspaceGenerations',
       'deviceMeta',
@@ -36,6 +36,7 @@ describe('workspace schema', () => {
       'coachMessages',
       'noteFolders',
       'noteTags',
+      'goalMilestones',
     ]);
     expect(settings.device).toMatchObject({
       theme: 'system',
@@ -145,6 +146,85 @@ describe('workspace schema', () => {
     });
   });
 
+  it('upgrades v3 goals, study entries and existing single-sheet check-ins', async () => {
+    const name = 'infinite-v3-planning-' + crypto.randomUUID();
+    const previous = new InfiniteDatabase(name, schemaVersions.slice(0, 3));
+    database = previous;
+    const {
+      workspace: { workspaceId },
+    } = await new SettingsRepository(previous).read();
+    await previous.table('sheets').add({
+      workspaceId,
+      sheetId: 'practice',
+      kind: 'habits',
+      title: 'Practice',
+      habits: [
+        {
+          habitId: 'reading',
+          title: 'Read',
+          createdOn: '2026-10-30',
+          status: 'active',
+        },
+      ],
+    });
+    await previous.table('habitLogs').add({
+      workspaceId,
+      sheetId: 'practice',
+      habitId: 'reading',
+      localDate: '2026-11-01',
+      checkedAt: '2026-11-01T15:00:00Z',
+    });
+    await previous.table('calendarItems').add({
+      workspaceId,
+      calendarItemId: 'study',
+      title: 'Reading session',
+      localDate: '2026-11-02',
+      details: 'Keep the day',
+    });
+    await previous.table('goals').add({
+      workspaceId,
+      goalId: 'goal',
+      title: 'Finish reading',
+      status: 'complete',
+      dueDate: '2026-11-08',
+      completedOn: '2026-11-07',
+    });
+    previous.close();
+    database = new InfiniteDatabase(name);
+    expect(await database.sheets.get([workspaceId, 'practice'])).toMatchObject({
+      habits: [
+        {
+          habitId: 'reading',
+          startOn: '2026-10-30',
+          schedules: [{ effectiveOn: '2026-10-30', rule: { kind: 'daily' } }],
+        },
+      ],
+    });
+    expect(
+      await database.habitLogs
+        .where('[workspaceId+sheetId+habitId]')
+        .equals([workspaceId, 'practice', 'reading'])
+        .first(),
+    ).toMatchObject({
+      localDate: '2026-11-01',
+      state: 'completed',
+      checkedAt: '2026-11-01T15:00:00Z',
+    });
+    expect(
+      await database.calendarItems.get([workspaceId, 'study']),
+    ).toMatchObject({
+      localDate: '2026-11-02',
+      details: 'Keep the day',
+      kind: 'event',
+      completed: false,
+      links: [],
+    });
+    expect(await database.goals.get([workspaceId, 'goal'])).toMatchObject({
+      status: 'complete',
+      completedOn: '2026-11-07',
+    });
+  });
+
   it('runs and retains the result of a later transactional migration', async () => {
     const db = freshDatabase();
     const repository = new SettingsRepository(db);
@@ -155,7 +235,7 @@ describe('workspace schema', () => {
     database = new InfiniteDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 4,
+        version: 5,
         stores: { workspaceSettings: 'workspaceId, displayName' },
         upgrade: async (transaction) => {
           await transaction
@@ -165,7 +245,7 @@ describe('workspace schema', () => {
       },
     ]);
     const migrated = await new SettingsRepository(database).read();
-    expect(database.verno).toBe(4);
+    expect(database.verno).toBe(5);
     expect(migrated.workspace).toMatchObject({
       onboarded: true,
       displayName: 'River Vale',
@@ -181,7 +261,7 @@ describe('workspace schema', () => {
     const failed = new InfiniteDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 4,
+        version: 5,
         stores: {},
         upgrade: async (transaction) => {
           await transaction

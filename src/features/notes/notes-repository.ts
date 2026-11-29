@@ -1,3 +1,4 @@
+import { localToday } from '../../shared/lib/local-date';
 import Dexie from 'dexie';
 import type { Table } from 'dexie';
 import type { InfiniteDatabase } from '../../db/database';
@@ -5,7 +6,6 @@ import { database } from '../../db/instance';
 import type {
   DocumentNode,
   Goal,
-  LocalDate,
   Note,
   NoteFolder,
   NoteTag,
@@ -34,15 +34,6 @@ export class NoteConflict extends Error {
 
 function stamp() {
   return new Date().toISOString();
-}
-
-function localDay(): LocalDate {
-  const date = new Date();
-  return (date.getFullYear() +
-    '-' +
-    String(date.getMonth() + 1).padStart(2, '0') +
-    '-' +
-    String(date.getDate()).padStart(2, '0')) as LocalDate;
 }
 
 export const tagColors: readonly TagColor[] = ['accent', 'neutral', 'quiet'];
@@ -100,7 +91,7 @@ export class NotesRepository {
         title: input.title ?? '',
         bodyJson,
         plainText: plainTextOf(bodyJson),
-        createdOn: localDay(),
+        createdOn: localToday(),
         createdAt,
         updatedAt: createdAt,
         revision: 0,

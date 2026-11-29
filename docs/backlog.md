@@ -20,7 +20,7 @@ See the [B1 verification record](evidence/03-build-m1.md).
 | Story | Milestone / size | Acceptance criteria | Required tests |
 | --- | --- | --- | --- |
 | N1 · Write and link a note | B2 / L · Done | Create a note from the shell or Notes, format it with the supported marks and lists, optionally link a goal, and see honest save status. The note reopens with the same content. Deleting it requires confirmation. | Component tests for toolbar labels and save states. Unit tests for document schema, save conflict, and goal link. Playwright create, edit, reload, delete, and offline edit. Observe the first-note timing task. |
-| N2 · Set a goal | B2 / S | Create or edit a titled goal with a local due date. Complete and reopen it. Goal detail shows linked notes, and adds habits when P1 is available. | Unit tests for status and date rules. Playwright create, edit, and reopen a goal with linked content. |
+| N2 · Set a goal | B2 / S · Done | Create or edit a titled goal with a local due date. Complete and reopen it. Goal detail shows linked notes, and adds habits when P1 is available. | Unit tests for status and date rules. Playwright create, edit, and reopen a goal with linked content. |
 | N3 · Import and read a PDF | B2 / L · Done | An unencrypted text PDF within the limit opens locally with page and zoom controls. Unsupported, oversize, and quota-failing files leave the existing library intact. Removing a PDF confirms the action and reclaims its bytes. | Unit tests for metadata and blob transactions. Playwright read, reload offline, and handle unsupported input. Measure 20 MB first-page time and test deletion and renderer cleanup. |
 | N4 · Convert a highlight | B2 / L · Done | Save a pointer selection or keyboard-selected text range and create one note containing the quote with a source link. Repeating the command reopens that note. After source removal, the note retains the title, page, and excerpt. | Unit tests for anchors, deduplication, and deletion fallback. Playwright highlight, send to note, follow the source link, and repeat using the keyboard text panel. |
 
@@ -30,9 +30,11 @@ The [Notes evidence entry](evidence/04-build-m2-notes.md) records N1 and the Not
 
 | Story | Milestone / size | Acceptance criteria | Required tests |
 | --- | --- | --- | --- |
-| P1 · Log habits and view streaks | B3 / M | Add and edit named habits in one sheet, link a goal, toggle check-ins, and correct earlier dates. Show the current streak without counting future days. | Unit tests for streak boundaries, daylight-saving dates, uniqueness, and corrections. Playwright add, toggle, and reload offline. |
-| P2 · Use the weekly calendar | B3 / S | Browse Monday-start weeks and select a day. Show due goals, check-ins, and single-day study entries. Allow study entries to be created, edited, or deleted. | Unit tests for week-date mapping and projections. Playwright browse weeks and manage one entry in desktop and narrow layouts. |
+| P1 · Log habits and view streaks | B3 / M · Habit workflow done | Add and edit named habits in one sheet, link a goal, toggle check-ins, and correct earlier dates. Show the current streak without counting future days. | Unit tests for streak boundaries, daylight-saving dates, uniqueness, and corrections. Playwright add, toggle, and reload offline. |
+| P2 · Use the weekly calendar | B3 / S · Done | Browse Monday-start weeks and select a day. Show due goals, check-ins, and single-day study entries. Allow study entries to be created, edited, or deleted. | Unit tests for week-date mapping and projections. Playwright browse weeks and manage one entry in desktop and narrow layouts. |
 | P3 · Save a weekly review | B3 / S | For a chosen week, show the linked activity defined in the data model. Save and reopen a reflection and one next action. Corrections update the summary while preserving the reflection. | Unit tests for week filtering and linkage. Playwright run the goal, highlight note, and habit workflow through a saved review and reload. |
+
+The [Goals, Habits, and Calendar evidence entry](evidence/06-build-m4-goals-calendar.md) records N2, the P1 habit workflow in a list, and P2. The wider Sheets table and other Sheets features remain outside this milestone. Goals and habit titles now appear in local search and the command palette.
 
 ## Epic · Find and recover
 
