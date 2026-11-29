@@ -25,7 +25,7 @@
 
 @keyframes enter {
   from {
-    opacity: 0;
+    /* Keep interactive overlays opaque throughout the entrance. */
     translate: 0 var(--motion-distance);
   }
 }
