@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { settingsRepository } from '../../db/instance';
 import type { Theme } from '../../db/models';
@@ -6,10 +6,21 @@ import { useSettings } from '../../app/settings-context';
 import { themeOptions } from '../../app/theme';
 import { Icon } from '../../shared/ui/icons';
 import { Card, EmptyState } from '../../shared/ui/surfaces';
+import { formatBytes } from '../library/library-domain';
+import { libraryRepository } from '../library/library-repository';
+import { useLibraryData } from '../library/use-library-data';
 import styles from './settings-screen.module.css';
 
 export function SettingsScreen() {
-  const { device } = useSettings();
+  const {
+    device,
+    workspace: { workspaceId },
+  } = useSettings();
+  const readUsage = useCallback(
+    () => libraryRepository.totalBytes(workspaceId),
+    [workspaceId],
+  );
+  const usage = useLibraryData(readUsage);
   const [error, setError] = useState('');
   const [pending, setPending] = useState<Theme | null>(null);
   const checkedTheme = pending ?? device.theme;
@@ -74,6 +85,14 @@ export function SettingsScreen() {
             <p>
               Your workspace is saved in this browser. Clearing site data
               removes the local copy.
+            </p>
+            <p>
+              Library storage ·{' '}
+              {usage?.failed
+                ? 'Unavailable'
+                : usage?.data === undefined
+                  ? 'Calculating…'
+                  : formatBytes(usage.data)}
             </p>
             <Link to="/settings/backup">About backup and restore</Link>
           </div>

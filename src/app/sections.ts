@@ -32,7 +32,7 @@ export const workspaceSections = [
     icon: 'library',
     title: 'Make room for what you read',
     description:
-      'In a later milestone, you’ll be able to open your PDFs here and turn a passage worth keeping into a note.',
+      'Read your local PDFs and turn a passage worth keeping into a note.',
   },
   {
     path: '/goals',
@@ -79,8 +79,7 @@ export const searchSection = {
   label: 'Search',
   icon: 'search',
   title: 'Find what you’ve saved',
-  description:
-    'Workspace search is coming in a later milestone. Use the command palette to move between sections now.',
+  description: 'Find saved notes and PDFs in your workspace.',
 } satisfies Section;
 
 export const navigationCommands = [

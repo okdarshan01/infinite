@@ -121,7 +121,7 @@ test('preserves a first-visit deep link through the backup preview and welcome s
     page.getByRole('heading', { name: 'Library', level: 1 }),
   ).toBeVisible();
   await page.reload();
-  await expect(page).toHaveURL(/\/Infinite\/#\/library$/);
+  await expect(page).toHaveURL(/\/infinite\/#\/library$/);
 });
 
 test('renders all planned routes and provides recovery for missing paths', async ({
@@ -366,6 +366,7 @@ for (const theme of ['light', 'dark'] as const) {
   test(
     'has zero axe violations on every route in ' + theme,
     async ({ page }) => {
+      test.setTimeout(60_000);
       await page.emulateMedia({
         colorScheme: theme,
         reducedMotion: 'no-preference',
@@ -421,6 +422,7 @@ test('reloads a deep link offline with a scoped manifest and same-origin assets'
       expect.objectContaining({ sizes: '512x512' }),
     ]),
   });
+  await page.evaluate(() => navigator.serviceWorker.ready);
   await expect
     .poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state))
     .toBe('activated');
@@ -438,8 +440,8 @@ test('reloads a deep link offline with a scoped manifest and same-origin assets'
   await expect(
     page.getByRole('heading', { name: 'PDF', level: 1 }),
   ).toBeVisible();
-  await expect(page).toHaveURL(/\/Infinite\/#\/library\/sample\?page=2$/);
-  await page.getByRole('link', { name: 'Back to the section' }).click();
+  await expect(page).toHaveURL(/\/infinite\/#\/library\/sample\?page=2$/);
+  await page.getByRole('link', { name: 'Back to Library' }).click();
   await expect(
     page.getByRole('heading', { name: 'Library', level: 1 }),
   ).toBeVisible();

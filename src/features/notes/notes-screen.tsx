@@ -1,6 +1,6 @@
 import { liveQuery } from 'dexie';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent } from 'react';
+import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { flushPendingEdits } from '../../app/pending-edits';
 import { useSettings } from '../../app/settings-context';
@@ -432,8 +432,10 @@ function RemoveDialog({
 
 export default function NotesScreen({
   searchOnly = false,
+  searchResults,
 }: {
   searchOnly?: boolean;
+  searchResults?: (query: string) => ReactNode;
 }) {
   const { workspace } = useSettings();
   return (
@@ -441,6 +443,7 @@ export default function NotesScreen({
       key={workspace.workspaceId}
       workspaceId={workspace.workspaceId}
       searchOnly={searchOnly}
+      searchResults={searchResults}
     />
   );
 }
@@ -448,9 +451,11 @@ export default function NotesScreen({
 function NotesWorkspace({
   workspaceId,
   searchOnly,
+  searchResults,
 }: {
   workspaceId: string;
   searchOnly: boolean;
+  searchResults?: (query: string) => ReactNode;
 }) {
   const { noteId } = useParams();
   const location = useLocation();
@@ -649,22 +654,36 @@ function NotesWorkspace({
       {!searchOnly && <div className={styles.desktopRail}>{rail}</div>}
       <section
         className={styles.list}
-        aria-label={searchOnly ? 'Note search results' : 'Notes list'}
+        aria-label={
+          searchOnly
+            ? searchResults
+              ? 'Workspace search results'
+              : 'Note search results'
+            : 'Notes list'
+        }
       >
         <div className={styles.listHeader}>
-          <h2>{searchOnly ? 'Search notes' : (viewName ?? 'Notes')}</h2>
+          <h2>
+            {searchOnly
+              ? searchResults
+                ? 'Search workspace'
+                : 'Search notes'
+              : (viewName ?? 'Notes')}
+          </h2>
           <Button onClick={() => void createNote()} loading={newNoteBusy}>
             New note
           </Button>
         </div>
         <label className={styles.search}>
-          <span className={styles.srOnly}>Search notes</span>
+          <span className={styles.srOnly}>
+            {searchResults ? 'Search workspace' : 'Search notes'}
+          </span>
           <Icon name="search" size={18} />
           <input
             ref={search}
             type="search"
             value={query}
-            placeholder="Find a note"
+            placeholder={searchResults ? 'Find a note or PDF' : 'Find a note'}
             onChange={(event) => {
               setQuery(event.target.value);
               setVisible(pageSize);
@@ -814,6 +833,7 @@ function NotesWorkspace({
             />
           </div>
         )}
+        {searchOnly && searchResults?.(debounced)}
       </section>
       {!searchOnly && (
         <div className={styles.detail}>

@@ -17,6 +17,12 @@ import { useSettings } from './settings-context';
 import { Shell } from './shell';
 import styles from './routes.module.css';
 
+const LibraryScreen = lazy(() => import('../features/library/library-screen'));
+const ReaderScreen = lazy(() => import('../features/library/reader-screen'));
+const LibrarySearchResults = lazy(
+  () => import('../features/library/library-search'),
+);
+
 const NotesScreen = lazy(() => import('../features/notes/notes-screen'));
 
 function PlannedPage({ section }: { section: Section }) {
@@ -101,12 +107,37 @@ export function AppRoutes() {
               path="/search"
               element={
                 <Suspense fallback={<Skeleton label="Opening search" />}>
-                  <NotesScreen searchOnly />
+                  <NotesScreen
+                    searchOnly
+                    searchResults={(query) => (
+                      <Suspense
+                        fallback={<Skeleton label="Searching Library" />}
+                      >
+                        <LibrarySearchResults query={query} />
+                      </Suspense>
+                    )}
+                  />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/library"
+              element={
+                <Suspense fallback={<Skeleton label="Opening Library" />}>
+                  <LibraryScreen />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/library/:itemId"
+              element={
+                <Suspense fallback={<Skeleton label="Opening PDF" />}>
+                  <ReaderScreen />
                 </Suspense>
               }
             />
             {workspaceSections
-              .filter(({ path }) => path !== '/notes')
+              .filter(({ path }) => path !== '/notes' && path !== '/library')
               .map((section) => (
                 <Route
                   path={section.path}
@@ -115,7 +146,7 @@ export function AppRoutes() {
                 />
               ))}
             {detailRoutes
-              .filter(({ list }) => list !== '/notes')
+              .filter(({ list }) => list !== '/notes' && list !== '/library')
               .map(({ path, ...route }) => (
                 <Route
                   path={path}

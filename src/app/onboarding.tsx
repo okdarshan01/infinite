@@ -1,3 +1,4 @@
+import { notesRepository } from '../features/notes/notes-repository';
 import { useLayoutEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { settingsRepository } from '../db/instance';
@@ -36,8 +37,6 @@ export function Onboarding() {
       );
       void navigator.storage?.persist().catch(() => false);
       if (createNote && !returnTo) {
-        const { notesRepository } =
-          await import('../features/notes/notes-repository');
         const note = await notesRepository.create(workspace.workspaceId);
         void navigate('/notes/' + note.noteId, {
           replace: true,

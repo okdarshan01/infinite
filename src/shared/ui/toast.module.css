@@ -9,6 +9,7 @@
 
 .stack {
   position: fixed;
+  pointer-events: none;
   z-index: 6;
   inset-block-end: var(--space-4);
   inset-inline-end: var(--space-4);
@@ -42,4 +43,8 @@
 
 .toast p {
   flex: 1 1 10rem;
+}
+
+.toast button {
+  pointer-events: auto;
 }
