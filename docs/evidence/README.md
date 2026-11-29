@@ -13,3 +13,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 - [03 · Build milestone 1](03-build-m1.md)
 - [04 · Build milestone 2 · Notes](04-build-m2-notes.md)
 - [05 · Build milestone 3 · Library](05-build-m3-library.md)
+- [06 · Build milestone 4 · Goals, Habits, and Calendar](06-build-m4-goals-calendar.md)
