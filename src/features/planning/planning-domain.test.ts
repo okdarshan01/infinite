@@ -54,6 +54,12 @@ it('derives goal progress and uses calm due-date labels only for active goals', 
     ),
   ).toBe(20);
   expect(goalProgress({ ...goal, status: 'complete' }, milestones)).toBe(100);
+  expect(
+    goalProgress(
+      { ...goal, status: 'archived', completedOn: '2026-11-28' },
+      milestones,
+    ),
+  ).toBe(100);
   expect(goalTiming(goal, '2026-11-29')).toBe('Past target date');
   expect(goalTiming(goal, '2026-11-28')).toBe('Due today');
   expect(goalTiming(goal, '2026-11-27')).toBe('Due within a week');

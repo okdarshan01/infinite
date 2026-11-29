@@ -8,7 +8,11 @@ import { addDays, readLocalDate } from '../../shared/lib/local-date';
 import type { LocalDate } from '../../shared/lib/local-date';
 
 export function goalProgress(goal: Goal, milestones: readonly GoalMilestone[]) {
-  if (goal.status === 'complete') return 100;
+  if (
+    goal.status === 'complete' ||
+    (goal.status === 'archived' && goal.completedOn)
+  )
+    return 100;
   if (goal.progressMode !== 'milestones') return goal.manualProgress ?? 0;
   return milestones.length
     ? Math.round(
