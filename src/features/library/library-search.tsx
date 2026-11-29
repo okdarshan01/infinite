@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useSettings } from '../../app/settings-context';
 import { pdfPagePath } from './library-domain';
 import { libraryRepository } from './library-repository';
-import { useLibraryData } from './use-library-data';
+import { useLiveData } from '../../shared/lib/use-live-data';
 
 export default function LibrarySearch({ query }: { query: string }) {
   const {
@@ -13,7 +13,7 @@ export default function LibrarySearch({ query }: { query: string }) {
     () => libraryRepository.list(workspaceId),
     [workspaceId],
   );
-  const result = useLibraryData(read);
+  const result = useLiveData(read);
   if (!query.trim()) return null;
   const term = query.trim().toLocaleLowerCase();
   const matches =

@@ -1,7 +1,7 @@
 import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'react';
 
-export function useLibraryData<T>(read: () => Promise<T>) {
+export function useLiveData<T>(read: () => Promise<T>) {
   const [result, setResult] = useState<{
     read: typeof read;
     data?: T;
