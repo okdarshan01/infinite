@@ -1,3 +1,4 @@
+import { appBasePath } from '../../app.config';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -55,7 +56,7 @@ async function skipWelcome(page: Page) {
 
 async function inspectRoute(page: Page, path: string, title: string) {
   await page.goto('#' + path);
-  await expect(page).toHaveTitle(title + ' · Infinite');
+  await expect(page).toHaveTitle(title + ' · Liminal');
   await expect(
     page.getByRole('heading', { name: title, level: 1, exact: true }),
   ).toBeVisible();
@@ -66,9 +67,15 @@ test('opens the welcome, saves the optional name locally, and skips it on reload
   page,
 }) => {
   await page.goto('./');
-  await expect(page).toHaveTitle('Welcome · Infinite');
+  await expect(page).toHaveTitle('Welcome · Liminal');
   await expect(
-    page.getByRole('heading', { name: 'Welcome to Infinite.' }),
+    page.getByText(
+      "A calm place between who you are and who you're becoming.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Welcome to Liminal.' }),
   ).toBeVisible();
   await expect(
     page.getByText('Your data stays in this browser.', { exact: false }),
@@ -108,6 +115,7 @@ test('opens the welcome, saves the optional name locally, and skips it on reload
 
 test('preserves a first-visit deep link through the backup preview and welcome skip', async ({
   page,
+  baseURL,
 }) => {
   await page.goto('./#/library');
   await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
@@ -121,7 +129,7 @@ test('preserves a first-visit deep link through the backup preview and welcome s
     page.getByRole('heading', { name: 'Library', level: 1 }),
   ).toBeVisible();
   await page.reload();
-  await expect(page).toHaveURL(/\/infinite\/#\/library$/);
+  await expect(page).toHaveURL(baseURL! + '#/library');
 });
 
 test('renders all planned routes and provides recovery for missing paths', async ({
@@ -224,7 +232,7 @@ test('supports keyboard-only onboarding, the skip link, and route navigation', a
 }) => {
   await page.goto('./');
   await expect(
-    page.getByRole('heading', { name: 'Welcome to Infinite.' }),
+    page.getByRole('heading', { name: 'Welcome to Liminal.' }),
   ).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(
@@ -317,7 +325,7 @@ test('reports blocked local storage and can retry', async ({ page }) => {
   ).toBeVisible();
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Welcome to Infinite.' }),
+    page.getByRole('heading', { name: 'Welcome to Liminal.' }),
   ).toBeVisible();
 });
 
@@ -373,7 +381,7 @@ for (const theme of ['light', 'dark'] as const) {
       });
       await page.goto('./');
       await expect(
-        page.getByRole('heading', { name: 'Welcome to Infinite.' }),
+        page.getByRole('heading', { name: 'Welcome to Liminal.' }),
       ).toBeVisible();
       expect(
         (await new AxeBuilder({ page }).analyze()).violations,
@@ -408,21 +416,54 @@ test('reloads a deep link offline with a scoped manifest and same-origin assets'
   page,
   context,
   request,
+  baseURL,
 }) => {
   await skipWelcome(page);
   await inspectRoute(page, '/library/sample?page=2', 'PDF');
   const manifest = await request.get('manifest.webmanifest');
   expect(manifest.ok()).toBe(true);
   expect(await manifest.json()).toMatchObject({
-    start_url: '/infinite/',
-    scope: '/infinite/',
+    id: appBasePath,
+    name: 'Liminal',
+    short_name: 'Liminal',
+    theme_color: '#F8F5EE',
+    start_url: appBasePath,
+    scope: appBasePath,
     display: 'standalone',
     icons: expect.arrayContaining([
       expect.objectContaining({ sizes: '192x192' }),
       expect.objectContaining({ sizes: '512x512' }),
+      expect.objectContaining({ sizes: '512x512', purpose: 'maskable' }),
     ]),
   });
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    'href',
+    appBasePath + 'liminal.svg',
+  );
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+    'href',
+    appBasePath + 'apple-touch-icon.png',
+  );
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
+  for (const [file, size] of [
+    ['liminal.svg', 64],
+    ['icon-192.png', 192],
+    ['icon-512.png', 512],
+    ['icon-maskable.png', 512],
+    ['apple-touch-icon.png', 180],
+  ] as const) {
+    const dimensions = await page.evaluate(async (file) => {
+      const image = new Image();
+      image.src = file;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    }, file);
+    expect(dimensions, file).toEqual([size, size]);
+  }
+  const scope = await page.evaluate(
+    async () => (await navigator.serviceWorker.ready).scope,
+  );
+  expect(scope).toBe(baseURL);
   await expect
     .poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state))
     .toBe('activated');
@@ -440,7 +481,7 @@ test('reloads a deep link offline with a scoped manifest and same-origin assets'
   await expect(
     page.getByRole('heading', { name: 'PDF', level: 1 }),
   ).toBeVisible();
-  await expect(page).toHaveURL(/\/infinite\/#\/library\/sample\?page=2$/);
+  await expect(page).toHaveURL(baseURL! + '#/library/sample?page=2');
   await page.getByRole('link', { name: 'Back to Library' }).click();
   await expect(
     page.getByRole('heading', { name: 'Library', level: 1 }),

@@ -453,7 +453,7 @@ async function seedPerformanceData(
   );
 }
 
-if (process.env.INFINITE_PLANNING_PERF === '1') {
+if (process.env.liminal_planning_perf === '1') {
   test('@performance renders a week with 1,000 entries and a heatmap from two years of check-ins', async ({
     page,
   }) => {
