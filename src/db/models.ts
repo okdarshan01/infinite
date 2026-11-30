@@ -225,6 +225,7 @@ export interface DeviceSettings {
   libraryPersistence?: 'granted' | 'unavailable';
   lastBackupAt?: string;
   helpRegion?: string;
+  coachNoticeAccepted?: boolean;
   provider?: { origin: string; path: string; model: string };
   allowedContext: ContextCategory[];
 }

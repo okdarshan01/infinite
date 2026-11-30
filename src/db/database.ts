@@ -149,12 +149,25 @@ const schemaV5: SchemaVersion = {
   },
 };
 
+const schemaV6: SchemaVersion = {
+  version: 6,
+  stores: {},
+  upgrade: async (transaction) => {
+    await transaction.table('deviceSettings').update('device', {
+      coachNoticeAccepted: false,
+      allowedContext: [],
+      provider: undefined,
+    });
+  },
+};
+
 export const schemaVersions: readonly SchemaVersion[] = [
   schemaV1,
   schemaV2,
   schemaV3,
   schemaV4,
   schemaV5,
+  schemaV6,
 ];
 type EntityKey = [workspaceId: string, entityId: string];
 
