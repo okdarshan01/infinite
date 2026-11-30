@@ -1,8 +1,8 @@
-# Infinite · Stage 1 Understand
+# Liminal · Stage 1 Understand
 
 ## Problem and why it matters
 
-Students and self-learners often read PDFs in one tool, take notes in another, and track goals or habits elsewhere. At the end of the week, they have to reconstruct what they learned, which work moved a goal forward, and what to do next. That friction makes it easier to count activity than to understand progress or change course. Infinite aims to make the evidence behind a learning goal easy to capture and revisit in one calm, account-free workspace.
+Students and self-learners often read PDFs in one tool, take notes in another, and track goals or habits elsewhere. At the end of the week, they have to reconstruct what they learned, which work moved a goal forward, and what to do next. That friction makes it easier to count activity than to understand progress or change course. Liminal aims to make the evidence behind a learning goal easy to capture and revisit in one calm, account-free workspace.
 
 The product hypothesis is that a learner who can turn a PDF highlight into a note, connect it to a goal, and see it alongside habit check-ins in Weekly Review can choose their next action with less effort. The personas and this hypothesis are starting points for validation in Plan.
 
@@ -15,7 +15,7 @@ The product hypothesis is that a learner who can turn a PDF highlight into a not
 
 ## Competitive landscape
 
-These are representative products. Documented capabilities were checked against first-party sources on 28 November 2026. The opportunity for Infinite is an inference to test with learners.
+These are representative products. Documented capabilities were checked against first-party sources on 28 November 2026. The opportunity for Liminal is an inference to test with learners.
 
 | Category | How representative products handle the work |
 | --- | --- |
@@ -24,7 +24,7 @@ These are representative products. Documented capabilities were checked against 
 | PDF and reading tools | Readwise Reader supports PDF highlights and notes, exports annotated PDFs, and sends highlights to note-taking apps through its Readwise integration. [Reader PDFs](https://docs.readwise.io/reader/docs/faqs/pdfs), [Reader exports](https://docs.readwise.io/reader/docs/faqs/exporting) |
 | AI journaling and coaching | Rosebud offers guided reflection, draws on journal history, and produces weekly insights. Its product documentation also describes setting and tracking goals and habits based on entries. [Rosebud features](https://help.rosebud.app/about-us/press-kit), [Rosebud weekly report](https://help.rosebud.app/ai-analysis/weekly-report) |
 
-Infinite's opportunity is to make a specific learning workflow available from the first session. A learner can turn a PDF highlight into a note with a source link, connect that note and a practice habit to a goal, and see both during Weekly Review. A browser workspace with no account and a portable backup keeps setup simple. Weekly Review gives the workflow a useful ending without requiring AI.
+Liminal's opportunity is to make a specific learning workflow available from the first session. A learner can turn a PDF highlight into a note with a source link, connect that note and a practice habit to a goal, and see both during Weekly Review. A browser workspace with no account and a portable backup keeps setup simple. Weekly Review gives the workflow a useful ending without requiring AI.
 
 ## One-month scope
 

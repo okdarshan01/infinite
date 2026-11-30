@@ -1,4 +1,4 @@
-# Infinite · Stage 2 Plan
+# Liminal · Stage 2 Plan
 
 ## Decisions
 
@@ -13,7 +13,7 @@
 
 ## Product vision
 
-Infinite is a calm, personal workspace where a learner can follow the evidence of their progress. Capture an idea from a reading, connect it to a goal, practice a habit, and decide what to do next during Weekly Review. The workspace runs in the browser, needs no Infinite account, and keeps its core workflow available offline after the first successful online load. The learner can export a complete copy and restore it on another device.
+Liminal is a calm, personal workspace where a learner can follow the evidence of their progress. Capture an idea from a reading, connect it to a goal, practice a habit, and decide what to do next during Weekly Review. The workspace runs in the browser, needs no Liminal account, and keeps its core workflow available offline after the first successful online load. The learner can export a complete copy and restore it on another device.
 
 ## Exact MVP
 
@@ -48,14 +48,14 @@ On desktop, the sidebar shows Notes, Sheets, Library, Goals, Calendar, Weekly Re
 | `/review`, `/review/:weekStart` | Current-week entry and dated review view, with week navigation and saved review history. |
 | `/coach` | Learning prompts, chat when eligible, and an always-available human help panel. |
 | `/search` | Full local search results. The query stays in view state and out of the URL. |
-| `/settings`, `/settings/backup`, `/settings/coach` | Theme and storage settings, export and restore, and provider and context permissions. Onboarding restore can return to onboarding if canceled. |
+| `/settings`, `/settings/backup`, `/settings/coach` | Theme and storage settings, About, export and restore, and provider and context permissions. Onboarding restore can return to onboarding if canceled. |
 | Unmatched route or missing record | Recovery view with a link to the module list or Notes. |
 
 The palette, confirmations, file pickers, help panel, and toasts are overlays or native controls within these screens. The PWA offline experience uses the same routes. A first visit requires the app assets to be fetched once.
 
 ## Primary flows
 
-1. **First run.** Open Infinite, read the storage summary, and choose Start writing or Restore a backup. Start writing creates a draft and focuses its title. When opening a deep link, Continue leads to that destination if it is available. Restore previews the data before applying it and proceeds to Notes after success.
+1. **First run.** Open Liminal, read the storage summary, and choose Start writing or Restore a backup. Start writing creates a draft and focuses its title. When opening a deep link, Continue leads to that destination if it is available. Restore previews the data before applying it and proceeds to Notes after success.
 2. **Create a note.** Choose New note from Notes or the command palette, add a title and text, optionally choose a goal, and observe Saved. Reopening the note restores its content and links.
 3. **Add and read a PDF.** Open Library, choose a local PDF, and see import progress. Open the item, navigate pages, and adjust zoom. A rejected file leaves the library intact and shows what to try next.
 4. **Turn a highlight into a note.** Select text or choose a text span using the keyboard-accessible page text panel. Save the highlight and choose Send to note. The note opens with the excerpt and a source link back to the page and highlight. Repeating the action opens the existing note.
@@ -67,7 +67,7 @@ The palette, confirmations, file pickers, help panel, and toasts are overlays or
 
 Plan for 20 working days. Build spans four calendar weeks and ends on working day 17. Reserve days 18–20 for the five release stages. The [backlog](backlog.md) gives each story a milestone and its acceptance checks.
 
-B1 needs a GitHub repository remote with Actions available for the first feature PR. The current workspace has no configured remote. Confirm the intended repository before Build and configure its Pages deployment before Ship.
+B1 needs a GitHub repository remote with Actions available for the first feature PR. The repository is hosted at `okdarshan01/liminal`. Configure its Pages deployment before Ship.
 
 | Milestone | Time | Deliverable and exit checks |
 | --- | --- | --- |
