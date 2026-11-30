@@ -15,10 +15,10 @@ afterEach(async () => {
 });
 
 describe('workspace schema', () => {
-  it('opens v6 with the planned tables and local-first defaults', async () => {
+  it('opens v7 with the planned tables and local-first defaults', async () => {
     const db = freshDatabase();
     const settings = await new SettingsRepository(db).read();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(7);
     expect(db.tables.map((table) => table.name)).toEqual([
       'workspaceGenerations',
       'deviceMeta',
@@ -37,6 +37,7 @@ describe('workspace schema', () => {
       'noteFolders',
       'noteTags',
       'goalMilestones',
+      'reviewCheckpoints',
     ]);
     expect(settings.device).toMatchObject({
       theme: 'system',
@@ -305,7 +306,7 @@ describe('workspace schema', () => {
     database = new WorkspaceDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 7,
+        version: 8,
         stores: { workspaceSettings: 'workspaceId, displayName' },
         upgrade: async (transaction) => {
           await transaction
@@ -315,7 +316,7 @@ describe('workspace schema', () => {
       },
     ]);
     const migrated = await new SettingsRepository(database).read();
-    expect(database.verno).toBe(7);
+    expect(database.verno).toBe(8);
     expect(migrated.workspace).toMatchObject({
       onboarded: true,
       displayName: 'River Vale',
@@ -331,7 +332,7 @@ describe('workspace schema', () => {
     const failed = new WorkspaceDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 7,
+        version: 8,
         stores: {},
         upgrade: async (transaction) => {
           await transaction

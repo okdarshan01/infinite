@@ -41,7 +41,9 @@ export function selectNotes(
         matchesView(note, view) &&
         (!pattern ||
           pattern.test(displayedTitle(note.title)) ||
-          pattern.test(note.plainText)),
+          (!note.reviewWeekStart &&
+            !note.reviewCopy &&
+            pattern.test(note.plainText))),
     )
     .sort((left, right) => {
       if (left.pinned !== right.pinned) return left.pinned ? -1 : 1;

@@ -45,6 +45,8 @@ export interface Note extends EditableRecord {
   trashedAt: string | null;
   goalId?: string;
   highlightId?: string;
+  reviewWeekStart?: LocalDate;
+  reviewCopy?: boolean;
   source?: { itemId?: string; pdfTitle: string; page: number; quote: string };
 }
 
@@ -132,6 +134,7 @@ export interface LibraryItem extends EditableRecord {
   coverThumbnail?: Blob;
   tagIds: string[];
   lastOpenedAt?: string;
+  finishedAt?: string;
 }
 
 export interface PdfBlob extends WorkspaceRecord {
@@ -188,16 +191,64 @@ export interface CalendarItem extends EditableRecord {
   details?: string;
   kind: 'event' | 'task';
   completed: boolean;
+  completedOn?: LocalDate;
   startTime?: string;
   endTime?: string;
   links: RecordLink[];
 }
 
-export interface WeeklyReview extends EditableRecord {
+export interface ReviewAnswers {
+  wins: string;
+  challenges: string;
+  learned: string;
+  intention: string;
+  energy?: 1 | 2 | 3 | 4 | 5;
+  focusGoalIds: string[];
+}
+
+export interface ReviewLookBack {
+  partialFirstWeek: boolean;
+  days: { date: LocalDate; activity: number }[];
+  goalsProgressed: number;
+  goalsCompleted: number;
+  goalsInView: number;
+  milestones: number;
+  habitsCompleted: number;
+  habitsScheduled: number;
+  longestCurrentStreak: { days: number; weeks: number };
+  tasksCompleted: number;
+  pastEvents: number;
+  itemsTouched: number;
+  itemsFinished: number;
+  notesCreated: number;
+  notesEdited: number;
+  linkedNotes: number;
+}
+
+export interface ReviewFocusGoal {
+  goalId: string;
+  title: string;
+}
+
+export interface WeeklyReview extends EditableRecord, ReviewAnswers {
+  reviewId: string;
   weekStart: LocalDate;
-  reflection: string;
-  nextAction: string;
-  savedAt: string;
+  status: 'draft' | 'completed';
+  snapshot?: { lookBack: ReviewLookBack; focusGoals: ReviewFocusGoal[] };
+  completedAt?: string;
+}
+
+export interface ReviewCheckpoint extends WorkspaceRecord {
+  weekStart: LocalDate;
+  reviewId: string;
+  revision: number;
+  answers: ReviewAnswers;
+}
+
+export interface ReviewReminder {
+  day: number;
+  enabled: boolean;
+  snooze?: { on: LocalDate; weekStart: LocalDate };
 }
 
 export interface CoachMessage extends WorkspaceRecord {
@@ -219,6 +270,7 @@ export interface DeviceSettings {
   id: 'device';
   theme: Theme;
   calendarWeekStart?: WeekStart;
+  reviewReminder?: ReviewReminder;
   libraryView?: 'grid' | 'list';
   pdfContinuous?: boolean;
   pdfSoftSurround?: boolean;

@@ -189,6 +189,11 @@ export class LibraryRepository {
         title: title.slice(0, 300),
         author: draft.author?.trim().slice(0, 200) || undefined,
         tagIds: [...new Set(tagIds)],
+        finishedAt:
+          draft.status === 'finished'
+            ? (item.finishedAt ??
+              (item.status === 'finished' ? item.updatedAt : stamp()))
+            : undefined,
         progress:
           draft.status === 'finished'
             ? 100
@@ -225,6 +230,11 @@ export class LibraryRepository {
             ? 100
             : readingProgress(lastPage, item.pageCount),
         lastOpenedAt: stamp(),
+        finishedAt:
+          status === 'finished'
+            ? (item.finishedAt ??
+              (item.status === 'finished' ? item.updatedAt : stamp()))
+            : undefined,
       });
     });
   }

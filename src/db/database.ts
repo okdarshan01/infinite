@@ -16,6 +16,7 @@ import type {
   NoteFolder,
   NoteTag,
   PdfBlob,
+  ReviewCheckpoint,
   Sheet,
   WeeklyReview,
   WorkspaceGeneration,
@@ -162,6 +163,43 @@ const schemaV6: SchemaVersion = {
   },
 };
 
+type PreviousReview = Partial<WeeklyReview> & {
+  weekStart: LocalDate;
+  reflection?: string;
+  nextAction?: string;
+  savedAt?: string;
+};
+
+const schemaV7: SchemaVersion = {
+  version: 7,
+  stores: {
+    notes:
+      '[workspaceId+noteId], [workspaceId+goalId], [workspaceId+updatedAt], &[workspaceId+highlightId], &[workspaceId+reviewWeekStart]',
+    reviewCheckpoints: '[workspaceId+weekStart]',
+  },
+  upgrade: async (transaction) => {
+    await transaction
+      .table<PreviousReview>('weeklyReviews')
+      .toCollection()
+      .modify((review) => {
+        review.reviewId = 'review-' + review.weekStart;
+        review.status = 'draft';
+        review.wins = review.reflection ?? '';
+        review.challenges = '';
+        review.learned = '';
+        review.intention = review.nextAction ?? '';
+        review.focusGoalIds = [];
+        review.createdAt ??=
+          review.savedAt ?? review.weekStart + 'T00:00:00.000Z';
+        review.updatedAt ??= review.savedAt ?? review.createdAt;
+        review.revision ??= 0;
+        delete review.reflection;
+        delete review.nextAction;
+        delete review.savedAt;
+      });
+  },
+};
+
 export const schemaVersions: readonly SchemaVersion[] = [
   schemaV1,
   schemaV2,
@@ -169,6 +207,7 @@ export const schemaVersions: readonly SchemaVersion[] = [
   schemaV4,
   schemaV5,
   schemaV6,
+  schemaV7,
 ];
 type EntityKey = [workspaceId: string, entityId: string];
 
@@ -189,6 +228,7 @@ export class WorkspaceDatabase extends Dexie {
   declare goals: Table<Goal, EntityKey>;
   declare calendarItems: Table<CalendarItem, EntityKey>;
   declare weeklyReviews: Table<WeeklyReview, [string, LocalDate]>;
+  declare reviewCheckpoints: Table<ReviewCheckpoint, [string, LocalDate]>;
   declare coachMessages: Table<CoachMessage, EntityKey>;
 
   constructor(name = workspaceDatabaseName, versions = schemaVersions) {

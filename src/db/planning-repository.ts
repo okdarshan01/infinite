@@ -174,7 +174,15 @@ export class PlanningRepository {
           draft.links ?? [],
           current?.links ?? [],
         ),
-        activity: goalActivity(base, current ? 'Updated goal' : 'Created goal'),
+        activity: goalActivity(
+          base,
+          draft.progressMode === 'manual' &&
+            manualProgress > (current?.manualProgress ?? 0)
+            ? 'Advanced goal progress'
+            : current
+              ? 'Updated goal'
+              : 'Created goal',
+        ),
       };
       await this.db.goals.put(goal);
       return goal;
@@ -612,6 +620,7 @@ export class PlanningRepository {
         title: requireTitle(draft.title),
         details: draft.details?.trim().slice(0, 2000),
         completed: Boolean(draft.kind === 'task' && current?.completed),
+        completedOn: draft.kind === 'task' ? current?.completedOn : undefined,
         links: await this.validateLinks(
           workspaceId,
           draft.links,
@@ -641,6 +650,7 @@ export class PlanningRepository {
         await this.db.calendarItems.put({
           ...revise(saved),
           completed: !saved.completed,
+          completedOn: saved.completed ? undefined : this.today(),
         });
       }
     });
