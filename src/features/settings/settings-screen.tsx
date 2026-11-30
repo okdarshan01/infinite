@@ -1,3 +1,4 @@
+import { productTagline } from '../../shared/brand';
 import { PlanningSettings } from './planning-settings';
 import { useCallback, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -32,7 +33,7 @@ export function SettingsScreen() {
     void settingsRepository
       .setTheme(theme)
       .catch(() => {
-        setError('Infinite couldn’t save your theme. Try again.');
+        setError('Liminal couldn’t save your theme. Try again.');
       })
       .finally(() => {
         setPending((current) => (current === theme ? null : current));
@@ -44,7 +45,7 @@ export function SettingsScreen() {
       <Card>
         <fieldset className={styles.fieldset}>
           <legend>Appearance</legend>
-          <p id="theme-help">Choose how Infinite looks on this device.</p>
+          <p id="theme-help">Choose how Liminal looks on this device.</p>
           <div className={styles.options}>
             {themeOptions.map(({ value, label }) => (
               <label key={value} className={styles.choice}>
@@ -110,6 +111,15 @@ export function SettingsScreen() {
         </div>
       </Card>
       <PlanningSettings />
+      <Card>
+        <div className={styles.card}>
+          <Icon name="info" />
+          <div>
+            <h2>About Liminal</h2>
+            <p>{productTagline}</p>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

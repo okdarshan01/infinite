@@ -72,7 +72,7 @@ export function Shell() {
 
   useLayoutEffect(() => {
     if (!ready) return;
-    document.title = label + ' · Infinite';
+    document.title = label + ' · Liminal';
     if (lastPath.current !== null && lastPath.current !== location.pathname)
       pageHeading.current?.focus();
     lastPath.current = location.pathname;
@@ -139,7 +139,7 @@ export function Shell() {
         Skip to content
       </a>
       <aside className={styles.sidebar}>
-        <Link to="/" className={styles.brand} aria-label="Infinite">
+        <Link to="/" className={styles.brand} aria-label="Liminal">
           <span className={styles.fullBrand}>
             <Logo />
           </span>
@@ -218,7 +218,7 @@ export function Shell() {
                   void settingsRepository.setTheme(value).catch(() =>
                     showToast({
                       kind: 'error',
-                      message: 'Infinite couldn’t save your theme. Try again.',
+                      message: 'Liminal couldn’t save your theme. Try again.',
                     }),
                   );
                 },

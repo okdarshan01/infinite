@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { InfiniteDatabase, schemaVersions } from './database';
+import { WorkspaceDatabase, schemaVersions } from './database';
 import { SettingsRepository } from './settings-repository';
 
-let database: InfiniteDatabase | undefined;
+let database: WorkspaceDatabase | undefined;
 
 function freshDatabase() {
-  database = new InfiniteDatabase('infinite-test-' + crypto.randomUUID());
+  database = new WorkspaceDatabase('liminal-test-' + crypto.randomUUID());
   return database;
 }
 
@@ -52,8 +52,8 @@ describe('workspace schema', () => {
   });
 
   it('upgrades a populated v1 note without changing its content or revision', async () => {
-    const name = 'infinite-v1-test-' + crypto.randomUUID();
-    const old = new InfiniteDatabase(name, schemaVersions.slice(0, 1));
+    const name = 'liminal-v1-test-' + crypto.randomUUID();
+    const old = new WorkspaceDatabase(name, schemaVersions.slice(0, 1));
     database = old;
     const { workspace } = await new SettingsRepository(old).read();
     await old.table('notes').add({
@@ -76,7 +76,7 @@ describe('workspace schema', () => {
       source: { pdfTitle: 'Synthetic PDF', page: 2, quote: 'Example' },
     });
     old.close();
-    database = new InfiniteDatabase(name);
+    database = new WorkspaceDatabase(name);
     const note = await database.notes.get([workspace.workspaceId, 'test-note']);
     expect(note).toMatchObject({
       title: 'Synthetic reading',
@@ -95,8 +95,8 @@ describe('workspace schema', () => {
   });
 
   it('adds Library defaults and indexes while keeping v2 metadata and anchors', async () => {
-    const name = 'infinite-v2-library-' + crypto.randomUUID();
-    const previous = new InfiniteDatabase(name, schemaVersions.slice(0, 2));
+    const name = 'liminal-v2-library-' + crypto.randomUUID();
+    const previous = new WorkspaceDatabase(name, schemaVersions.slice(0, 2));
     database = previous;
     const {
       workspace: { workspaceId },
@@ -121,7 +121,7 @@ describe('workspace schema', () => {
       revision: 2,
     });
     previous.close();
-    database = new InfiniteDatabase(name);
+    database = new WorkspaceDatabase(name);
     expect(
       await database.libraryItems.get([workspaceId, 'guide']),
     ).toMatchObject({
@@ -147,8 +147,8 @@ describe('workspace schema', () => {
   });
 
   it('upgrades v3 goals, study entries and existing single-sheet check-ins', async () => {
-    const name = 'infinite-v3-planning-' + crypto.randomUUID();
-    const previous = new InfiniteDatabase(name, schemaVersions.slice(0, 3));
+    const name = 'liminal-v3-planning-' + crypto.randomUUID();
+    const previous = new WorkspaceDatabase(name, schemaVersions.slice(0, 3));
     database = previous;
     const {
       workspace: { workspaceId },
@@ -190,7 +190,7 @@ describe('workspace schema', () => {
       completedOn: '2026-11-07',
     });
     previous.close();
-    database = new InfiniteDatabase(name);
+    database = new WorkspaceDatabase(name);
     expect(await database.sheets.get([workspaceId, 'practice'])).toMatchObject({
       habits: [
         {
@@ -226,8 +226,8 @@ describe('workspace schema', () => {
   });
 
   it('freezes the existing habit table header by default and preserves v4 history', async () => {
-    const name = 'infinite-v4-sheet-' + crypto.randomUUID();
-    const previous = new InfiniteDatabase(name, schemaVersions.slice(0, 4));
+    const name = 'liminal-v4-sheet-' + crypto.randomUUID();
+    const previous = new WorkspaceDatabase(name, schemaVersions.slice(0, 4));
     database = previous;
     const {
       workspace: { workspaceId },
@@ -266,7 +266,7 @@ describe('workspace schema', () => {
       note: 'A rest day',
     });
     previous.close();
-    database = new InfiniteDatabase(name);
+    database = new WorkspaceDatabase(name);
     expect(await database.sheets.get([workspaceId, 'practice'])).toMatchObject({
       title: 'Practice',
       frozenHeader: true,
@@ -302,7 +302,7 @@ describe('workspace schema', () => {
     await repository.completeOnboarding(workspace.workspaceId, 'River');
     db.close();
 
-    database = new InfiniteDatabase(db.name, [
+    database = new WorkspaceDatabase(db.name, [
       ...schemaVersions,
       {
         version: 7,
@@ -328,7 +328,7 @@ describe('workspace schema', () => {
     await repository.setTheme('dark');
     db.close();
 
-    const failed = new InfiniteDatabase(db.name, [
+    const failed = new WorkspaceDatabase(db.name, [
       ...schemaVersions,
       {
         version: 7,
@@ -344,7 +344,7 @@ describe('workspace schema', () => {
     await expect(failed.open()).rejects.toThrow('Synthetic migration failure');
     failed.close();
 
-    database = new InfiniteDatabase(db.name);
+    database = new WorkspaceDatabase(db.name);
     expect((await new SettingsRepository(database).read()).device.theme).toBe(
       'dark',
     );
@@ -361,7 +361,7 @@ describe('settings repository', () => {
       repository.setTheme('dark'),
     ]);
     db.close();
-    database = new InfiniteDatabase(db.name);
+    database = new WorkspaceDatabase(db.name);
 
     const reopened = await new SettingsRepository(database).read();
     expect(reopened.workspace).toMatchObject({

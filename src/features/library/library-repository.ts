@@ -1,4 +1,5 @@
-import type { InfiniteDatabase } from '../../db/database';
+import { workspaceWriteLockName } from '../../db/workspace-identifiers';
+import type { WorkspaceDatabase } from '../../db/database';
 import { database } from '../../db/instance';
 import type {
   DeviceSettings,
@@ -54,7 +55,7 @@ const changed = <T extends { updatedAt: string; revision: number }>(
 export class LibraryRepository {
   private notes: NotesRepository;
 
-  constructor(private db: InfiniteDatabase) {
+  constructor(private db: WorkspaceDatabase) {
     this.notes = new NotesRepository(db);
   }
 
@@ -470,7 +471,7 @@ export class LibraryRepository {
         },
       );
     return navigator.locks
-      ? navigator.locks.request('infinite-workspace', run)
+      ? navigator.locks.request(workspaceWriteLockName, run)
       : run();
   }
 }

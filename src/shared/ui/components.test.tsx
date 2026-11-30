@@ -89,19 +89,19 @@ describe('controls and content states', () => {
     expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
   });
 
-  it('keeps the mark decorative alongside the Infinite wordmark', () => {
+  it('keeps the mark decorative alongside the Liminal wordmark', () => {
     const { rerender } = render(
       <a href="/">
         <Logo />
       </a>,
     );
-    expect(screen.getByRole('link', { name: 'Infinite' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Liminal' })).toBeVisible();
     rerender(
-      <a href="/" aria-label="Infinite">
+      <a href="/" aria-label="Liminal">
         <Logo markOnly />
       </a>,
     );
-    expect(screen.getByRole('link', { name: 'Infinite' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Liminal' })).toBeVisible();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 });

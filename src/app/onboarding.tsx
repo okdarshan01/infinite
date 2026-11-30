@@ -2,6 +2,7 @@ import { notesRepository } from '../features/notes/notes-repository';
 import { useLayoutEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { settingsRepository } from '../db/instance';
+import { productTagline } from '../shared/brand';
 import { Button, Input } from '../shared/ui/controls';
 import { Icon } from '../shared/ui/icons';
 import { Logo } from '../shared/ui/surfaces';
@@ -24,7 +25,7 @@ export function Onboarding() {
   const [error, setError] = useState('');
 
   useLayoutEffect(() => {
-    document.title = 'Welcome · Infinite';
+    document.title = 'Welcome · Liminal';
   }, []);
 
   async function finish(displayName: string, createNote = false) {
@@ -47,7 +48,7 @@ export function Onboarding() {
       void navigate(destination, { replace: true });
     } catch {
       setError(
-        'Infinite couldn’t save your settings. Check browser storage and try again.',
+        'Liminal couldn’t save your settings. Check browser storage and try again.',
       );
       setSaving(false);
     }
@@ -63,10 +64,8 @@ export function Onboarding() {
       </header>
       <main className={styles.content}>
         <div className={styles.welcome}>
-          <h1>Welcome to Infinite.</h1>
-          <p className={styles.intro}>
-            A personal space for what you read, write, and learn.
-          </p>
+          <h1>Welcome to Liminal.</h1>
+          <p className={styles.intro}>{productTagline}</p>
           <div className={styles.privacy}>
             <Icon name="lock" />
             <p>
@@ -86,7 +85,7 @@ export function Onboarding() {
               autoComplete="off"
               maxLength={60}
               label="Display name"
-              hint="Optional. Infinite saves this name on this device."
+              hint="Optional. Liminal saves this name on this device."
               value={name}
               disabled={saving}
               onChange={(event) => setName(event.target.value)}

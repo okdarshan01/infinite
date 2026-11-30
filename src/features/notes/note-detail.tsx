@@ -265,7 +265,7 @@ function NoteEditor({
       ? 'You can restore this note from Trash.'
       : confirm === 'delete'
         ? 'This permanently removes the note from this workspace.'
-        : 'Infinite will load the saved version from the other tab.';
+        : 'Liminal will load the saved version from the other tab.';
 
   if (!saved && status === 'saved') {
     return (

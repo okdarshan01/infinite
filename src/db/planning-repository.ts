@@ -1,5 +1,6 @@
+import { workspaceWriteLockName } from './workspace-identifiers';
 import type { Table } from 'dexie';
-import type { InfiniteDatabase } from './database';
+import type { WorkspaceDatabase } from './database';
 import { database } from './instance';
 import type {
   CalendarItem,
@@ -94,7 +95,7 @@ function goalActivity(goal: Goal, label: string) {
 
 export class PlanningRepository {
   constructor(
-    private db: InfiniteDatabase,
+    private db: WorkspaceDatabase,
     private today: () => LocalDate = localToday,
   ) {}
 
@@ -775,7 +776,7 @@ export class PlanningRepository {
         },
       );
     return navigator.locks
-      ? await navigator.locks.request('infinite-workspace', run)
+      ? await navigator.locks.request(workspaceWriteLockName, run)
       : run();
   }
 }

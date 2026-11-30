@@ -1,7 +1,8 @@
+import { workspaceWriteLockName } from '../../db/workspace-identifiers';
 import { localToday } from '../../shared/lib/local-date';
 import Dexie from 'dexie';
 import type { Table } from 'dexie';
-import type { InfiniteDatabase } from '../../db/database';
+import type { WorkspaceDatabase } from '../../db/database';
 import { database } from '../../db/instance';
 import type {
   DocumentNode,
@@ -39,7 +40,7 @@ function stamp() {
 export const tagColors: readonly TagColor[] = ['accent', 'neutral', 'quiet'];
 
 export class NotesRepository {
-  constructor(private db: InfiniteDatabase) {}
+  constructor(private db: WorkspaceDatabase) {}
 
   getById(workspaceId: string, noteId: string) {
     return this.db.notes.get([workspaceId, noteId]);
@@ -445,7 +446,7 @@ export class NotesRepository {
         },
       );
     return navigator.locks
-      ? await navigator.locks.request('infinite-workspace', run)
+      ? await navigator.locks.request(workspaceWriteLockName, run)
       : run();
   }
 }

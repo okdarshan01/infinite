@@ -532,7 +532,7 @@ function NotesWorkspace({
       showToast({
         kind: 'error',
         message:
-          'Infinite couldn’t create a note. Check your browser storage and try again.',
+          'Liminal couldn’t create a note. Check your browser storage and try again.',
       });
     } finally {
       creating.current = false;

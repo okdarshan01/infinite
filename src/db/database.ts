@@ -1,3 +1,4 @@
+import { workspaceDatabaseName } from './workspace-identifiers';
 import Dexie from 'dexie';
 import type { Table, Transaction } from 'dexie';
 import type {
@@ -171,7 +172,7 @@ export const schemaVersions: readonly SchemaVersion[] = [
 ];
 type EntityKey = [workspaceId: string, entityId: string];
 
-export class InfiniteDatabase extends Dexie {
+export class WorkspaceDatabase extends Dexie {
   declare workspaceGenerations: Table<WorkspaceGeneration, string>;
   declare deviceMeta: Table<DeviceMeta, 'device'>;
   declare deviceSettings: Table<DeviceSettings, 'device'>;
@@ -190,7 +191,7 @@ export class InfiniteDatabase extends Dexie {
   declare weeklyReviews: Table<WeeklyReview, [string, LocalDate]>;
   declare coachMessages: Table<CoachMessage, EntityKey>;
 
-  constructor(name = 'infinite-workspace', versions = schemaVersions) {
+  constructor(name = workspaceDatabaseName, versions = schemaVersions) {
     super(name);
 
     for (const { version, stores, upgrade } of versions) {

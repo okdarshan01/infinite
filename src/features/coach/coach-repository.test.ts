@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { InfiniteDatabase, schemaVersions } from '../../db/database';
+import { WorkspaceDatabase, schemaVersions } from '../../db/database';
 import { SettingsRepository } from '../../db/settings-repository';
 import { CoachRepository } from './coach-repository';
 
-let database: InfiniteDatabase;
+let database: WorkspaceDatabase;
 
 async function setup() {
-  database = new InfiniteDatabase('infinite-test-coach-' + crypto.randomUUID());
+  database = new WorkspaceDatabase('liminal-test-coach-' + crypto.randomUUID());
   const {
     workspace: { workspaceId },
   } = await new SettingsRepository(database).read();
@@ -85,8 +85,8 @@ describe('local coach history', () => {
   });
 
   it('v6 preserves earlier history and help preference while discarding unapproved provider and consent defaults', async () => {
-    const name = 'infinite-v5-coach-' + crypto.randomUUID();
-    database = new InfiniteDatabase(name, schemaVersions.slice(0, 5));
+    const name = 'liminal-v5-coach-' + crypto.randomUUID();
+    database = new WorkspaceDatabase(name, schemaVersions.slice(0, 5));
     const {
       workspace: { workspaceId },
     } = await new SettingsRepository(database).read();
@@ -105,7 +105,7 @@ describe('local coach history', () => {
       'Previously stored reflection',
     );
     database.close();
-    database = new InfiniteDatabase(name);
+    database = new WorkspaceDatabase(name);
     const { device } = await new SettingsRepository(database).read();
     expect(device).toMatchObject({
       theme: 'dark',

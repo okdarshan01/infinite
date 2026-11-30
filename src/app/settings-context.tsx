@@ -58,7 +58,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         <EmptyState
           heading="h1"
           title="Your workspace couldn’t open"
-          description="Check that browser storage is available for Infinite, then try again."
+          description="Check that browser storage is available for Liminal, then try again."
           icon={<Icon name="info" />}
           action={
             <Button

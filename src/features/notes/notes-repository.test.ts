@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { InfiniteDatabase } from '../../db/database';
+import { WorkspaceDatabase } from '../../db/database';
 import { SettingsRepository } from '../../db/settings-repository';
 import type { Note } from '../../db/models';
 import {
@@ -11,12 +11,12 @@ import {
 import { notePreview, selectNotes, textParts } from './note-search';
 import { NoteConflict, NotesRepository } from './notes-repository';
 
-let db: InfiniteDatabase;
+let db: WorkspaceDatabase;
 let notes: NotesRepository;
 let workspace: string;
 
 beforeEach(async () => {
-  db = new InfiniteDatabase('infinite-notes-test-' + crypto.randomUUID());
+  db = new WorkspaceDatabase('liminal-notes-test-' + crypto.randomUUID());
   notes = new NotesRepository(db);
   workspace = (await new SettingsRepository(db).read()).workspace.workspaceId;
 });

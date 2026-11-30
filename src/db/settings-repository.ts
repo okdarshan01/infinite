@@ -1,4 +1,5 @@
-import type { InfiniteDatabase } from './database';
+import { workspaceWriteLockName } from './workspace-identifiers';
+import type { WorkspaceDatabase } from './database';
 import type { DeviceSettings, Theme, WorkspaceSettings } from './models';
 
 export interface SettingsSnapshot {
@@ -9,7 +10,7 @@ export interface SettingsSnapshot {
 export class SettingsRepository {
   private pending = new Set<Promise<unknown>>();
 
-  constructor(private db: InfiniteDatabase) {}
+  constructor(private db: WorkspaceDatabase) {}
 
   async read(): Promise<SettingsSnapshot> {
     if (!this.db.isOpen()) await this.db.open();
@@ -79,7 +80,7 @@ export class SettingsRepository {
 
     const operation = async () => {
       if (navigator.locks)
-        await navigator.locks.request('infinite-workspace', write);
+        await navigator.locks.request(workspaceWriteLockName, write);
       else await write();
     };
     return this.track(operation());

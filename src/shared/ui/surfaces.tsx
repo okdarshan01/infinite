@@ -1,4 +1,10 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import {
+  productName,
+  thresholdPath,
+  thresholdStroke,
+  thresholdViewBox,
+} from '../brand';
 import styles from './surfaces.module.css';
 
 export function Card({
@@ -74,22 +80,22 @@ export function Logo({ markOnly = false }: { markOnly?: boolean }) {
   return (
     <span className={styles.logo}>
       <svg
-        width="31"
+        width="22"
         height="22"
-        viewBox="0 0 48 32"
+        viewBox={thresholdViewBox}
         fill="none"
         aria-hidden="true"
         focusable="false"
       >
         <path
-          d="M24 16c-5-7-8-9-12-9a9 9 0 0 0 0 18c4 0 7-2 12-9s8-9 12-9a9 9 0 0 1 0 18c-4 0-7-2-12-9Z"
+          d={thresholdPath}
           stroke="currentColor"
-          strokeWidth="2.4"
+          strokeWidth={thresholdStroke}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
       </svg>
-      {!markOnly && <span>Infinite</span>}
+      {!markOnly && <span>{productName}</span>}
     </span>
   );
 }

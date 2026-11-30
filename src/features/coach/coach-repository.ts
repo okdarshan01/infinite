@@ -1,9 +1,9 @@
-import type { InfiniteDatabase } from '../../db/database';
+import type { WorkspaceDatabase } from '../../db/database';
 import { database } from '../../db/instance';
 import type { CoachMessage, ContextCategory } from '../../db/models';
 
 export class CoachRepository {
-  constructor(private db: InfiniteDatabase) {}
+  constructor(private db: WorkspaceDatabase) {}
 
   thread(workspaceId: string) {
     return this.db.coachMessages
