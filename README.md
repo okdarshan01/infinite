@@ -56,9 +56,15 @@ To exercise the connection flow locally, install Chromium with Playwright, run `
 
 Open **Weekly Review** to look back on a Monday-start week, write a few optional reflections, and choose an intention or up to three focus goals. Drafts save locally as you write. Completed reviews keep their saved look-back, and history lets you reopen a past week. You can add next-week tasks to Calendar, save the review to Notes, or download Markdown. Settings lets you change or turn off the in-app reminder.
 
+## Security
+
+Liminal treats every imported PDF as untrusted. The Library reads local bytes through a patched PDF.js worker. It disables PDF scripting and interactive forms and bundles its own rendering assets. The production browser policy blocks inline scripts and off-origin connections. [Reader security decision](docs/adr/014-pdf-security.md)
+
+CI blocks high and critical production dependency advisories. If an alert appears incorrect, run `npm audit --omit=dev --json` and `npm explain <package>`. Check the resolved version against the vendor advisory, then record the advisory ID, dependency path, and supporting evidence in the PR. Ask the maintainer to review the finding and report a registry error upstream. Keep the audit gate in place while the report is resolved.
+
 ## Known limitations
 
-- The Library supports unencrypted PDFs. Scanned pages are readable as images and require embedded text for search, copy, and text highlights. OCR, form interaction, and annotations beyond highlights and comments are outside this milestone.
+- The Library supports unencrypted PDFs. Scanned pages are readable as images and require embedded text for search, copy, and text highlights. Embedded PDF scripts, form interaction, and links to external sites in PDFs are disabled. OCR and annotations beyond highlights and comments are outside this milestone.
 - Browser storage can be cleared. Keep original PDFs. Full workspace backup and restore is planned for a later milestone.
 - Notes can recover an immediate reload from the current tab’s session storage when the browser makes it available. An abrupt browser or device shutdown can interrupt a pending save.
 - Calendar entries span one local day. Timed entries keep their recorded date and clock times when you travel. Recurrence, month and year planning views, and reminder notifications are deferred.

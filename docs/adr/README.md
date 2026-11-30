@@ -17,3 +17,4 @@ These decisions are accepted for Stage 2. Record any later changes in a new ADR 
 | [011](011-coach-milestone.md) | Coach workflow expansion and isolated mock builds |
 | [012](012-rename-liminal.md) | Rename product from Infinite to Liminal |
 | [013](013-weekly-review.md) | Guided Weekly Review, snapshots, and local handoffs |
+| [014](014-pdf-security.md) | Render untrusted PDFs with a restricted loader and static CSP |
