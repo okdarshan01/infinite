@@ -38,6 +38,14 @@ Open **Sheets → Open check-in table** to see a week of habits, linked goals, a
 
 Export the displayed week as CSV or Markdown. The CSV defaults to treating formula-like values as text. You can also copy, cut, and paste check-in states with tab-separated text.
 
+## Growth Coach
+
+Open **Growth Coach** for four study prompts and a private reflection draft. The draft lives in this tab and clears when you close or reload it. **Need support now?** opens human-help guidance, including while offline. Growth Coach supports learning and reflection. For health or crisis concerns, contact qualified human support.
+
+Live provider setup is unavailable in the public build. In the tested connection flow, the learner chooses a compatible provider and model and enters a key for the current tab. All workspace sharing starts off. Each send requires review of the exact destination, message, and selected context. Chats are saved in this browser and can be cleared under **Settings → Coach**. The provider’s terms determine how it uses or retains data it receives.
+
+To exercise the connection flow locally, install Chromium with Playwright, run `npm run build`, then run `npm run test:e2e -- --project=coach-mock`. The browser suite sets a synthetic session key in a separate build and sends only to its local mock. Use a real key only after a live provider has been approved and the public build offers setup.
+
 ## Known limitations
 
 - The Library supports unencrypted PDFs. Scanned pages are readable as images and require embedded text for search, copy, and text highlights. OCR, form interaction, and annotations beyond highlights and comments are outside this milestone.
@@ -45,6 +53,8 @@ Export the displayed week as CSV or Markdown. The CSV defaults to treating formu
 - Notes can recover an immediate reload from the current tab’s session storage when the browser makes it available. An abrupt browser or device shutdown can interrupt a pending save.
 - Calendar entries span one local day. Timed entries keep their recorded date and clock times when you travel. Recurrence, month and year planning views, and reminder notifications are deferred.
 - Sheets has a fixed seven-date habit table with habit and streak columns. General-purpose spreadsheets, formulas, custom columns, charts, templates, and CSV import are deferred by the plan.
+
+- Growth Coach keeps one local chat and renders replies as plain text in the mock-tested flow. Regional support details are verified for India. The support panel includes an international directory for other regions. Phrase matching can miss or misread crisis language and is not a clinical assessment.
 
 ## Checks
 
@@ -58,4 +68,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Use `npm run preview` to serve the production build locally. Browser tests start their own preview server and cover all routes, both themes, keyboard navigation, offline reload, and the service-worker update prompt.
+Use `npm run preview` to serve the production build locally. Browser tests start their own preview servers and cover all routes, both themes, keyboard navigation, offline reload, and the service-worker update prompt.
