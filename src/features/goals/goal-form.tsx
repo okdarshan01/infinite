@@ -17,20 +17,22 @@ export const horizons: Record<GoalHorizon, string> = {
 
 export function GoalForm({
   goal,
+  prefill,
   parents,
   today,
   close,
   save,
 }: {
   goal?: Goal;
+  prefill?: Pick<GoalDraft, 'title' | 'description'>;
   parents: Goal[];
   today: LocalDate;
   close: () => void;
   save: (draft: GoalDraft) => Promise<void | boolean>;
 }) {
   const [draft, setDraft] = useState({
-    title: goal?.title ?? '',
-    description: goal?.description ?? '',
+    title: goal?.title ?? prefill?.title ?? '',
+    description: goal?.description ?? prefill?.description ?? '',
     dueDate: String(goal?.dueDate ?? today),
     startOn: String(goal?.startOn ?? ''),
     area: goal?.area ?? '',

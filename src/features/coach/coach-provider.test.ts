@@ -143,6 +143,15 @@ describe('coach transport', () => {
         ),
       ),
     ).rejects.toMatchObject({ code: 'request' });
+    await expect(
+      collect(
+        createCompatibleProvider(
+          parseDestination('https://example.invalid/' + key, request.model),
+          fetcher,
+          () => true,
+        ).stream(request, key, controller.signal),
+      ),
+    ).rejects.toMatchObject({ code: 'request' });
     controller.abort();
     await expect(
       collect(ready.stream(request, key, controller.signal)),

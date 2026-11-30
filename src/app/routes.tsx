@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react';
 import { HashRouter, Link, Navigate, Route, Routes } from 'react-router';
 import {
   BackupScreen,
-  CoachSettingsScreen,
   SettingsScreen,
 } from '../features/settings/settings-screen';
 import { Icon } from '../shared/ui/icons';
@@ -30,6 +29,11 @@ const CalendarScreen = lazy(
 );
 const PlanningSearchResults = lazy(
   () => import('../features/planning/planning-search'),
+);
+
+const CoachScreen = lazy(() => import('../features/coach/coach-screen'));
+const CoachSettingsScreen = lazy(
+  () => import('../features/coach/coach-settings-screen'),
 );
 
 const NotesScreen = lazy(() => import('../features/notes/notes-screen'));
@@ -179,6 +183,7 @@ export function AppRoutes() {
                     '/goals',
                     '/sheets',
                     '/calendar',
+                    '/coach',
                   ].includes(path),
               )
               .map((section) => (
@@ -202,7 +207,24 @@ export function AppRoutes() {
               ))}
             <Route path="/settings" element={<SettingsScreen />} />
             <Route path="/settings/backup" element={<BackupScreen />} />
-            <Route path="/settings/coach" element={<CoachSettingsScreen />} />
+            <Route
+              path="/coach"
+              element={
+                <Suspense fallback={<Skeleton label="Opening Growth Coach" />}>
+                  <CoachScreen />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/settings/coach"
+              element={
+                <Suspense
+                  fallback={<Skeleton label="Opening Coach settings" />}
+                >
+                  <CoachSettingsScreen />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

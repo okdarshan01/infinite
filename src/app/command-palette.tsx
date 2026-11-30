@@ -80,7 +80,9 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
               ? 'Open Calendar'
               : item.path === '/sheets'
                 ? 'Open Sheets'
-                : item.label,
+                : item.path === '/coach'
+                  ? 'Open Coach'
+                  : item.label,
     })),
     {
       path: '/sheets?view=table',
@@ -103,6 +105,16 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       path: 'go-today',
       label: 'Go to Today',
       icon: 'calendar' as IconName,
+    },
+    {
+      path: '/coach?action=new',
+      label: 'New conversation',
+      icon: 'coach' as IconName,
+    },
+    {
+      path: '/settings/coach?panel=context',
+      label: 'What the Coach can see',
+      icon: 'coach' as IconName,
     },
     { path: 'new-note', label: 'New note', icon: 'notes' as IconName },
   ];

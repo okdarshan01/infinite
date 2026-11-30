@@ -222,7 +222,12 @@ export function createCompatibleProvider(
     async *stream(request, key, signal) {
       signal.throwIfAborted();
       if (!online()) throw new CoachFailure('offline');
-      if (request.model !== model || !key || !request.stream)
+      if (
+        request.model !== model ||
+        !key ||
+        target.includes(key) ||
+        !request.stream
+      )
         throw new CoachFailure('request');
       const body = JSON.stringify(request);
       if (

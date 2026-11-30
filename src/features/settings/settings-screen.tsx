@@ -99,6 +99,16 @@ export function SettingsScreen() {
           </div>
         </div>
       </Card>
+      <Card>
+        <div className={styles.card}>
+          <Icon name="coach" />
+          <div>
+            <h2>Growth Coach</h2>
+            <p>Review sharing preferences and clear local chat history.</p>
+            <Link to="/settings/coach">Open Coach settings</Link>
+          </div>
+        </div>
+      </Card>
       <PlanningSettings />
     </div>
   );
@@ -128,19 +138,6 @@ export function BackupScreen() {
             {fromOnboarding ? 'Back to welcome' : 'Back to Settings'}
           </Link>
         }
-      />
-    </Card>
-  );
-}
-
-export function CoachSettingsScreen() {
-  return (
-    <Card>
-      <EmptyState
-        title="Coach setup is coming"
-        description="You’ll be able to review what can be shared with a provider when live coaching is available."
-        icon={<Icon name="lock" />}
-        action={<Link to="/settings">Back to Settings</Link>}
       />
     </Card>
   );
