@@ -1,5 +1,5 @@
 {
-  "name": "infinite",
+  "name": "liminal",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:unit": "npm test",
     "test:e2e": "playwright test",
+    "icons:generate": "node scripts/generate-icons.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

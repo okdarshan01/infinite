@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { build } from 'vite';
+import { appBasePath } from '../../app.config';
 
-const basePath = '/infinite/';
 const contentTypes: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -24,7 +24,7 @@ test('prompts for a second production build and keeps saved settings after reloa
   page,
 }) => {
   test.setTimeout(60_000);
-  const next = await mkdtemp(join(tmpdir(), 'infinite-update-'));
+  const next = await mkdtemp(join(tmpdir(), 'liminal-update-'));
   let version = resolve('dist');
   const diagnostics: string[] = [];
   page.on('console', (message) => {
@@ -38,9 +38,9 @@ test('prompts for a second production build and keeps saved settings after reloa
     try {
       const file = resolve(
         version,
-        path.slice(basePath.length) || 'index.html',
+        path.slice(appBasePath.length) || 'index.html',
       );
-      if (!path.startsWith(basePath) || !file.startsWith(version + '/')) {
+      if (!path.startsWith(appBasePath) || !file.startsWith(version + '/')) {
         response.writeHead(404).end();
         return;
       }
@@ -74,7 +74,7 @@ test('prompts for a second production build and keeps saved settings after reloa
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address() as AddressInfo;
-    await page.goto('http://127.0.0.1:' + address.port + basePath);
+    await page.goto('http://127.0.0.1:' + address.port + appBasePath);
     await page.getByRole('button', { name: 'Skip', exact: true }).click();
     await expect(
       page.getByRole('heading', { name: 'Notes', level: 1 }),

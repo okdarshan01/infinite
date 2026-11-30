@@ -4,9 +4,10 @@ import { dirname, join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { appBasePath } from './app.config';
+import { productName } from './src/shared/brand';
 import { coachMock } from './tests/fixtures/coach-mock';
 
-const base = '/infinite/';
 const require = createRequire(import.meta.url);
 const pdfPackage = dirname(require.resolve('pdfjs-dist/package.json'));
 const pdfAssets = new Map<string, string>([
@@ -25,17 +26,17 @@ for (const folder of ['cmaps', 'standard_fonts', 'iccs', 'wasm']) {
 }
 
 export default defineConfig(({ mode }) => ({
-  base,
+  base: appBasePath,
   plugins: [
     react(),
     ...(mode === 'coach-test' ? [coachMock()] : []),
     {
-      name: 'infinite-pdf-assets',
+      name: 'liminal-pdf-assets',
       configureServer(server) {
         server.middlewares.use((request, response, next) => {
           const path = request.url?.split('?')[0];
-          const file = path?.startsWith(base)
-            ? pdfAssets.get(path.slice(base.length))
+          const file = path?.startsWith(appBasePath)
+            ? pdfAssets.get(path.slice(appBasePath.length))
             : undefined;
           if (!file) return next();
           response.setHeader(
@@ -60,7 +61,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
     {
-      name: 'infinite-static-policy',
+      name: 'liminal-static-policy',
       apply: 'build',
       transformIndexHtml: {
         order: 'pre',
@@ -81,12 +82,12 @@ export default defineConfig(({ mode }) => ({
       registerType: 'prompt',
       injectRegister: false,
       manifest: {
-        id: base,
-        name: 'Infinite',
-        short_name: 'Infinite',
+        id: appBasePath,
+        name: productName,
+        short_name: productName,
         description: 'A personal workspace for learning and growth.',
-        start_url: base,
-        scope: base,
+        start_url: appBasePath,
+        scope: appBasePath,
         display: 'standalone',
         background_color: '#F8F5EE',
         theme_color: '#F8F5EE',
@@ -102,10 +103,13 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        cacheId: 'infinite',
+        cacheId: 'liminal',
+        importScripts: ['prune-legacy-precache.js'],
         clientsClaim: true,
-        navigateFallback: base + 'index.html',
-        navigateFallbackAllowlist: [/^\/infinite\/(?:index\.html)?$/],
+        navigateFallback: appBasePath + 'index.html',
+        navigateFallbackAllowlist: [
+          new RegExp('^' + appBasePath + '(?:index\\.html)?$'),
+        ],
         globPatterns: [
           '**/*.{js,mjs,css,html,woff2,svg,png,webmanifest,bcmap,pfb,ttf,wasm,icc}',
         ],
