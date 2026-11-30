@@ -1,3 +1,6 @@
+import { localToday } from '../shared/lib/local-date';
+import { reviewPath, reviewWeek } from '../features/review/review-domain';
+import { reviewRepository } from '../features/review/review-repository';
 import { liveQuery } from 'dexie';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { IconName } from '../shared/ui/icons';
@@ -116,6 +119,21 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       label: 'What the Coach can see',
       icon: 'coach' as IconName,
     },
+    {
+      path: 'start-review',
+      label: 'Start weekly review',
+      icon: 'review' as IconName,
+    },
+    {
+      path: '/review?panel=history',
+      label: 'Open review history',
+      icon: 'review' as IconName,
+    },
+    {
+      path: reviewPath(reviewWeek(localToday())),
+      label: "Go to this week's review",
+      icon: 'review' as IconName,
+    },
     { path: 'new-note', label: 'New note', icon: 'notes' as IconName },
   ];
   const matches = term
@@ -169,6 +187,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         const note = await notesRepository.create(workspace.workspaceId);
         onClose();
         void navigate('/notes/' + note.noteId, { state: { focusTitle: true } });
+      } else if (path === 'start-review') {
+        const review = await reviewRepository.start(
+          workspace.workspaceId,
+          localToday(),
+        );
+        onClose();
+        void navigate(reviewPath(review.weekStart));
       } else {
         onClose();
         void navigate(path === 'go-today' ? '/calendar' : path);

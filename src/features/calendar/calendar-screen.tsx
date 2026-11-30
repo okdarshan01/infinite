@@ -1,3 +1,4 @@
+import { ReviewReminderCard } from '../review/review-reminder';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useSettings } from '../../app/settings-context';
@@ -227,6 +228,7 @@ function SelectedDay({
         </div>
         <Button onClick={add}>New event</Button>
       </div>
+      {selectedToday && <ReviewReminderCard location="today" />}
       {!entries.length && !scheduled.length && !goals.length && !reading && (
         <EmptyState
           title={

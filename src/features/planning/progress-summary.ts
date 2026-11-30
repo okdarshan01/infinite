@@ -118,7 +118,10 @@ export function progressSummary(
   };
 }
 
-type ReviewRecords = Omit<SummaryRecords, 'notes' | 'reading'> & {
+type ReviewRecords = Pick<
+  SummaryRecords,
+  'goals' | 'habits' | 'logs' | 'entries'
+> & {
   notes: readonly Pick<
     Note,
     | 'createdOn'

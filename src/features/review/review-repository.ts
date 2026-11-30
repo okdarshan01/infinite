@@ -8,6 +8,7 @@ import type {
 } from '../../db/models';
 import { workspaceWriteLockName } from '../../db/workspace-identifiers';
 import {
+  addDays,
   deviceClock,
   firstLocalDate,
   lastLocalDate,
@@ -215,13 +216,22 @@ export class ReviewRepository {
   }
 
   trends(workspaceId: string, today: LocalDate) {
+    const latest = reviewWeek(today);
     return this.db.transaction(
       'r',
       [...this.summaryTables(), this.db.weeklyReviews],
       async () => {
         const [data, reviews] = await Promise.all([
           this.activity(workspaceId),
-          this.inWorkspace(this.db.weeklyReviews, workspaceId),
+          this.db.weeklyReviews
+            .where('[workspaceId+weekStart]')
+            .between(
+              [workspaceId, addDays(latest, -49)],
+              [workspaceId, latest],
+              true,
+              true,
+            )
+            .toArray(),
         ]);
         const snapshots = new Map(
           reviews.flatMap(({ weekStart, status, snapshot }) =>
@@ -326,7 +336,6 @@ export class ReviewRepository {
     const {
       workspaceGenerations,
       goals,
-      goalMilestones,
       sheets,
       habitLogs,
       calendarItems,
@@ -336,7 +345,6 @@ export class ReviewRepository {
     return [
       workspaceGenerations,
       goals,
-      goalMilestones,
       sheets,
       habitLogs,
       calendarItems,
@@ -347,31 +355,21 @@ export class ReviewRepository {
 
   private async activity(workspaceId: string) {
     const db = this.db;
-    const [
-      generation,
-      goals,
-      milestones,
-      sheets,
-      logs,
-      entries,
-      notes,
-      reading,
-    ] = await Promise.all([
-      db.workspaceGenerations.get(workspaceId),
-      this.inWorkspace(db.goals, workspaceId),
-      this.inWorkspace(db.goalMilestones, workspaceId),
-      this.inWorkspace(db.sheets, workspaceId),
-      this.inWorkspace(db.habitLogs, workspaceId),
-      this.inWorkspace(db.calendarItems, workspaceId),
-      this.inWorkspace(db.notes, workspaceId),
-      this.inWorkspace(db.libraryItems, workspaceId),
-    ]);
+    const [generation, goals, sheets, logs, entries, notes, reading] =
+      await Promise.all([
+        db.workspaceGenerations.get(workspaceId),
+        this.inWorkspace(db.goals, workspaceId),
+        this.inWorkspace(db.sheets, workspaceId),
+        this.inWorkspace(db.habitLogs, workspaceId),
+        this.inWorkspace(db.calendarItems, workspaceId),
+        this.inWorkspace(db.notes, workspaceId),
+        this.inWorkspace(db.libraryItems, workspaceId),
+      ]);
     if (!generation) throw new Error('Your workspace is unavailable.');
     return {
       createdAt: generation.createdAt,
       records: {
         goals,
-        milestones,
         habits: sheets.find(({ kind }) => kind === 'habits')?.habits ?? [],
         logs,
         entries,

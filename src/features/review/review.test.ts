@@ -38,7 +38,6 @@ const clock: DayClock = {
 };
 const emptyRecords = {
   goals: [],
-  milestones: [],
   habits: [],
   logs: [],
   entries: [],

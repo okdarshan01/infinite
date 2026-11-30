@@ -213,6 +213,7 @@ function NoteEditor({
         title: displayedTitle(draft.title) + ' (copy)',
         folderId: current.folderId,
         tagIds: current.tagIds,
+        reviewCopy: Boolean(current.reviewWeekStart || current.reviewCopy),
       });
       onOpen(copy.noteId);
     });
