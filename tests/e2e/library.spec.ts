@@ -85,6 +85,88 @@ async function selectPassage(page: Page, number: number) {
   await expect(section.locator('rect[data-tone="sage"]')).toHaveCount(1);
 }
 
+test('renders a PDF without running its document-level or open action scripts', async ({
+  page,
+}) => {
+  const dialogs: string[] = [];
+  const scriptingRequests: string[] = [];
+  page.on('dialog', async (dialog) => {
+    dialogs.push(dialog.message());
+    await dialog.dismiss();
+  });
+  page.on('request', (request) => {
+    if (/pdf\.sandbox|quickjs/i.test(new URL(request.url()).pathname))
+      scriptingRequests.push(request.url());
+  });
+
+  await startLibrary(page);
+  await importPdf(page, syntheticPdf({ scriptCanary: true }));
+  await openPdf(page);
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await page.getByRole('button', { name: 'Page text', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Page 1 text' })).toHaveValue(
+    /Field guide page 1/,
+  );
+  expect(await page.evaluate(() => '__pdfScriptRan' in window)).toBe(false);
+  expect(dialogs).toEqual([]);
+  expect(scriptingRequests).toEqual([]);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+// This test deliberately causes a browser diagnostic. The regular Library
+// fixture continues to reject every warning and error in its normal flows.
+base(
+  'blocks an inline script under the production reader CSP',
+  async ({ baseURL, page }) => {
+    const diagnostics: string[] = [];
+    const pageErrors: string[] = [];
+    const offOrigin: string[] = [];
+    const origin = new URL(baseURL!).origin;
+    page.on('console', (message) => {
+      if (message.type() === 'error' || message.type() === 'warning')
+        diagnostics.push(message.text());
+    });
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (/^https?:$/.test(url.protocol) && url.origin !== origin)
+        offOrigin.push(url.href);
+    });
+    await startLibrary(page);
+    await importPdf(page);
+    await openPdf(page);
+    const html = page.locator('html');
+
+    await page.evaluate(() => {
+      document.addEventListener('securitypolicyviolation', (event) => {
+        if (event.blockedURI === 'inline' && event.disposition === 'enforce')
+          document.documentElement.dataset.blockedInline =
+            event.effectiveDirective;
+      });
+      const script = document.createElement('script');
+      script.textContent = 'window.__readerInlineScriptRan = true';
+      document.head.append(script);
+      script.remove();
+    });
+    expect(await page.evaluate(() => '__readerInlineScriptRan' in window)).toBe(
+      false,
+    );
+    await expect(html).toHaveAttribute(
+      'data-blocked-inline',
+      'script-src-elem',
+    );
+    await expect
+      .poll(() => diagnostics)
+      .toEqual([
+        expect.stringMatching(
+          /inline script.*(?:Content Security Policy|script-src)/is,
+        ),
+      ]);
+    expect(pageErrors).toEqual([]);
+    expect(offOrigin).toEqual([]);
+  },
+);
+
 test('imports, reads and searches a local PDF, keeps highlights across reload, and retains the quote after deletion', async ({
   page,
 }) => {
