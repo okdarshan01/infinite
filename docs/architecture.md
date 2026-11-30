@@ -54,7 +54,7 @@ Data schema starts at version 1. Workspace records use a generated workspace ID 
 | Goals | `goalId`, title, optional description and start date, required due date, horizon, area, one optional parent, status, completion day, progress mode, and resource links. Index by due date and status. Reopening clears the completion day. |
 | Goal milestones | `milestoneId`, `goalId`, title, position, and completion. The goal and checklist changes commit together. |
 | Calendar items | `calendarItemId`, title, local date, and optional details for a single-day study entry. Index by date. Goal deadlines and habit checks are projections from their source records. |
-| Weekly reviews | `weekStart`, reflection, next action, saved time. One record per Monday per workspace. Derive the visible summary from that week's check-ins, linked notes created that week, goals due or completed that week, and goals referenced by that activity. Past reflections are saved even when a check-in is corrected. |
+| Weekly reviews | `weekStart` is a local civil date. One record per Monday per workspace, with an opaque ID, editable revision, optional answers and energy, at most three focus goals, draft or completed status, and completion time. Derive the draft look-back from that week’s activity. A completed review stores numeric aggregates and focus-goal labels taken at completion. |
 | Coach messages | `messageId`, `turnId`, role, text, state (complete, stopped, failed), and created time. One local conversation, ordered by time and ID. Keep current streamed text in memory and save terminal messages. Recover a submitted turn left without a reply by showing it as interrupted. Clear chat deletes its records. |
 | Workspace settings | Single versioned settings record for onboarding completion and workspace preferences. Settings restored from a backup cannot enable provider access or grant consent. |
 | Device settings | Theme (system, light, dark), last completed backup time, optional region chosen for help, optional provider origin, path and model, and allowed context categories. Each category starts off. Connection and consent stay on the local device and are excluded from the backup. Credentials never enter IndexedDB. |
@@ -88,6 +88,14 @@ Range edits apply to editable dates in a single transaction. Tab-separated paste
 - For flexible weekly habits, count consecutive Monday-start weeks that met the target. The current week stays open until its last day ends. Calendar’s device preference can start the display on Sunday. It leaves the weekly targets and streak boundaries intact.
 - Schedule edits keep the old rule for past days and the current day. Apply changes tomorrow, or next Monday when either rule uses a weekly target. Starting a habit in the future allows edits to its initial schedule before it begins.
 - The pure progress summary accepts explicit records, a date range, and time zone. It returns numeric progress, streaks, overdue counts, and totals for notes and PDF activity. It contains no titles, identifiers, notes, or passages and makes no network calls.
+
+### Weekly Review persistence and activity
+
+Dexie v7 migrates any older review into a draft, preserving its text and timestamps. A workspace-scoped checkpoint table holds unfinished changes until the debounced save commits. Checkpoint and authoritative writes preserve the same review identity and observed revision. Completion captures activity in the same transaction. Reopening keeps the writing and recomputes the draft look-back. A second completion replaces the earlier snapshot.
+
+The review uses explicit recorded activity and the existing habit schedule and streak rules. Calendar has no attendance record. Its event metric counts past scheduled events. Notes and PDFs contribute through their available metadata, and older records have limited timing detail. A source note stores the week of its review for deduplication. Its body and the body of an explicit duplicate are excluded from search matching and search previews.
+
+Reminder day and snooze preferences are device settings. A user-requested snooze can surface the original review once the next day. The Coach handoff opens the existing composer with a date-only prompt. Reflection text stays out of automatic context and review search. An excerpt can still be selected manually from an explicitly saved note within the existing Coach permissions and confirmation flow.
 
 ## Backup and large PDFs
 

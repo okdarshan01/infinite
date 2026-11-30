@@ -397,3 +397,70 @@ test('reflows at 320 pixels and supports keyboard commands, dismissal and a two-
   await axe(page);
   expect(coachRequests).toHaveLength(1);
 });
+
+test('opens an unsent weekly prompt, keeps reflection private, and still intercepts crisis text', async ({
+  page,
+  coachRequests,
+}) => {
+  await openCoach(page);
+  await configure(page);
+  const excerpts = page.getByRole('checkbox', {
+    name: 'Selected note excerpts',
+  });
+  await excerpts.click();
+  await expect(excerpts).toBeChecked();
+  await page.getByRole('link', { name: 'Back to Growth Coach' }).click();
+  await page.getByRole('link', { name: 'Weekly Review', exact: true }).click();
+  await page.getByRole('button', { name: 'Start review', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page
+    .getByRole('textbox', { name: 'What went well?' })
+    .fill('Synthetic private review passage');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Complete review', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Save to a note' }).click();
+  await expect(
+    page.getByRole('link', { name: 'Open review note' }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Ask the Coach to help me reflect' })
+    .click();
+  await expect(composer(page)).toHaveValue(
+    /Help me reflect on my learning during/,
+  );
+  expect(coachRequests).toHaveLength(0);
+  await composer(page).press('Enter');
+  const dialog = page.getByRole('dialog', {
+    name: 'Preview what will be sent',
+  });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('No workspace data will be sent.');
+  await expect(dialog).not.toContainText('Synthetic private review passage');
+  expect(coachRequests).toHaveLength(0);
+  await dialog.getByRole('button', { name: 'Confirm and send' }).click();
+  await expect(page.getByText(mockReply, { exact: true })).toBeVisible();
+  expect(coachRequests).toHaveLength(1);
+  expect(coachRequests[0].postData()).not.toContain(
+    'Synthetic private review passage',
+  );
+  await page.getByText('Attach a note excerpt', { exact: true }).click();
+  await page
+    .getByRole('combobox', { name: 'Note', exact: true })
+    .selectOption({ index: 1 });
+  await page
+    .getByRole('textbox', { name: 'Passage to include' })
+    .fill('Synthetic private review passage');
+  const manual = await preview(page, 'Help me choose a small next step.');
+  await expect(manual).toContainText('Synthetic private review passage');
+  expect(coachRequests).toHaveLength(1);
+  await manual.getByRole('button', { name: 'Back to message' }).click();
+
+  await composer(page).fill('I feel suicidal');
+  await composer(page).press('Enter');
+  await expect(
+    page.getByRole('dialog', { name: 'Find support now' }),
+  ).toBeVisible();
+  expect(coachRequests).toHaveLength(1);
+});

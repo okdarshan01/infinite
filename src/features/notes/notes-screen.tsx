@@ -733,7 +733,10 @@ function NotesWorkspace({
               onKeyDown={selectRow}
             >
               {notes.slice(0, visible).map((note) => {
-                const preview = notePreview(note.plainText, debounced);
+                const preview =
+                  note.reviewWeekStart || note.reviewCopy
+                    ? 'Weekly Review note'
+                    : notePreview(note.plainText, debounced);
                 return (
                   <li key={note.noteId}>
                     <Link

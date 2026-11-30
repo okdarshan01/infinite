@@ -5,16 +5,12 @@ import {
   SettingsScreen,
 } from '../features/settings/settings-screen';
 import { Icon } from '../shared/ui/icons';
-import type { IconName } from '../shared/ui/icons';
 import { Card, EmptyState, Skeleton } from '../shared/ui/surfaces';
 import { ToastProvider } from '../shared/ui/toast';
 import { Onboarding } from './onboarding';
 import { PwaUpdates } from './pwa-updates';
-import { detailRoutes, workspaceSections } from './sections';
-import type { Section } from './sections';
 import { useSettings } from './settings-context';
 import { Shell } from './shell';
-import styles from './routes.module.css';
 
 const LibraryScreen = lazy(() => import('../features/library/library-screen'));
 const ReaderScreen = lazy(() => import('../features/library/reader-screen'));
@@ -38,47 +34,10 @@ const CoachSettingsScreen = lazy(
 
 const NotesScreen = lazy(() => import('../features/notes/notes-screen'));
 
-function PlannedPage({ section }: { section: Section }) {
-  return (
-    <Card className={styles.stage}>
-      <EmptyState
-        title={section.title}
-        description={section.description}
-        icon={<Icon name={section.icon} size={23} />}
-      />
-      <div aria-hidden="true" className={styles.illustration}>
-        <div className={styles.paperBack} />
-        <div className={styles.paper}>
-          <Icon name={section.icon} size={38} />
-          <i />
-          <i />
-          <i />
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-function MissingRecord({
-  label,
-  list,
-  icon,
-}: {
-  label: string;
-  list: string;
-  icon: IconName;
-}) {
-  return (
-    <Card>
-      <EmptyState
-        title="This item isn’t available"
-        description={label + ' records will be available in a later milestone.'}
-        icon={<Icon name={icon} />}
-        action={<Link to={list}>Back to the section</Link>}
-      />
-    </Card>
-  );
-}
+const ReviewScreen = lazy(() => import('../features/review/review-screen'));
+const ReviewSearchResults = lazy(
+  () => import('../features/review/review-search'),
+);
 
 function NotFound() {
   return (
@@ -128,6 +87,7 @@ export function AppRoutes() {
                       >
                         <LibrarySearchResults query={query} />
                         <PlanningSearchResults query={query} />
+                        <ReviewSearchResults query={query} />
                       </Suspense>
                     )}
                   />
@@ -174,37 +134,14 @@ export function AppRoutes() {
                 </Suspense>
               }
             />
-            {workspaceSections
-              .filter(
-                ({ path }) =>
-                  ![
-                    '/notes',
-                    '/library',
-                    '/goals',
-                    '/sheets',
-                    '/calendar',
-                    '/coach',
-                  ].includes(path),
-              )
-              .map((section) => (
-                <Route
-                  path={section.path}
-                  key={section.path}
-                  element={<PlannedPage section={section} />}
-                />
-              ))}
-            {detailRoutes
-              .filter(
-                ({ list }) =>
-                  !['/notes', '/library', '/goals', '/sheets'].includes(list),
-              )
-              .map(({ path, ...route }) => (
-                <Route
-                  path={path}
-                  key={path}
-                  element={<MissingRecord {...route} />}
-                />
-              ))}
+            <Route
+              path="/review/:weekStart?"
+              element={
+                <Suspense fallback={<Skeleton label="Opening Weekly Review" />}>
+                  <ReviewScreen />
+                </Suspense>
+              }
+            />
             <Route path="/settings" element={<SettingsScreen />} />
             <Route path="/settings/backup" element={<BackupScreen />} />
             <Route

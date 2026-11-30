@@ -1,3 +1,4 @@
+import { ReviewReminderSettings } from '../review/review-reminder';
 import { productTagline } from '../../shared/brand';
 import { PlanningSettings } from './planning-settings';
 import { useCallback, useState } from 'react';
@@ -111,6 +112,7 @@ export function SettingsScreen() {
         </div>
       </Card>
       <PlanningSettings />
+      <ReviewReminderSettings />
       <Card>
         <div className={styles.card}>
           <Icon name="info" />

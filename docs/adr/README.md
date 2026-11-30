@@ -16,3 +16,4 @@ These decisions are accepted for Stage 2. Record any later changes in a new ADR 
 | [010](010-quality-and-delivery.md) | Local test stack and GitHub Actions gates |
 | [011](011-coach-milestone.md) | Coach workflow expansion and isolated mock builds |
 | [012](012-rename-liminal.md) | Rename product from Infinite to Liminal |
+| [013](013-weekly-review.md) | Guided Weekly Review, snapshots, and local handoffs |

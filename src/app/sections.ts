@@ -54,7 +54,7 @@ export const workspaceSections = [
     icon: 'review',
     title: 'Pause and reflect',
     description:
-      'In a later milestone, you’ll be able to revisit what you learned this week and choose one next action.',
+      'Reflect on what you learned this week and choose a next step.',
   },
   {
     path: '/coach',

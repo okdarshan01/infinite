@@ -71,6 +71,8 @@ export class NotesRepository {
     input: Partial<NoteDraft> & {
       folderId?: string | null;
       tagIds?: string[];
+      reviewWeekStart?: Note['reviewWeekStart'];
+      reviewCopy?: boolean;
     } = {},
   ) {
     return this.write(workspaceId, async () => {
@@ -101,6 +103,8 @@ export class NotesRepository {
         pinned: false,
         archived: false,
         trashedAt: null,
+        reviewWeekStart: input.reviewWeekStart,
+        reviewCopy: input.reviewCopy,
       };
       await this.db.notes.add(note);
       return note;
