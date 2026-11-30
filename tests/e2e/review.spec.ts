@@ -116,6 +116,7 @@ test('completes a draft, keeps it over reload, adds a task, saves one structured
     page.getByRole('list', { name: 'Saved focus goals' }),
   ).toContainText('Read the synthetic chapter');
   const reviewUrl = page.url();
+  await axe(page);
 
   await page
     .getByRole('button', { name: 'Ask the Coach to help me reflect' })
