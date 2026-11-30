@@ -13,6 +13,7 @@ export function syntheticPdf(
     bytes?: number;
     imageOnly?: boolean;
     title?: string;
+    scriptCanary?: boolean;
   } = {},
 ) {
   const {
@@ -20,6 +21,7 @@ export function syntheticPdf(
     bytes,
     imageOnly = false,
     title = 'Synthetic field guide',
+    scriptCanary = false,
   } = options;
   const objects: (string | Buffer)[] = [
     '<< /Type /Catalog /Pages 2 0 R /Outlines 5 0 R >>',
@@ -58,6 +60,19 @@ export function syntheticPdf(
               index +
               ') Tj 0 -32 Td /F1 13 Tf (A steady reading practice builds momentum.) Tj ET',
       ),
+    );
+  }
+  if (scriptCanary) {
+    const action = objects.length + 1 + ' 0 R';
+    objects[0] =
+      '<< /Type /Catalog /Pages 2 0 R /Outlines 5 0 R /OpenAction ' +
+      action +
+      ' /Names << /JavaScript << /Names [(Canary) ' +
+      action +
+      '] >> >> >>';
+    // The canary uses ordinary PDF scripting APIs and contains no host access.
+    objects.push(
+      '<< /S /JavaScript /JS (global.__pdfScriptRan = true; app.alert\\("PDF script canary"\\);) >>',
     );
   }
   function assemble() {

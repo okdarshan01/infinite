@@ -12,22 +12,63 @@ import type { PreparedPdf } from './library-repository';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
+class LocalPdfAssets {
+  private readonly paths: ReadonlyMap<string, string>;
+
+  constructor({
+    cMapUrl,
+    standardFontDataUrl,
+    wasmUrl,
+  }: {
+    cMapUrl: string;
+    standardFontDataUrl: string;
+    wasmUrl: string;
+  }) {
+    this.paths = new Map([
+      ['cMapUrl', cMapUrl],
+      ['standardFontDataUrl', standardFontDataUrl],
+      ['wasmUrl', wasmUrl],
+    ]);
+  }
+
+  async fetch({ kind, filename }: { kind: string; filename: string }) {
+    const path = this.paths.get(kind);
+    if (!path || !/^[a-z0-9_-][a-z0-9_.-]*$/i.test(filename))
+      throw new Error('PDF.js requested an invalid bundled asset.');
+
+    const response = await fetch(path + filename, {
+      credentials: 'omit',
+      redirect: 'error',
+    });
+    if (!response.ok) throw new Error('A bundled PDF asset is missing.');
+    return new Uint8Array(await response.arrayBuffer());
+  }
+}
+
 export function loadPdf(bytes: ArrayBuffer) {
   const base = new URL(import.meta.env.BASE_URL, window.location.origin);
-  return getDocument({
+  const options = {
     data: bytes,
+    // This is a viewer setting. The core parser ignores it; Liminal never creates
+    // a viewer scripting manager or ships the PDF scripting sandbox.
+    enableScripting: false,
     cMapUrl: new URL('pdf/cmaps/', base).href,
     cMapPacked: true,
     standardFontDataUrl: new URL('pdf/standard_fonts/', base).href,
-    docBaseUrl: undefined,
     enableXfa: false,
     wasmUrl: new URL('pdf/wasm/', base).href,
     iccUrl: new URL('pdf/iccs/', base).href,
+    // Fetch support files through the page CSP and reject PDF-supplied URLs.
+    // PDF.js resolves its fixed-name ICC profile and decoder fallbacks locally.
+    useWorkerFetch: false,
+    BinaryDataFactory: LocalPdfAssets,
+    disableWorkerRendering: true,
     useSystemFonts: false,
     stopAtErrors: true,
     verbosity: VerbosityLevel.ERRORS,
     maxImageSize: 16_000_000,
-  });
+  };
+  return getDocument(options);
 }
 
 export function readablePdfError(error: unknown): LibraryError {

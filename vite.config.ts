@@ -16,7 +16,7 @@ const pdfAssets = new Map<string, string>([
 for (const folder of ['cmaps', 'standard_fonts', 'iccs', 'wasm']) {
   for (const filename of readdirSync(join(pdfPackage, folder))) {
     // Only PDF image and color decoders are shipped. The PDF scripting engine is omitted.
-    if (folder === 'wasm' && filename.startsWith('quickjs-')) continue;
+    if (folder === 'wasm' && /quickjs/i.test(filename)) continue;
     if (/^[\w.-]+$/.test(filename))
       pdfAssets.set(
         'pdf/' + folder + '/' + filename,
@@ -24,6 +24,29 @@ for (const folder of ['cmaps', 'standard_fonts', 'iccs', 'wasm']) {
       );
   }
 }
+
+const contentSecurityPolicy = [
+  "default-src 'none'",
+  // App and decoder modules are bundled locally. Only Wasm compilation is allowed.
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "script-src-attr 'none'",
+  // App styles and typefaces are bundled locally.
+  "style-src 'self'",
+  "font-src 'self'",
+  // Bundled PDF support data and the same-origin test Coach endpoint. The
+  // public build has no live provider; any future approved host must be explicit.
+  "connect-src 'self'",
+  // App icons are local files; PDF covers and thumbnails use local Blob URLs.
+  "img-src 'self' blob:",
+  // The PDF parsing worker and installable app assets are served by this app.
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  // The app needs no frames, plugins, base URL rewrites, or HTML form navigation.
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
 
 export default defineConfig(({ mode }) => ({
   base: appBasePath,
@@ -70,8 +93,7 @@ export default defineConfig(({ mode }) => ({
             tag: 'meta',
             attrs: {
               'http-equiv': 'Content-Security-Policy',
-              content:
-                "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+              content: contentSecurityPolicy,
             },
             injectTo: 'head-prepend',
           },
