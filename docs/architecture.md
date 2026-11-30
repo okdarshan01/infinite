@@ -46,7 +46,7 @@ Data schema starts at version 1. Workspace records use a generated workspace ID 
 | --- | --- |
 | Workspace generations | `workspaceId`, state (staging, active, retired), created time, workspace revision that advances on each mutation. Device metadata has one active workspace pointer. Staging is invisible to normal repositories. |
 | Notes | `noteId`, title, TipTap `bodyJson`, derived `plainText`, `createdOn`, optional `goalId`, optional source with `itemId`, `highlightId`, original PDF title, page, and quote. Index by goal and updated time. A unique lookup for notes with a live `highlightId` makes conversion idempotent. |
-| Sheets | `sheetId`, title, kind `habits`, ordered habit definitions with `habitId`, title, description, optional `goalId` and resource links, start and end dates, effective-dated schedules, and active or archived status. Maintain one habit sheet per workspace. Archived habits retain prior logs. |
+| Sheets | `sheetId`, title, kind `habits`, ordered habit definitions with `habitId`, title, description, optional `goalId` and resource links, start and end dates, effective-dated schedules, and active or archived status, and a frozen-header preference. Maintain one habit sheet per workspace. Archived habits retain prior logs. |
 | Habit logs | `sheetId`, `habitId`, `localDate`, state (completed or skipped), optional note, and the exact time the check-in was written. The compound key prevents duplicate habit days. A missing row leaves the day open until it ends. Index by workspace date and habit. Reject future check-ins. |
 | Library items | `itemId`, display title, optional author, original filename, `blobId`, byte length, SHA-256, small cover Blob, page count, reading status and progress, saved page and zoom, tags, and added and opened timestamps. Library and Notes share workspace tags. Query catalog metadata without reading original PDF bytes. |
 | PDF blobs | `blobId`, original `Blob`, byte length, media type. One blob per library item. Commit metadata and blob together after validating the file. Delete both together and cascade related highlights. |
@@ -70,6 +70,14 @@ Declare Dexie versions explicitly. Retain shipped upgrade steps and use short tr
 Dexie v3 adds a workspace-scoped PDF hash index and an item index for highlights. The upgrade initializes Library tags, reader fit mode, progress, and highlight tones on older records. Existing PDF blobs and note revisions are preserved. The import transaction rechecks duplicates and commits metadata with the original Blob. Device-only preferences store the catalog view, continuous scrolling, soft surround, and storage-persistence outcome.
 
 Dexie v4 adds goal milestones and the per-habit index. It migrates existing habit definitions to daily schedules, preserves check-in date keys and timestamps, and gives earlier calendar entries an all-day event type. Existing goals keep their status and dates. Outbound links to notes and PDFs retain a display label if the target is removed. Removing a goal clears its references from notes, children, and linked habits in the same transaction.
+
+Dexie v5 adds a frozen-header preference to the existing habit sheet. It leaves older habits, check-in states, and date keys intact.
+
+### Habit table
+
+The planned Sheets view projects one Monday-start week over the existing habit definitions and sparse check-in records. Its fixed columns show the habit and linked goal, seven local dates, and the current streak. Empty dates allocate no records. Rendering keeps only the visible rows and a small buffer in the document. The list, table, and habit detail routes use the same Dexie data.
+
+Range edits apply to editable dates in a single transaction. Tab-separated paste accepts check-in states within the table and rejects unsupported or out-of-bounds values before writing. Each change checks the last observed state, note, and timestamp before committing. Undo and redo keep 20 steps in the table session and restore the original check-in values and timestamps. CSV and Markdown exports contain the displayed week's check-in states, habit names, and linked goal names. CSV defaults to escaping formula-like text. The planning summary exposes the number of habit tables without exporting titles or cell contents.
 
 ### Dates, schedules, and streaks
 

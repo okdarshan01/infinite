@@ -21,8 +21,9 @@ export default function PlanningSearch({ query }: { query: string }) {
   const matches = planningMatches(result.data, query);
   return (
     <>
-      {(['Goals', 'Habits'] as const).map((group) => {
+      {(['Goals', 'Habits', 'Sheets'] as const).map((group) => {
         const entries = matches.filter((item) => item.group === group);
+        if (group === 'Sheets' && !entries.length) return null;
         return (
           <section key={group} aria-label={group + ' search results'}>
             <h3>{group}</h3>

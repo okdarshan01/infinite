@@ -48,6 +48,15 @@ export type CalendarDraft = Pick<
   CalendarItem,
   'title' | 'details' | 'localDate' | 'kind' | 'startTime' | 'endTime' | 'links'
 >;
+export interface HabitLogChange {
+  habitId: string;
+  localDate: LocalDate;
+  state?: HabitLog['state'];
+  note?: string;
+  expected?: HabitLog | null;
+  restoredAt?: string;
+}
+
 type Saved = { revision: number };
 
 function now() {
@@ -364,6 +373,7 @@ export class PlanningRepository {
         sheetId: crypto.randomUUID(),
         kind: 'habits',
         title: 'Habits',
+        frozenHeader: true,
         habits: [],
       };
       const old = existing
@@ -480,7 +490,7 @@ export class PlanningRepository {
     });
   }
 
-  logHabit(
+  async logHabit(
     workspaceId: string,
     habitId: string,
     localDate: LocalDate,
@@ -488,45 +498,79 @@ export class PlanningRepository {
     note?: string,
     expected?: HabitLog | null,
   ) {
+    const [result] = await this.updateHabitLogs(workspaceId, [
+      { habitId, localDate, state, note, expected },
+    ]);
+    return result;
+  }
+
+  updateHabitLogs(workspaceId: string, changes: readonly HabitLogChange[]) {
+    if (!changes.length) return Promise.resolve([]);
     return this.write(workspaceId, async () => {
       const sheet = verify(await this.habitSheet(workspaceId));
-      const habit = verify(
-        sheet.habits.find((entry) => entry.habitId === habitId),
+      const habits = new Map(
+        sheet.habits.map((habit) => [habit.habitId, habit]),
       );
-      if (!readLocalDate(localDate) || localDate > this.today())
-        throw new PlanningError('Choose today or an earlier date.');
-      const key: [string, string, string, LocalDate] = [
-        workspaceId,
-        sheet.sheetId,
-        habitId,
-        localDate,
-      ];
-      const previous = await this.db.habitLogs.get(key);
-      if (
-        expected !== undefined &&
-        (previous?.checkedAt !== expected?.checkedAt ||
-          previous?.state !== expected?.state ||
-          previous?.note !== expected?.note)
-      )
-        throw new PlanningError(
-          'This check-in changed. Reopen it to make another correction.',
-        );
-      if (!isScheduled(habit, localDate) && !previous)
-        throw new PlanningError('This habit was not scheduled for that day.');
-      const saved = state
-        ? {
-            workspaceId,
-            sheetId: sheet.sheetId,
-            habitId,
-            localDate,
-            state,
-            note: note?.trim().slice(0, 1000),
-            checkedAt: now(),
-          }
-        : undefined;
-      if (saved) await this.db.habitLogs.put(saved);
-      else await this.db.habitLogs.delete(key);
-      return { previous, saved };
+      const today = this.today();
+      const dateKeys = new Set<string>();
+      const keys = changes.map(
+        ({ habitId, localDate }): [string, string, string, LocalDate] => {
+          verify(habits.get(habitId));
+          if (!readLocalDate(localDate) || localDate > today)
+            throw new PlanningError('Choose today or an earlier date.');
+          const cell = habitId + '|' + localDate;
+          if (dateKeys.has(cell))
+            throw new PlanningError('Select each habit day only once.');
+          dateKeys.add(cell);
+          return [workspaceId, sheet.sheetId, habitId, localDate];
+        },
+      );
+      const previousLogs = await this.db.habitLogs.bulkGet(keys);
+      const checkedAt = now();
+      const results = changes.map(
+        ({ habitId, localDate, state, note, expected, restoredAt }, index) => {
+          const previous = previousLogs[index];
+          if (
+            expected !== undefined &&
+            (previous?.checkedAt !== expected?.checkedAt ||
+              previous?.state !== expected?.state ||
+              previous?.note !== expected?.note)
+          )
+            throw new PlanningError(
+              'This check-in changed. Reopen it to make another correction.',
+            );
+          if (!isScheduled(verify(habits.get(habitId)), localDate) && !previous)
+            throw new PlanningError(
+              'This habit was not scheduled for that day.',
+            );
+          const saved: HabitLog | undefined = state
+            ? {
+                workspaceId,
+                sheetId: sheet.sheetId,
+                habitId,
+                localDate,
+                state,
+                note: note?.trim().slice(0, 1000),
+                checkedAt: restoredAt ?? checkedAt,
+              }
+            : undefined;
+          return { previous, saved };
+        },
+      );
+      const saved = results.flatMap((entry) =>
+        entry.saved ? [entry.saved] : [],
+      );
+      const removed = keys.filter((_, index) => !results[index].saved);
+      if (saved.length) await this.db.habitLogs.bulkPut(saved);
+      if (removed.length) await this.db.habitLogs.bulkDelete(removed);
+      return results;
+    });
+  }
+
+  setHabitTableHeader(workspaceId: string, frozenHeader: boolean) {
+    return this.write(workspaceId, async () => {
+      const sheet = verify(await this.habitSheet(workspaceId));
+      await this.db.sheets.put({ ...revise(sheet), frozenHeader });
     });
   }
 

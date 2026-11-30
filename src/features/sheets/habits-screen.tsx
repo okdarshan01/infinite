@@ -16,17 +16,17 @@ import {
 import type { LocalDate } from '../../shared/lib/local-date';
 import { useLiveData } from '../../shared/lib/use-live-data';
 import { useLocalToday } from '../../shared/lib/use-local-today';
-import { Button, Input, Textarea } from '../../shared/ui/controls';
+import { Button } from '../../shared/ui/controls';
 import { Card, EmptyState, Skeleton } from '../../shared/ui/surfaces';
-import { requireDay } from '../planning/planning-domain';
 import {
   FormDialog,
   LoadFailure,
   RelatedRecords,
-  SelectField,
   usePlanningAction,
 } from '../planning/planning-ui';
 import styles from '../planning/planning.module.css';
+import { CheckInDialog } from './habit-log-dialog';
+import { HabitTable } from './habit-table';
 import { HabitForm } from './habit-form';
 import { HabitHeatmap } from './habit-heatmap';
 import { HabitCheckIn } from './habit-check-in';
@@ -115,84 +115,6 @@ export function HabitTodayList({
         );
       })}
     </ul>
-  );
-}
-
-function CheckInDialog({
-  day,
-  habit,
-  logs,
-  today,
-  workspaceId,
-  close,
-}: {
-  day: LocalDate;
-  habit: Habit;
-  logs: HabitLog[];
-  today: LocalDate;
-  workspaceId: string;
-  close: () => void;
-}) {
-  const [date, setDate] = useState<string>(day);
-  const existing = logs.find(({ localDate }) => localDate === date);
-  const [edit, setEdit] = useState<{
-    day: string;
-    state: HabitLog['state'] | 'clear';
-    note: string;
-  }>();
-  const draft =
-    edit?.day === date
-      ? edit
-      : {
-          day: date,
-          state: existing?.state ?? 'completed',
-          note: existing?.note ?? '',
-        };
-  return (
-    <FormDialog
-      title="Log a check-in"
-      submitLabel="Save check-in"
-      close={close}
-      save={async () => {
-        const day = requireDay(date);
-        await planningRepository.logHabit(
-          workspaceId,
-          habit.habitId,
-          day,
-          draft.state === 'clear' ? undefined : draft.state,
-          draft.note,
-          existing ?? null,
-        );
-      }}
-    >
-      <Input
-        label="Check-in date"
-        type="date"
-        min={habit.startOn}
-        max={today}
-        value={date}
-        required
-        onChange={(event) => setDate(event.target.value)}
-      />
-      <SelectField
-        label="Check-in"
-        value={draft.state}
-        onChange={(event) =>
-          setEdit({ ...draft, state: event.target.value as typeof draft.state })
-        }
-      >
-        <option value="completed">Completed</option>
-        <option value="skipped">Skipped</option>
-        {existing && <option value="clear">Clear check-in</option>}
-      </SelectField>
-      <Textarea
-        label="Check-in note"
-        rows={2}
-        maxLength={1000}
-        value={draft.note}
-        onChange={(event) => setEdit({ ...draft, note: event.target.value })}
-      />
-    </FormDialog>
   );
 }
 
@@ -468,7 +390,7 @@ export default function HabitsScreen() {
           )
         : await planningRepository.checkIns(workspaceId)
       : [];
-    return { habits: sheet?.habits ?? [], goals, logs, attempt };
+    return { habits: sheet?.habits ?? [], sheet, goals, logs, attempt };
   }, [workspaceId, habitId, attempt]);
   const result = useLiveData(read);
   if (!result) return <Skeleton label="Opening habits" />;
@@ -501,6 +423,16 @@ export default function HabitsScreen() {
       </Card>
     );
   }
+  if (params.get('view') === 'table')
+    return (
+      <HabitTable
+        workspaceId={workspaceId}
+        sheet={result.data.sheet}
+        goals={goals}
+        logs={logs}
+        today={today}
+      />
+    );
   const open = () => setParams({ new: 'habit' });
   const visible = habits.filter(
     (habit) => habit.status === (view === 'archived' ? 'archived' : 'active'),
@@ -512,7 +444,10 @@ export default function HabitsScreen() {
           <h2>Habits</h2>
           <p>Make time for the practices that support your learning.</p>
         </div>
-        <Button onClick={open}>New habit</Button>
+        <div className={styles.actions}>
+          <Link to="/sheets?view=table">Open check-in table</Link>
+          <Button onClick={open}>New habit</Button>
+        </div>
       </div>
       <div className={styles.actions} role="group" aria-label="Habit view">
         {(

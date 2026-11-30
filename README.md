@@ -32,12 +32,19 @@ Set a dated goal, break it into milestones, and link the notes and PDFs that sup
 
 Calendar starts weeks on Monday by default. Settings can switch the display to Sunday. Weekly habit targets keep Monday boundaries so history stays consistent.
 
+## Sheets
+
+Open **Sheets → Open check-in table** to see a week of habits, linked goals, and current streaks. Select dates with the mouse or keyboard, then complete, skip, or clear check-ins together. Press F2 on a date to edit its note. The list and table share the same check-ins, including changes made in another open tab.
+
+Export the displayed week as CSV or Markdown. The CSV defaults to treating formula-like values as text. You can also copy, cut, and paste check-in states with tab-separated text.
+
 ## Known limitations
 
 - The Library supports unencrypted PDFs. Scanned pages are readable as images and require embedded text for search, copy, and text highlights. OCR, form interaction, and annotations beyond highlights and comments are outside this milestone.
 - Browser storage can be cleared. Keep original PDFs. Full workspace backup and restore is planned for a later milestone.
 - Notes can recover an immediate reload from the current tab’s session storage when the browser makes it available. An abrupt browser or device shutdown can interrupt a pending save.
-- Calendar entries span one local day. Timed entries keep their recorded date and clock times when you travel. Recurrence, month and year planning views, and reminder notifications are deferred. Habits use a list within Sheets.
+- Calendar entries span one local day. Timed entries keep their recorded date and clock times when you travel. Recurrence, month and year planning views, and reminder notifications are deferred.
+- Sheets has a fixed seven-date habit table with habit and streak columns. General-purpose spreadsheets, formulas, custom columns, charts, templates, and CSV import are deferred by the plan.
 
 ## Checks
 

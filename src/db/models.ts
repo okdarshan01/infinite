@@ -93,6 +93,7 @@ export interface Sheet extends EditableRecord {
   title: string;
   kind: 'habits';
   habits: Habit[];
+  frozenHeader?: boolean;
 }
 
 export interface HabitLog extends WorkspaceRecord {
