@@ -7,6 +7,7 @@ import './styles/tokens.css';
 import './styles/reset.css';
 import './styles/base.css';
 import { AppRoutes } from './app/routes';
+import { CoachSessionProvider } from './features/coach/coach-session';
 import { SettingsProvider } from './app/settings-context';
 
 const root = document.getElementById('root');
@@ -15,7 +16,9 @@ if (root) {
   createRoot(root).render(
     <StrictMode>
       <SettingsProvider>
-        <AppRoutes />
+        <CoachSessionProvider>
+          <AppRoutes />
+        </CoachSessionProvider>
       </SettingsProvider>
     </StrictMode>,
   );

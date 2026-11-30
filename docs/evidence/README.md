@@ -15,3 +15,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 - [05 · Build milestone 3 · Library](05-build-m3-library.md)
 - [06 · Build milestone 4 · Goals, Habits, and Calendar](06-build-m4-goals-calendar.md)
 - [07 · Build milestone 5 · Sheets](07-build-m5-sheets.md)
+- [08 · Build milestone 6 · Growth Coach](08-build-m6-coach.md)

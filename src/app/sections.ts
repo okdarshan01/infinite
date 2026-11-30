@@ -62,7 +62,7 @@ export const workspaceSections = [
     icon: 'coach',
     title: 'Find a next step',
     description:
-      'Learning prompts and space to think through a study goal are coming in a later milestone.',
+      'Reflect on what you’re learning and choose a manageable next step.',
   },
 ] satisfies Section[];
 

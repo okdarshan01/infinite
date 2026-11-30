@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { coachMock } from './tests/fixtures/coach-mock';
 
 const base = '/infinite/';
 const require = createRequire(import.meta.url);
@@ -23,10 +24,11 @@ for (const folder of ['cmaps', 'standard_fonts', 'iccs', 'wasm']) {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base,
   plugins: [
     react(),
+    ...(mode === 'coach-test' ? [coachMock()] : []),
     {
       name: 'infinite-pdf-assets',
       configureServer(server) {
@@ -110,4 +112,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));
