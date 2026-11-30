@@ -30,11 +30,11 @@ The [Notes evidence entry](evidence/04-build-m2-notes.md) records N1 and the Not
 
 | Story | Milestone / size | Acceptance criteria | Required tests |
 | --- | --- | --- | --- |
-| P1 · Log habits and view streaks | B3 / M · Habit workflow done | Add and edit named habits in one sheet, link a goal, toggle check-ins, and correct earlier dates. Show the current streak without counting future days. | Unit tests for streak boundaries, daylight-saving dates, uniqueness, and corrections. Playwright add, toggle, and reload offline. |
+| P1 · Log habits and view streaks | B3 / M · Done | Add and edit named habits in one sheet, link a goal, toggle check-ins, and correct earlier dates. Show the current streak without counting future days. | Unit tests for streak boundaries, daylight-saving dates, uniqueness, and corrections. Playwright add, toggle, and reload offline. |
 | P2 · Use the weekly calendar | B3 / S · Done | Browse Monday-start weeks and select a day. Show due goals, check-ins, and single-day study entries. Allow study entries to be created, edited, or deleted. | Unit tests for week-date mapping and projections. Playwright browse weeks and manage one entry in desktop and narrow layouts. |
 | P3 · Save a weekly review | B3 / S | For a chosen week, show the linked activity defined in the data model. Save and reopen a reflection and one next action. Corrections update the summary while preserving the reflection. | Unit tests for week filtering and linkage. Playwright run the goal, highlight note, and habit workflow through a saved review and reload. |
 
-The [Goals, Habits, and Calendar evidence entry](evidence/06-build-m4-goals-calendar.md) records N2, the P1 habit workflow in a list, and P2. The wider Sheets table and other Sheets features remain outside this milestone. Goals and habit titles now appear in local search and the command palette.
+The [Goals, Habits, and Calendar evidence entry](evidence/06-build-m4-goals-calendar.md) records N2, the P1 habit workflow in a list, and P2. The [Sheets evidence entry](evidence/07-build-m5-sheets.md) records completion of the editable habit table in P1 and the Sheets search and palette additions. The plan defers general-purpose sheets, formulas, and custom columns. Goals and habit titles now appear in local search and the command palette.
 
 ## Epic · Find and recover
 
