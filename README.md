@@ -52,6 +52,10 @@ Live provider setup is unavailable in the public build. In the tested connection
 
 To exercise the connection flow locally, install Chromium with Playwright, run `npm run build`, then run `npm run test:e2e -- --project=coach-mock`. The browser suite sets a synthetic session key in a separate build and sends only to its local mock. Use a real key only after a live provider has been approved and the public build offers setup.
 
+## Weekly Review
+
+Open **Weekly Review** to look back on a Monday-start week, write a few optional reflections, and choose an intention or up to three focus goals. Drafts save locally as you write. Completed reviews keep their saved look-back, and history lets you reopen a past week. You can add next-week tasks to Calendar, save the review to Notes, or download Markdown. Settings lets you change or turn off the in-app reminder.
+
 ## Known limitations
 
 - The Library supports unencrypted PDFs. Scanned pages are readable as images and require embedded text for search, copy, and text highlights. OCR, form interaction, and annotations beyond highlights and comments are outside this milestone.
@@ -61,6 +65,8 @@ To exercise the connection flow locally, install Chromium with Playwright, run `
 - Sheets has a fixed seven-date habit table with habit and streak columns. General-purpose spreadsheets, formulas, custom columns, charts, templates, and CSV import are deferred by the plan.
 
 - Growth Coach keeps one local chat and renders replies as plain text in the mock-tested flow. Regional support details are verified for India. The support panel includes an international directory for other regions. Phrase matching can miss or misread crisis language and is not a clinical assessment.
+
+- Weekly Review reports recorded activity. Calendar tracks past scheduled events without recording attendance. Historical note edits and reading activity use the available metadata. The Coach handoff starts with a date-only prompt and follows the existing preview and consent flow.
 
 ## Icons
 

@@ -19,3 +19,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 - [07 · Build milestone 5 · Sheets](07-build-m5-sheets.md)
 - [08 · Build milestone 6 · Growth Coach](08-build-m6-coach.md)
 - [Product rename](chore-rename-liminal.md)
+- [09 · Build milestone 7 · Weekly Review](09-build-m7-review.md)

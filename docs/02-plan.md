@@ -24,8 +24,8 @@ Liminal is a calm, personal workspace where a learner can follow the evidence of
 | Library | Add and remove supported PDFs up to 50 MiB. Open them in-app, turn pages, zoom, save text highlights, and send a highlight to a linked note. |
 | Goals + Calendar | Create, edit, complete, and reopen dated goals. A Monday-start week view shows goal deadlines, habit check-ins, and single-day study entries the learner can manage. |
 | Growth Coach | Offline learning prompts, a local reflection draft, and human-help guidance. Exercise session-only BYOK streaming, a single local chat, message preview, and explicit reply-to-note and reply-to-goal actions in a dedicated mock build. The public build starts with live chat unavailable and explains its status. Release live chat only if the gates in the [architecture](architecture.md#growth-coach) are met and the deferral is explicitly revisited. |
-| Weekly Review | Browse and reopen reviews by week. See relevant goals, habit check-ins, and linked notes. Save a reflection and one next action. |
-| Global search | Find notes by title or plain-text body, PDFs by title, goals and habits by title, and saved reviews by reflection or next action. Group results by type and link directly to each record. |
+| Weekly Review | Use a guided Monday-start review with optional reflections, an energy check-in, an intention, and up to three focus goals. Save drafts locally, keep the completed look-back, browse history and eight-week trends, and choose an in-app reminder day. Save to Notes, export Markdown, or open an unsent Coach prompt. |
+| Global search | Find notes by title or plain-text body, PDFs by title, goals and habits by title, and saved reviews by week range or focus-goal title. Group results by type and link directly to each record. |
 | Command palette | Open via Ctrl+K, Cmd+K, or the visible launcher. Navigate with arrow keys and Enter, dismiss with Escape, and restore focus. Support navigation and quick note creation. |
 | Export and import backup | Export a versioned full workspace, including original PDFs. Validate and preview a restore before replacing current data. |
 | Light and dark themes | Offer Light, Dark, and System in Settings. Apply to every view, including loading and offline states, and persist the selection on the device. |
@@ -45,13 +45,15 @@ On desktop, the sidebar shows Notes, Sheets, Library, Goals, Calendar, Weekly Re
 | `/library`, `/library/:itemId` | Local PDF list and reader. A page or highlight deep link can open the source position. |
 | `/goals`, `/goals/:goalId` | Goal list and detail with edit, status, linked notes, and linked habits. |
 | `/calendar` | Week view with optional week and selected day. Single-day study entries open an edit dialog. |
-| `/review`, `/review/:weekStart` | Current-week entry and dated review view, with week navigation and saved review history. |
+| `/review`, `/review/:weekStart` | Current-week entry, paged history and trends, and a dated guided review. Open an older week by date. |
 | `/coach` | Learning prompts, chat when eligible, and an always-available human help panel. |
 | `/search` | Full local search results. The query stays in view state and out of the URL. |
-| `/settings`, `/settings/backup`, `/settings/coach` | Theme and storage settings, About, export and restore, and provider and context permissions. Onboarding restore can return to onboarding if canceled. |
+| `/settings`, `/settings/backup`, `/settings/coach` | Theme and storage settings, About, review reminders, export and restore, and provider and context permissions. Onboarding restore can return to onboarding if canceled. |
 | Unmatched route or missing record | Recovery view with a link to the module list or Notes. |
 
 The palette, confirmations, file pickers, help panel, and toasts are overlays or native controls within these screens. The PWA offline experience uses the same routes. A first visit requires the app assets to be fetched once.
+
+The review reminder appears on Today after the date heading and on the Weekly Review overview. Today also links to an open current-week draft. The review uses Monday boundaries independently of the Calendar display preference.
 
 ## Primary flows
 
@@ -61,7 +63,7 @@ The palette, confirmations, file pickers, help panel, and toasts are overlays or
 4. **Turn a highlight into a note.** Select text or choose a text span using the keyboard-accessible page text panel. Save the highlight and choose Send to note. The note opens with the excerpt and a source link back to the page and highlight. Repeating the action opens the existing note.
 5. **Set a goal and log a habit.** Create a due-dated goal, add a habit in Sheets and link it to the goal, then check the current day. See the goal, check-in, and streak reflected in their respective views. Correct an earlier day from the habit table.
 6. **Use Growth Coach.** Open Growth Coach, choose a prompt, and write a local reflection. When live chat is eligible, choose a provider in Settings, enter a session-only key, select which workspace categories may be offered, and return to compose a message. Review the exact content and destination, then confirm to stream the response. Stop, retry, or regenerate with a fresh preview. Copy a reply or explicitly review and save it to an existing note or a new goal. A crisis response shows reviewed human-help guidance without sending a provider request.
-7. **Run a weekly review.** Open the current or a past week, scan related goals, notes, and check-ins, then save a reflection and one next action. Return to the same week to see the saved text.
+7. **Run a weekly review.** Open the current week or catch up from history. Review recorded activity, optionally answer prompts, and choose an intention or focus goals. Add a study task to Calendar if useful. Complete the review to save its look-back, then reopen it or export a local copy when needed.
 
 ## Four-week milestone plan
 
