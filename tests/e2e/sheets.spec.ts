@@ -249,7 +249,7 @@ test('reflows on a narrow dark viewport and opens the table from workspace searc
   );
 });
 
-if (process.env.INFINITE_SHEETS_PERF === '1') {
+if (process.env.liminal_sheets_perf === '1') {
   test('@performance scrolls 5,000 habits with a bounded seven-day grid', async ({
     page,
   }) => {

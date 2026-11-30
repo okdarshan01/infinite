@@ -797,7 +797,7 @@ export default function ReaderScreen() {
           }
           description={
             result.failed
-              ? 'Check that this browser can access Infinite’s site data.'
+              ? 'Check that this browser can access Liminal’s site data.'
               : 'The PDF may have been removed from this device.'
           }
           action={<Link to="/library">Back to Library</Link>}

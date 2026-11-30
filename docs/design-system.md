@@ -1,4 +1,4 @@
-# Infinite design system
+# Liminal design system
 
 Use warm paper tones, a midnight alternative, clear text, and restrained decoration. Keep toolbars and navigation visually understated so the current reading, note, or goal has priority.
 
@@ -81,7 +81,7 @@ Support reflow at 320 CSS px and zoom to 200%. Treat document canvases as their 
 
 ## Wordmark and logo concept
 
-Set Infinite in Source Serif 4 Medium with modest negative tracking and an open capital I. Pair it with a thin, continuous infinity mark with broad loops and a clean crossover. Draw a separate optically adjusted mark for the smallest sizes so the crossover stays legible. Use ink on ivory or light ink on midnight. The mark may use the single accent in larger placements. Use the mark alone for the favicon and PWA icon. When a home link includes the wordmark, name the link Infinite and treat the adjacent mark as decorative.
+Set Liminal in Source Serif 4 Medium with modest negative tracking. The threshold mark combines an open arch and a short horizon line. Keep the left gap and the stroke weight visible at 16 px. The inline mark inherits the wordmark’s ink in both themes. The favicon uses the existing ivory and midnight palette, and the install icons use an ivory tile. The maskable version keeps the mark within the circular safe area. The home link is named Liminal and the adjacent mark is decorative.
 
 ## Accessibility requirements
 
@@ -93,7 +93,7 @@ Set Infinite in Source Serif 4 Medium with modest negative tracking and an open 
 
 ## Writing tone
 
-Use calm, warm, concise language. Lead with the outcome or next action. Prefer verbs that name the action, use sentence case, and let states speak for themselves.
+Use calm, warm, concise language. Lead with the outcome or next action. Prefer verbs that name the action, use sentence case, and let states speak for themselves. Use Liminal in prose and titles and liminal in URLs and technical names. Reserve the tagline for onboarding, About, and the README.
 
 | Situation | Example |
 | --- | --- |

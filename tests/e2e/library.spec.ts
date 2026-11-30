@@ -514,7 +514,7 @@ test('keeps a bounded render window while scrolling a 300-page PDF', async ({
   );
 });
 
-if (process.env.INFINITE_LIBRARY_PERF === '1') {
+if (process.env.liminal_library_perf === '1') {
   test('@performance measures ten fresh reader loads for a 20 MiB PDF', async ({
     page,
   }) => {

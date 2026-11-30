@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Blob as NodeBlob } from 'node:buffer';
-import { InfiniteDatabase } from '../../db/database';
+import { WorkspaceDatabase } from '../../db/database';
 import { SettingsRepository } from '../../db/settings-repository';
 import { exportNote } from '../notes/note-document';
 import { NotesRepository } from '../notes/notes-repository';
 import { DuplicatePdf, LibraryRepository } from './library-repository';
 import { libraryError } from './library-domain';
 
-let db: InfiniteDatabase | undefined;
+let db: WorkspaceDatabase | undefined;
 
 async function setup() {
-  const database = new InfiniteDatabase('library-test-' + crypto.randomUUID());
+  const database = new WorkspaceDatabase('library-test-' + crypto.randomUUID());
   db = database;
   const { workspace } = await new SettingsRepository(database).read();
   return {

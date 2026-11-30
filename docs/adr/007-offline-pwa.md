@@ -2,7 +2,7 @@
 
 ## Context
 
-Infinite should reopen on supported browsers without a connection after the first successful precache.
+Liminal should reopen on supported browsers without a connection after the first successful precache.
 
 ## Decision
 

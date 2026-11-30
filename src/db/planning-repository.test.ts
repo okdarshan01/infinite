@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { InfiniteDatabase } from './database';
+import { WorkspaceDatabase } from './database';
 import { SettingsRepository } from './settings-repository';
 import { NotesRepository } from '../features/notes/notes-repository';
 import { PlanningRepository } from './planning-repository';
@@ -7,7 +7,7 @@ import type { GoalDraft, HabitDraft } from './planning-repository';
 import type { LocalDate } from '../shared/lib/local-date';
 import { isScheduled } from '../shared/lib/habit-stats';
 
-let db: InfiniteDatabase | undefined;
+let db: WorkspaceDatabase | undefined;
 const goalDraft: GoalDraft = {
   title: 'Finish a study guide',
   dueDate: '2026-04-10',
@@ -21,7 +21,9 @@ const habitDraft: HabitDraft = {
 };
 
 async function profile() {
-  const database = new InfiniteDatabase('planning-test-' + crypto.randomUUID());
+  const database = new WorkspaceDatabase(
+    'planning-test-' + crypto.randomUUID(),
+  );
   db = database;
   let now: LocalDate = '2026-03-08';
   const {

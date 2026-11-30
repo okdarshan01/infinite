@@ -2,7 +2,7 @@
 
 ## Context
 
-Infinite needs an original interactive UI, a static build, and a toolchain an individual can maintain in one month.
+Liminal needs an original interactive UI, a static build, and a toolchain an individual can maintain in one month.
 
 ## Decision
 

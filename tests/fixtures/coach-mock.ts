@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite';
+import { appBasePath } from '../../app.config';
 
 export const mockKey = 'synthetic-coach-session';
 export const invalidMockKey = 'synthetic-invalid-session';
@@ -7,10 +8,10 @@ export const holdMessage = 'Keep this example stream open.';
 
 export function coachMock(): Plugin {
   return {
-    name: 'infinite-coach-test-provider',
+    name: 'liminal-coach-test-provider',
     configurePreviewServer(server) {
       server.middlewares.use(
-        '/infinite/coach-test/chat/completions',
+        appBasePath + 'coach-test/chat/completions',
         (request, response) => {
           if (request.method !== 'POST' || request.url !== '/') {
             response.writeHead(405).end();

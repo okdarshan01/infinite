@@ -1,6 +1,6 @@
-# Working on Infinite
+# Working on Liminal
 
-Infinite is a premium, calm personal workspace for students and self-learners who want to connect what they read, write, and practice to their goals. The one-month individual project uses Codex to build a local-first browser app with Notes, Sheets, Library, Goals and Calendar, Weekly Review, and a planned opt-in Growth Coach. The core workspace stores data in the browser and supports export and import. Infinite has no backend or accounts. Any Growth Coach integration uses the user's own API key, stored only on their device, and sends workspace context to the chosen provider only with explicit permission.
+Liminal is a premium, calm personal workspace for students and self-learners who want to connect what they read, write, and practice to their goals. The one-month individual project uses Codex to build a local-first browser app with Notes, Sheets, Library, Goals and Calendar, Weekly Review, and a planned opt-in Growth Coach. The core workspace stores data in the browser and supports export and import. Liminal has no backend or accounts. Any Growth Coach integration uses the user's own API key, stored only on their device, and sends workspace context to the chosen provider only with explicit permission.
 
 ## Lifecycle
 
@@ -21,7 +21,7 @@ At the end of every stage, append an entry to the evidence pack in `docs/evidenc
 
 - Make small, focused commits with Conventional Commit messages. For Build-stage features, work on branches and open pull requests.
 - Never commit secrets, credentials, or `.env` files. Keep API keys out of source, fixtures, logs, and workspace exports.
-- Build original work for this repository. Never reuse code from any earlier project, including one also named Infinite. Keep confidential employer code, customer data, and real personal data out of the repository. Use synthetic fixtures.
+- Build original work for this repository. Never reuse code from any earlier project, including any project with the same current or former name. Keep confidential employer code, customer data, and real personal data out of the repository. Use synthetic fixtures.
 - Ship every feature with tests that cover its primary workflow and meaningful failure cases.
 - Prefer few dependencies. For each new dependency, explain its purpose, why existing options are insufficient, and its impact on maintenance in the PR.
 

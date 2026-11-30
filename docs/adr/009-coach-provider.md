@@ -2,7 +2,7 @@
 
 ## Context
 
-Optional AI needs a provider while Infinite has no backend or account. Learners need control over what leaves the browser and an accessible response path for crisis language.
+Optional AI needs a provider while Liminal has no backend or account. Learners need control over what leaves the browser and an accessible response path for crisis language.
 
 ## Decision
 

@@ -341,7 +341,7 @@ export function LoadFailure({
     <Card>
       <EmptyState
         title={label + ' couldn’t open'}
-        description="Check that this browser can access Infinite’s local storage, then try again."
+        description="Check that this browser can access Liminal’s local storage, then try again."
         action={
           <Button variant="secondary" onClick={retry}>
             Try again

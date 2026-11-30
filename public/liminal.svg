@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #151922; }
+      .mark { stroke: #a9cdbc; }
+    }
+  </style>
+  <rect class="tile" width="64" height="64" rx="14" fill="#f8f5ee"/>
+  <svg x="3" y="3" width="58" height="58" viewBox="0 0 64 64">
+    <path class="mark" d="M10 48V28a18 18 0 0 1 36 0v20M23 48h30" fill="none" stroke="#315a50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</svg>

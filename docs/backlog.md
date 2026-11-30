@@ -1,4 +1,4 @@
-# Infinite Build backlog
+# Liminal Build backlog
 
 [Milestones](02-plan.md#four-week-milestone-plan) · [Architecture](architecture.md) · [Design system](design-system.md)
 

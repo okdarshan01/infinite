@@ -2,7 +2,7 @@
 
 ## Context
 
-Infinite calls for a classic visual identity, two themes, and few runtime dependencies.
+Liminal calls for a classic visual identity, two themes, and few runtime dependencies.
 
 ## Decision
 

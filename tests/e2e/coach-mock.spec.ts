@@ -1,3 +1,4 @@
+import { appBasePath } from '../../app.config';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base } from '@playwright/test';
 import type { Page, Request } from '@playwright/test';
@@ -8,7 +9,7 @@ import {
   mockReply,
 } from '../fixtures/coach-mock';
 
-const endpoint = '/infinite/coach-test/chat/completions';
+const endpoint = appBasePath + 'coach-test/chat/completions';
 
 const test = base.extend<{ coachRequests: Request[] }>({
   coachRequests: [

@@ -112,8 +112,8 @@ export function PwaUpdates() {
   }
 
   return (
-    <aside className={styles.update} aria-label="Infinite update">
-      <p role="status">An Infinite update is ready.</p>
+    <aside className={styles.update} aria-label="Liminal update">
+      <p role="status">An Liminal update is ready.</p>
       <Button loading={loading} onClick={() => void applyUpdate()}>
         Update and reload
       </Button>

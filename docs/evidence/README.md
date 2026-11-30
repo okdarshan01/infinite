@@ -1,6 +1,8 @@
-# Infinite evidence pack
+# Liminal evidence pack
 
-The evidence pack is the chronological record of how Infinite was understood, planned, built, tested, reviewed, documented, shipped, and automated. It lets someone trace each stage to its deliverables, checks, and outstanding decisions.
+The project was renamed from Infinite to Liminal on 30 November 2026. Earlier evidence preserves the names and URLs in use at the time.
+
+The evidence pack is the chronological record of how Liminal was understood, planned, built, tested, reviewed, documented, shipped, and automated. It lets someone trace each stage to its deliverables, checks, and outstanding decisions.
 
 At each stage close, add a numbered Markdown entry in this directory, such as `02-plan.md`, and link it below. Keep prior entries as a record of what was known at the time. If a later stage changes a decision, link the earlier entry from the new one.
 
@@ -16,3 +18,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 - [06 · Build milestone 4 · Goals, Habits, and Calendar](06-build-m4-goals-calendar.md)
 - [07 · Build milestone 5 · Sheets](07-build-m5-sheets.md)
 - [08 · Build milestone 6 · Growth Coach](08-build-m6-coach.md)
+- [Product rename](chore-rename-liminal.md)

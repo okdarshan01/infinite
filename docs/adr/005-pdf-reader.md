@@ -14,4 +14,4 @@ Considered embedding the browser's native PDF viewer and using a hosted PDF serv
 
 ## Consequences
 
-Infinite controls local highlight anchors and text selection. It owns the toolbar, keyboard text panel, asset packaging, and PDF timing checks. [PDF.js API](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html)
+Liminal controls local highlight anchors and text selection. It owns the toolbar, keyboard text panel, asset packaging, and PDF timing checks. [PDF.js API](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html)
