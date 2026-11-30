@@ -2,7 +2,7 @@ import type { PlanningRepository } from '../../db/planning-repository';
 import type { IconName } from '../../shared/ui/icons';
 
 export interface PlanningTitle {
-  group: 'Goals' | 'Habits';
+  group: 'Goals' | 'Habits' | 'Sheets';
   icon: IconName;
   path: string;
   label: string;
@@ -23,6 +23,16 @@ export async function readPlanningTitles(
       path: '/goals/' + goal.goalId,
       label: goal.title,
     })),
+    ...(sheet
+      ? [
+          {
+            group: 'Sheets' as const,
+            icon: 'sheets' as const,
+            path: '/sheets?view=table',
+            label: sheet.title + ' check-in table',
+          },
+        ]
+      : []),
     ...(sheet?.habits ?? []).map((habit): PlanningTitle => ({
       group: 'Habits',
       icon: 'sheets',

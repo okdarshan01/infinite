@@ -78,8 +78,15 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             ? 'Open Library'
             : item.path === '/calendar'
               ? 'Open Calendar'
-              : item.label,
+              : item.path === '/sheets'
+                ? 'Open Sheets'
+                : item.label,
     })),
+    {
+      path: '/sheets?view=table',
+      label: 'Open check-in table',
+      icon: 'sheets' as IconName,
+    },
     { path: 'add-pdf', label: 'Add PDF', icon: 'library' as IconName },
     { path: '/goals?new=goal', label: 'New goal', icon: 'goals' as IconName },
     {
@@ -113,10 +120,15 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           icon: 'notes' as IconName,
         }))
     : [];
+  const navigation = base.filter(({ label }) =>
+    label.toLocaleLowerCase().includes(term),
+  );
   const commands = [
-    ...base.filter(({ label }) => label.toLocaleLowerCase().includes(term)),
+    ...navigation,
     ...matches,
-    ...planningMatches(planning, term).slice(0, 8),
+    ...planningMatches(planning, term)
+      .filter((item) => !navigation.some(({ path }) => path === item.path))
+      .slice(0, 8),
     ...pdfs
       .filter((item) => term && item.title.toLocaleLowerCase().includes(term))
       .slice(0, 8)
