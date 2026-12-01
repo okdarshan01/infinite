@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useState } from 'react';
 import type {
   ClipboardEvent,
   CSSProperties,
@@ -7,12 +7,27 @@ import type {
 } from 'react';
 import { parseDelimited, writeDelimited } from './delimited';
 import {
+  clipboardType,
+  fillCells,
+  pasteClipboard,
+  readOrigin,
+} from './sheet-clipboard';
+import { formulaKey } from './formulas/calculator';
+import { bounds, formulaErrors, isError } from './formulas/syntax';
+import {
+  formatResult,
+  hasFormula,
+  literalText,
+  rawInput,
+} from './formulas/sheet-values';
+import type { Scalar } from './formulas/values';
+import type { useFormulaEditor } from './formulas/use-formula-editor';
+import {
   cellAt,
   columnLetter,
   displayCell,
   maxCellLength,
-  pasteRows,
-  SheetError,
+  maxColumns,
   updateCells,
 } from './sheet-domain';
 import type { CellPosition, Selection, SheetDocument } from './sheet-domain';
@@ -78,7 +93,9 @@ interface GridProps {
   visible: number[];
   grid: RefObject<HTMLDivElement | null>;
   openFind: () => void;
-  filtered?: boolean;
+  view?: boolean;
+  editor: ReturnType<typeof useFormulaEditor>;
+  values?: ReadonlyMap<number, Scalar>;
 }
 
 export function SheetGrid({
@@ -88,7 +105,9 @@ export function SheetGrid({
   visible,
   grid,
   openFind,
-  filtered = false,
+  view = false,
+  editor,
+  values,
 }: GridProps) {
   const { doc } = session;
   const { columns } = doc.sheet;
@@ -99,9 +118,8 @@ export function SheetGrid({
     height: 420,
     width: 900,
   });
-  const [edit, setEdit] = useState<{ point: CellPosition; raw: string }>();
-  const editor = useRef<HTMLTextAreaElement>(null);
-  const editingCell = edit !== undefined;
+  const { edit } = editor;
+  const referenced = editor.parsed?.references.map(bounds) ?? [];
   const cursor = selection.active;
   const activeIndex = visible.indexOf(cursor.row);
   const start = Math.max(0, Math.floor(position.top / rowHeight) - rowOverscan);
@@ -170,37 +188,8 @@ export function SheetGrid({
     return () => observer.disconnect();
   }, [grid]);
 
-  useLayoutEffect(() => {
-    if (editor.current) {
-      editor.current.focus();
-      editor.current.setSelectionRange(
-        editor.current.value.length,
-        editor.current.value.length,
-      );
-    }
-  }, [editingCell]);
-
-  function draft(point: CellPosition, raw: string) {
-    if (!available) return;
-    setEdit({ point, raw });
-    const cell = cellAt(doc, point.row, point.column);
-    session.changePreview(
-      raw === cell.raw
-        ? null
-        : updateCells(doc, [{ ...point, cell: { ...cell, raw } }]),
-    );
-  }
-
-  function finish(save: boolean) {
-    setEdit(undefined);
-    if (save) {
-      session.commitPreview();
-      void session.flush();
-    } else session.changePreview(null);
-  }
-
   function pick(point: CellPosition, expand = false) {
-    if (edit) finish(true);
+    if (edit) editor.finish(true);
     select(changeSelection(selection, point, expand));
     grid.current?.focus({ preventScroll: true });
   }
@@ -213,11 +202,12 @@ export function SheetGrid({
     });
   }
 
-  function transformSelection(clearFormatting: boolean) {
+  function clearSelection() {
     session.apply((current) =>
-      editSelected(current, selection, visible, (cell) =>
-        clearFormatting ? { raw: cell.raw } : { ...cell, raw: '' },
-      ),
+      editSelected(current, selection, visible, (cell) => ({
+        ...cell,
+        ...rawInput(''),
+      })),
     );
   }
 
@@ -229,7 +219,7 @@ export function SheetGrid({
           ...point,
           cell: {
             ...cell,
-            raw: checkboxValue(cell.raw) === 'true' ? 'false' : 'true',
+            ...rawInput(checkboxValue(cell.raw) === 'true' ? 'false' : 'true'),
           },
         },
       ]);
@@ -246,12 +236,22 @@ export function SheetGrid({
       ArrowLeft: [0, -1],
       ArrowRight: [0, 1],
     };
-    if (command && ['a', 'f', 'z', 'y'].includes(lower)) {
+    if (command && ['a', 'f', 'z', 'y', 'd', 'r'].includes(lower)) {
       event.preventDefault();
       if (lower === 'a') all();
       if (lower === 'f') openFind();
       if (lower === 'z') session.travel(event.shiftKey ? 'redo' : 'undo');
       if (lower === 'y') session.travel('redo');
+      if (lower === 'd' || lower === 'r')
+        session.apply((current) =>
+          fillCells(
+            current,
+            selected.rows,
+            selected.first,
+            selected.last,
+            lower === 'd' ? 'down' : 'right',
+          ),
+        );
     } else if (event.key === ' ' && (event.shiftKey || command)) {
       event.preventDefault();
       if (event.shiftKey) {
@@ -301,38 +301,53 @@ export function SheetGrid({
       }
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
-      transformSelection(false);
+      clearSelection();
     } else if (editableKeys.includes(event.key)) {
       event.preventDefault();
-      draft(cursor, cellAt(doc, cursor.row, cursor.column).raw);
+      editor.start(cursor, 'grid');
     } else if (
       event.key === ' ' &&
-      columns[cursor.column].kind === 'checkbox'
+      columns[cursor.column].kind === 'checkbox' &&
+      !hasFormula(cellAt(doc, cursor.row, cursor.column))
     ) {
       event.preventDefault();
       toggleCheckbox(cursor);
     } else if (event.key.length === 1 && !command && !event.altKey) {
       event.preventDefault();
-      draft(cursor, event.key);
+      editor.start(cursor, 'grid', event.key);
     }
   }
 
   function copy(event: ClipboardEvent, cut: boolean) {
     if (edit || !available) return;
-    const rows = selected.rows.map((row) =>
+    const literal: number[] = [];
+    const rows = selected.rows.map((row, offset) =>
       Array.from(
         { length: selected.last - selected.first + 1 },
-        (_, column) => cellAt(doc, row, selected.first + column).raw,
+        (_, column) => {
+          const cell = cellAt(doc, row, selected.first + column);
+          if (cell.literal) literal.push(offset * maxColumns + column);
+          return cell.raw;
+        },
       ),
     );
     event.preventDefault();
     event.clipboardData.setData('text/plain', writeDelimited(rows, '\t'));
-    if (cut) transformSelection(false);
+    event.clipboardData.setData(
+      clipboardType,
+      JSON.stringify({
+        rows: selected.rows,
+        first: selected.first,
+        cut,
+        literal,
+      }),
+    );
+    if (cut) clearSelection();
   }
 
   function paste(event: ClipboardEvent) {
-    if (edit || !available) return;
-    if (!event.clipboardData.types.includes('text/plain')) return;
+    if (edit || !available || !event.clipboardData.types.includes('text/plain'))
+      return;
     event.preventDefault();
     try {
       const rows = parseDelimited(
@@ -340,47 +355,30 @@ export function SheetGrid({
         '\t',
         5000,
       );
-      const top = selected.rows[0] ?? cursor.row;
-      if (filtered) {
-        const target = visible.slice(
-          visible.indexOf(top),
-          visible.indexOf(top) + rows.length,
-        );
-        if (
-          target.length !== rows.length ||
-          rows.some((line) => selected.first + line.length > columns.length)
-        ) {
-          throw new SheetError(
-            'The pasted range does not fit the filtered view. Clear the filter or use a smaller range.',
-          );
-        }
-        session.apply((current) =>
-          updateCells(
-            current,
-            rows.flatMap((line, index) =>
-              line.map((raw, offset) => {
-                const row = target[index];
-                const column = selected.first + offset;
-                return {
-                  row,
-                  column,
-                  cell: { ...cellAt(current, row, column), raw },
-                };
-              }),
-            ),
-          ),
-        );
-      } else {
-        session.apply((current) =>
-          pasteRows(current, { row: top, column: selected.first }, rows),
-        );
-      }
+      const origin = readOrigin(
+        event.clipboardData.getData(clipboardType),
+        rows,
+      );
+      session.apply((current) =>
+        pasteClipboard(
+          current,
+          {
+            row: selected.rows[0] ?? cursor.row,
+            column: selected.first,
+          },
+          rows,
+          origin,
+          view ? visible : undefined,
+        ),
+      );
     } catch (reason) {
       session.showError(reason);
     }
   }
 
-  const sorted = [...shown].sort((a, b) => a - b);
+  const sorted = [...shown].sort(
+    (a, b) => visible.indexOf(a) - visible.indexOf(b),
+  );
   const active = available ? cellAt(doc, cursor.row, cursor.column) : undefined;
 
   function drawRow(row: number) {
@@ -424,8 +422,32 @@ export function SheetGrid({
             column <= selected.last;
           const focused = row === cursor.row && column === cursor.column;
           const editing =
-            edit?.point.row === row && edit.point.column === column;
-          const display = displayCell(cell.raw, kind);
+            edit?.surface === 'grid' &&
+            edit.point.row === row &&
+            edit.point.column === column;
+          const formula = hasFormula(cell);
+          const result = formula
+            ? values?.get(formulaKey(row, column))
+            : undefined;
+          const display = formula
+            ? result === undefined
+              ? '…'
+              : formatResult(result, kind)
+            : cell.literal || cell.raw.startsWith("'")
+              ? literalText(cell)
+              : displayCell(cell.raw, kind);
+          const reference = referenced.findIndex(
+            ({ top, bottom, left, right }) =>
+              row >= top && row <= bottom && column >= left && column <= right,
+          );
+          const spokenFormula = formula
+            ? ', formula ' +
+              cell.raw
+                .slice(1)
+                .replaceAll(':', ' to ')
+                .replaceAll('(', ' of ')
+                .replaceAll(')', '')
+            : '';
           const checked =
             kind === 'checkbox' ? checkboxValue(cell.raw) : undefined;
           return (
@@ -436,7 +458,12 @@ export function SheetGrid({
               aria-colindex={column + 2}
               aria-selected={cellSelected}
               aria-label={
-                editing ? name : name + (display ? ', ' + display : ', empty')
+                editing
+                  ? name
+                  : name +
+                    (display ? ', ' + display : ', empty') +
+                    spokenFormula +
+                    (reference >= 0 ? ', referenced' : '')
               }
               className={styles.cell}
               style={{ gridColumn: column + 2 }}
@@ -446,30 +473,61 @@ export function SheetGrid({
               data-color={cell.color}
               data-fill={cell.fill}
               data-selected={cellSelected || undefined}
+              data-formula={formula || undefined}
+              data-referenced={reference >= 0 || undefined}
+              data-reference-tone={reference >= 0 ? reference % 3 : undefined}
+              data-formula-error={isError(result) || undefined}
+              title={
+                isError(result)
+                  ? (result.detail ?? formulaErrors[result.error])
+                  : undefined
+              }
+              onMouseDown={(event) => {
+                if (!editing && editor.formula) event.preventDefault();
+              }}
               onClick={(event) => {
-                if (!editing) pick(point, event.shiftKey);
+                if (!editing && !editor.insertReference(point, event.shiftKey))
+                  pick(point, event.shiftKey);
               }}
               onDoubleClick={() => {
-                if (!editing) draft(point, cell.raw);
+                if (!editing && !editor.formula) editor.start(point, 'grid');
               }}
             >
               {editing ? (
                 <textarea
-                  ref={editor}
+                  ref={editor.inline}
                   aria-label={'Edit cell ' + name}
                   value={edit.raw}
                   maxLength={maxCellLength}
-                  onChange={(event) => draft(point, event.target.value)}
-                  onBlur={() => finish(true)}
+                  aria-autocomplete="list"
+                  aria-controls={
+                    editor.suggestions.length ? editor.listId : undefined
+                  }
+                  aria-activedescendant={
+                    editor.suggestions.length
+                      ? editor.listId + '-' + editor.currentChoice
+                      : undefined
+                  }
+                  onChange={(event) =>
+                    editor.change(
+                      event.target.value,
+                      event.target.selectionStart,
+                    )
+                  }
+                  onSelect={(event) =>
+                    editor.trackCaret(event.currentTarget.selectionStart)
+                  }
+                  onBlur={() => editor.finish(true)}
                   onKeyDown={(event) => {
+                    if (editor.suggestKey(event)) return;
                     if (event.key === 'Escape') {
                       event.preventDefault();
-                      finish(false);
+                      editor.finish(false);
                       grid.current?.focus();
                     }
                     if (event.key === 'Enter' && !event.altKey) {
                       event.preventDefault();
-                      finish(true);
+                      editor.finish(true);
                       pick(
                         moveCell(
                           edit.point,
@@ -489,7 +547,7 @@ export function SheetGrid({
                       );
                       if (next) {
                         event.preventDefault();
-                        finish(true);
+                        editor.finish(true);
                         pick(next);
                       }
                     }
@@ -505,6 +563,7 @@ export function SheetGrid({
                   onDoubleClick={(event) => event.stopPropagation()}
                   onClick={(event) => {
                     event.stopPropagation();
+                    if (editor.insertReference(point, event.shiftKey)) return;
                     pick(point);
                     toggleCheckbox(point);
                   }}

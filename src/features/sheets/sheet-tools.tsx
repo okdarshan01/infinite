@@ -12,10 +12,10 @@ import {
   minWidth,
   SheetError,
   sheetTitle,
-  sortRows,
 } from './sheet-domain';
 import type { FilterKind, Selection } from './sheet-domain';
-import { editSelected } from './sheet-grid';
+import { editSelected, selectionPositions } from './sheet-grid';
+import { fillCells } from './sheet-clipboard';
 import { Kinds } from './sheet-transfer';
 import type { useSheetSession } from './use-sheet-session';
 import styles from './sheets.module.css';
@@ -26,12 +26,16 @@ export type SheetFilter = {
   query: string;
 };
 
+export type SheetSort = { column: number; direction: 'asc' | 'desc' };
+
 export function SheetTools({
   session,
   selection,
   visible,
   filter,
   onFilter,
+  sort,
+  onSort,
   grid,
 }: {
   session: ReturnType<typeof useSheetSession>;
@@ -39,6 +43,8 @@ export function SheetTools({
   visible: number[];
   filter: SheetFilter | undefined;
   onFilter: (filter: SheetFilter | undefined) => void;
+  sort?: SheetSort;
+  onSort?: (sort: SheetSort | undefined) => void;
   grid: RefObject<HTMLDivElement | null>;
 }) {
   const [panel, setPanel] = useState<'columns' | 'rows' | 'format' | 'sort'>();
@@ -101,6 +107,23 @@ export function SheetTools({
         >
           Edit cell
         </Button>
+        {(['down', 'right'] as const).map((direction) => {
+          const { rows, first, last } = selectionPositions(selection, visible);
+          return (
+            <Button
+              key={direction}
+              variant="quiet"
+              disabled={direction === 'down' ? rows.length < 2 : first === last}
+              onClick={() =>
+                session.apply((current) =>
+                  fillCells(current, rows, first, last, direction),
+                )
+              }
+            >
+              {direction === 'down' ? 'Fill down' : 'Fill right'}
+            </Button>
+          );
+        })}
         {Object.entries(panelNames).map(([type, name]) => (
           <Button
             key={type}
@@ -385,7 +408,10 @@ export function SheetTools({
               disabled={!visible.length}
               onClick={() =>
                 session.apply((doc) =>
-                  editSelected(doc, selection, visible, ({ raw }) => ({ raw })),
+                  editSelected(doc, selection, visible, ({ raw, literal }) => ({
+                    raw,
+                    literal,
+                  })),
                 )
               }
             >
@@ -394,7 +420,8 @@ export function SheetTools({
           </div>
           <p className={styles.hint}>
             Use a decimal point for numbers and YYYY-MM-DD for dates. Enter 12.5
-            for 12.5%. Inputs beginning with = stay as text.
+            for 12.5%. Start formulas with = or add an apostrophe to keep the
+            entry as text.
           </p>
         </section>
       )}
@@ -434,17 +461,22 @@ export function SheetTools({
             <Button
               variant="secondary"
               onClick={() =>
-                session.apply((doc) =>
-                  sortRows(
-                    doc,
-                    Math.min(filterColumn, doc.sheet.columns.length - 1),
-                    direction,
+                onSort?.({
+                  column: Math.min(
+                    filterColumn,
+                    session.doc.sheet.columns.length - 1,
                   ),
-                )
+                  direction,
+                })
               }
             >
               Sort rows
             </Button>
+            {sort && (
+              <Button variant="quiet" onClick={() => onSort?.(undefined)}>
+                Clear sort
+              </Button>
+            )}
           </div>
           <form
             className={styles.controls}
@@ -501,8 +533,8 @@ export function SheetTools({
             )}
           </form>
           <p className={styles.hint}>
-            Sorting changes row order and can be undone. Filters only change
-            which rows you see. They never delete data.
+            Sorting and filtering change the view. Formulas use stored row and
+            column addresses.
           </p>
         </section>
       )}

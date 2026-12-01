@@ -1,3 +1,5 @@
+import { rewriteAxis } from './formulas/rewrite';
+import { hasFormula, rawInput } from './formulas/sheet-values';
 import type {
   CellKind,
   Spreadsheet,
@@ -7,11 +9,18 @@ import type {
 } from '../../db/models';
 import { formatLocalDate, readLocalDate } from '../../shared/lib/local-date';
 
-export const maxRows = 5_000;
-export const maxColumns = 50;
-export const maxCellLength = 20_000;
-export const minWidth = 72;
-export const maxWidth = 420;
+import {
+  maxRows,
+  maxColumns,
+  maxCellLength,
+} from '../../db/spreadsheet-limits';
+export {
+  maxRows,
+  maxColumns,
+  maxCellLength,
+  minWidth,
+  maxWidth,
+} from '../../db/spreadsheet-limits';
 
 export type SheetRows = ReadonlyMap<number, SpreadsheetRow['cells']>;
 export interface SheetDocument {
@@ -110,6 +119,7 @@ export function pasteRows(
   document: SheetDocument,
   at: CellPosition,
   data: readonly string[][],
+  literal: boolean | ((row: number, column: number) => boolean) = false,
 ) {
   if (!data.length) return document;
   const columns = Math.max(
@@ -135,7 +145,13 @@ export function pasteRows(
       line.map((raw, column) => ({
         row: at.row + row,
         column: at.column + column,
-        cell: { ...cellAt(document, at.row + row, at.column + column), raw },
+        cell: {
+          ...cellAt(document, at.row + row, at.column + column),
+          ...rawInput(
+            raw,
+            typeof literal === 'function' ? literal(row, column) : literal,
+          ),
+        },
       })),
     ),
   );
@@ -160,7 +176,7 @@ export function moveIndex(index: number, from: number, to: number) {
   return index;
 }
 
-export function changeAxis(
+function changeStructure(
   document: SheetDocument,
   axis: 'row' | 'column',
   operation: 'insert' | 'delete' | 'move',
@@ -214,6 +230,43 @@ export function changeAxis(
   return { sheet: { ...sheet, columns }, rows };
 }
 
+export function changeAxis(
+  document: SheetDocument,
+  axis: 'row' | 'column',
+  operation: 'insert' | 'delete' | 'move',
+  at: number,
+  to = at,
+): SheetDocument {
+  const next = changeStructure(document, axis, operation, at, to);
+  const index = (value: number) =>
+    operation === 'move'
+      ? moveIndex(value, at, to)
+      : value >= at
+        ? value + (operation === 'insert' ? 1 : -1)
+        : value;
+  let rows: Map<number, SpreadsheetRow['cells']> | undefined;
+  for (const [row, values] of next.rows) {
+    let changed: SpreadsheetRow['cells'] | undefined;
+    for (const [key, cell] of Object.entries(values)) {
+      if (!hasFormula(cell)) continue;
+      const raw = rewriteAxis(cell.raw, { axis, operation, at, to, index });
+      if (raw === cell.raw) continue;
+      changed ??= { ...values };
+      Object.defineProperty(changed, key, {
+        value: { ...cell, raw },
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
+    }
+    if (changed) {
+      rows ??= new Map(next.rows);
+      rows.set(row, changed);
+    }
+  }
+  return rows ? { ...next, rows } : next;
+}
+
 export function parseNumber(raw: string): number | undefined {
   const text = raw.trim();
   if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return;
@@ -253,12 +306,13 @@ export function filterRows(
   column: number,
   operator: FilterKind,
   value: string,
+  resolved?: (row: number) => string,
 ) {
   return Array.from(
     { length: document.sheet.rowCount },
     (_, row) => row,
   ).filter((row) => {
-    const { raw } = cellAt(document, row, column);
+    const raw = resolved ? resolved(row) : cellAt(document, row, column).raw;
     if (operator === 'empty') return raw === '';
     if (operator === 'filled') return raw !== '';
     if (operator === 'contains')
@@ -273,33 +327,22 @@ export function filterRows(
   });
 }
 
-export function sortRows(
-  document: SheetDocument,
-  column: number,
+export function sortPositions(
+  rows: number[],
+  value: (row: number) => string,
   direction: 'asc' | 'desc',
-): SheetDocument {
-  const positions = Array.from(
-    { length: document.sheet.rowCount },
-    (_, row) => row,
-  );
-  const list = positions.map((row) => ({
-    row,
-    raw: cellAt(document, row, column).raw,
-  }));
-  list.sort((a, b) => {
-    if (!a.raw || !b.raw) return Number(!a.raw) - Number(!b.raw);
-    const x = parseNumber(a.raw);
-    const y = parseNumber(b.raw);
-    const comparison =
-      x !== undefined && y !== undefined ? x - y : a.raw.localeCompare(b.raw);
-    return direction === 'asc' ? comparison : -comparison;
-  });
-  const rows = new Map<number, SpreadsheetRow['cells']>();
-  list.forEach(({ row }, index) => {
-    const data = document.rows.get(row);
-    if (data) rows.set(index, data);
-  });
-  return { ...document, rows };
+) {
+  return rows
+    .map((row) => ({ row, raw: value(row) }))
+    .sort((a, b) => {
+      if (!a.raw || !b.raw) return Number(!a.raw) - Number(!b.raw);
+      const x = parseNumber(a.raw);
+      const y = parseNumber(b.raw);
+      const comparison =
+        x !== undefined && y !== undefined ? x - y : a.raw.localeCompare(b.raw);
+      return direction === 'asc' ? comparison : -comparison;
+    })
+    .map(({ row }) => row);
 }
 
 export function findCells(

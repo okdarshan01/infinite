@@ -187,6 +187,9 @@ test('downloads a backup and restores the original PDF in a clean profile', asyn
       .getByRole('link', { name: 'Reading log', exact: true })
       .click();
     await expect(
+      target.getByRole('gridcell', { name: /^B2, 1, formula/ }),
+    ).toBeVisible();
+    await expect(
       target.getByRole('gridcell', {
         name: 'A1, Sample: A Field Guide to Clouds',
       }),
@@ -194,6 +197,37 @@ test('downloads a backup and restores the original PDF in a clean profile', asyn
   } finally {
     await fresh.close();
   }
+});
+
+test('restores an equals-prefixed spreadsheet cell from a Part 1 backup as literal text', async ({
+  page,
+}) => {
+  const parts = await zipParts(await fixture());
+  await editManifest(parts, (manifest) => {
+    manifest.schemaVersion = 8;
+  });
+  await page.goto('./#/onboarding');
+  await page.getByRole('link', { name: 'Restore a backup' }).click();
+  await choose(page, await makeZip(parts));
+  await expect(
+    page.getByRole('heading', { name: 'Review this backup' }),
+  ).toBeVisible();
+  await confirmReplace(page, false);
+  await page.getByRole('link', { name: 'Open workspace' }).click();
+  await page.getByRole('link', { name: 'Sheets', exact: true }).click();
+  await page.getByRole('link', { name: 'Study tracker', exact: true }).click();
+  const grid = page.getByRole('grid');
+  await expect(
+    grid.getByRole('gridcell', { name: 'A13, =Sample text' }),
+  ).toHaveText('=Sample text');
+  await grid.press('Control+Home');
+  for (let row = 0; row < 12; row++) await grid.press('ArrowDown');
+  await expect(page.getByRole('textbox', { name: 'Formula bar' })).toHaveValue(
+    '=Sample text',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Calculate as formula' }),
+  ).toBeVisible();
 });
 
 test('offers a safety backup and replaces only after confirmation', async ({

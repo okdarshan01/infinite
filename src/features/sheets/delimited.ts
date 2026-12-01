@@ -1,3 +1,7 @@
+import { formulaKey } from './formulas/calculator';
+import { hasFormula, literalText } from './formulas/sheet-values';
+import { plainValue } from './formulas/values';
+import type { Scalar } from './formulas/values';
 import { readLocalDate } from '../../shared/lib/local-date';
 import type { CellKind } from '../../db/models';
 import {
@@ -134,12 +138,23 @@ export function exportSheet(
   format: 'csv' | 'markdown',
   safe: boolean,
   bom: boolean,
+  options?: {
+    values?: ReadonlyMap<number, Scalar>;
+    mode?: 'values' | 'formulas';
+  },
 ) {
   const { columns } = doc.sheet;
   const last = Math.max(-1, ...doc.rows.keys());
   const rows = [columns.map(({ header }) => header)];
   for (let row = 0; row <= last; row++)
-    rows.push(columns.map((_, col) => cellAt(doc, row, col).raw));
+    rows.push(
+      columns.map((_, col) => {
+        const cell = cellAt(doc, row, col);
+        if (!hasFormula(cell)) return literalText(cell);
+        if (format === 'csv' && options?.mode === 'formulas') return cell.raw;
+        return plainValue(options?.values?.get(formulaKey(row, col)) ?? null);
+      }),
+    );
   if (format === 'csv')
     return (bom ? '\uFEFF' : '') + writeDelimited(rows, ',', safe);
   const markdown = (row: string[]) =>

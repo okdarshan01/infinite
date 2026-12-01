@@ -254,3 +254,147 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.formulaBar {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--divider);
+  background: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+.formulaControls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.formulaField {
+  flex: 1 1 15rem;
+  min-width: 0;
+  font-size: var(--control-size);
+  color: var(--ink);
+}
+
+.formulaField textarea {
+  display: block;
+  width: 100%;
+  min-height: var(--touch-target);
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  font: inherit;
+  resize: vertical;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 5;
+  inset-inline-start: var(--space-3);
+  inset-block-start: calc(100% - var(--space-2));
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--space-1);
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+}
+
+.suggestions li {
+  padding: var(--space-2);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.suggestions li[aria-selected='true'] {
+  background: var(--accent-wash);
+  color: var(--ink);
+  outline: 1px solid var(--focus);
+  border-radius: var(--radius-control);
+}
+
+.formulaPreview {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.formulaPreview mark {
+  color: var(--on-accent);
+  background: var(--accent);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-inline);
+}
+
+.formulaFeedback {
+  /* A changing error or legacy conversion action must not move grid targets. */
+  block-size: 2.75rem;
+  overflow: auto;
+}
+
+.formulaFeedback p {
+  margin: 0;
+}
+
+.formulaError {
+  color: var(--error);
+  margin: 0;
+}
+
+.functionHelp {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.functionHelp div {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.functionHelp dd {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.cell[data-formula] {
+  padding-inline-start: var(--space-6);
+}
+
+.cell[data-formula]::before {
+  position: absolute;
+  inset-inline-start: var(--space-2);
+  color: var(--accent);
+  content: 'ƒ';
+}
+
+.cell[data-formula-error] {
+  color: var(--error);
+}
+
+.cell[data-referenced] {
+  outline: 2px dashed var(--formula-reference, var(--focus));
+  outline-offset: -3px;
+}
+
+.cell[data-reference-tone='1'] {
+  --formula-reference: var(--info);
+}
+
+.cell[data-reference-tone='2'] {
+  --formula-reference: var(--caution);
+}
+
+@media (forced-colors: active) {
+  .cell[data-referenced] {
+    outline-color: Highlight;
+  }
+}

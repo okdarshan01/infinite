@@ -1,3 +1,4 @@
+import { listSpreadsheets } from '../../db/spreadsheet-catalog';
 import { database } from '../../db/instance';
 import type { WorkspaceDatabase } from '../../db/database';
 import type { Spreadsheet } from '../../db/models';
@@ -25,11 +26,7 @@ export class SheetRepository {
   constructor(private readonly db: WorkspaceDatabase) {}
 
   list(workspaceId: string) {
-    return this.db.spreadsheets
-      .where('[workspaceId+updatedAt]')
-      .between([workspaceId, ''], [workspaceId, '\uffff'], true, true)
-      .reverse()
-      .toArray();
+    return listSpreadsheets(this.db, workspaceId);
   }
 
   get(workspaceId: string, sheetId: string) {
