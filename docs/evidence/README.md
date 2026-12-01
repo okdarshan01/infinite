@@ -22,3 +22,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 - [09 · Build milestone 7 · Weekly Review](09-build-m7-review.md)
 - [PDF.js security update](chore-pdfjs-security-update.md)
 - [10 · Build milestone 8 · Backup and Restore](10-build-m8-backup.md)
+- [Early GitHub Pages deployment](chore-early-deploy.md)

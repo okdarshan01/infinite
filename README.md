@@ -4,11 +4,17 @@ A calm place between who you are and who you're becoming.
 
 Liminal is a local-first personal workspace for students and self-learners. The foundation includes the workspace shell, local onboarding and appearance settings, and an installable offline app.
 
+## Live site
+
+The early preview address is [Liminal on GitHub Pages](https://okdarshan01.github.io/liminal/). Use the GitHub Actions deployment run to check whether the current preview is available. [Deployment and recovery guide](docs/deployment.md)
+
 ## Run locally
 
 Use Node.js 24 through the project's `.nvmrc`.
 
 ```sh
+git clone https://github.com/okdarshan01/liminal.git
+cd liminal
 nvm install
 npm ci
 npm run dev
@@ -97,6 +103,7 @@ npm test
 npm run build
 npx playwright install chromium
 npm run test:e2e
+npm run test:smoke
 ```
 
-Use `npm run preview` to serve the production build locally. Browser tests start their own preview servers and cover all routes, both themes, keyboard navigation, offline reload, and the service-worker update prompt.
+Use `npm run preview` to serve the production build locally. Browser tests start their own preview servers and cover all routes, both themes, keyboard navigation, offline reload, and the service-worker update prompt. The smoke suite serves the build with the same missing-path behavior as GitHub Pages.
