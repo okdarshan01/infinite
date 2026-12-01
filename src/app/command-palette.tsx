@@ -81,21 +81,21 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             ? 'Open Library'
             : item.path === '/calendar'
               ? 'Open Calendar'
-              : item.path === '/sheets'
-                ? 'Open Sheets'
+              : item.path === '/habits'
+                ? 'Open Habits'
                 : item.path === '/coach'
                   ? 'Open Coach'
                   : item.label,
     })),
     {
-      path: '/sheets?view=table',
+      path: '/habits?view=table',
       label: 'Open check-in table',
       icon: 'sheets' as IconName,
     },
     { path: 'add-pdf', label: 'Add PDF', icon: 'library' as IconName },
     { path: '/goals?new=goal', label: 'New goal', icon: 'goals' as IconName },
     {
-      path: '/sheets?new=habit',
+      path: '/habits?new=habit',
       label: 'New habit',
       icon: 'sheets' as IconName,
     },

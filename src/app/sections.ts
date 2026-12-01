@@ -19,8 +19,8 @@ export const workspaceSections = [
       'In a later milestone, you’ll be able to collect ideas from your reading and connect them to a goal.',
   },
   {
-    path: '/sheets',
-    label: 'Sheets',
+    path: '/habits',
+    label: 'Habits',
     icon: 'sheets',
     title: 'Make practice visible',
     description: 'Check in on the practices that support your learning.',
@@ -87,7 +87,7 @@ export const navigationCommands = [
 ];
 
 export const detailRoutes = [
-  { path: '/sheets/:habitId', label: 'Habit', list: '/sheets', icon: 'sheets' },
+  { path: '/habits/:habitId', label: 'Habit', list: '/habits', icon: 'sheets' },
   { path: '/notes/:noteId', label: 'Note', list: '/notes', icon: 'notes' },
   { path: '/library/:itemId', label: 'PDF', list: '/library', icon: 'library' },
   { path: '/goals/:goalId', label: 'Goal', list: '/goals', icon: 'goals' },

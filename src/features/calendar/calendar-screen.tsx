@@ -26,7 +26,7 @@ import { Button, Input } from '../../shared/ui/controls';
 import { Card, EmptyState, Skeleton } from '../../shared/ui/surfaces';
 import { libraryRepository } from '../library/library-repository';
 import { pdfPagePath } from '../library/library-domain';
-import { HabitCheckIn } from '../sheets/habit-check-in';
+import { HabitCheckIn } from '../habits/habit-check-in';
 import { overlapLayout } from '../planning/planning-domain';
 import {
   FormDialog,
@@ -249,7 +249,7 @@ function SelectedDay({
           }
           action={
             selectedToday ? (
-              <Link to="/sheets?new=habit">Start a habit</Link>
+              <Link to="/habits?new=habit">Start a habit</Link>
             ) : undefined
           }
         />
@@ -299,7 +299,7 @@ function SelectedDay({
               const log = completedFor(habit);
               return (
                 <li key={habit.habitId}>
-                  <Link to={'/sheets/' + habit.habitId}>{habit.title}</Link>
+                  <Link to={'/habits/' + habit.habitId}>{habit.title}</Link>
                   {selectedToday ? (
                     <HabitCheckIn
                       workspaceId={workspaceId}

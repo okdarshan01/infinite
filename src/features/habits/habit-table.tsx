@@ -186,8 +186,8 @@ export function HabitTable({
   return (
     <div className={styles.stack}>
       <div className={styles.topline}>
-        <Link to="/sheets">Back to Habits list</Link>
-        <Link to="/sheets?new=habit">New habit</Link>
+        <Link to="/habits">Back to Habits list</Link>
+        <Link to="/habits?new=habit">New habit</Link>
       </div>
       <header>
         <h2>Habit check-in table</h2>
@@ -361,7 +361,7 @@ export function HabitTable({
           <EmptyState
             title="Start a first habit"
             description="Add a habit, then use the table to see and update its check-ins."
-            action={<Link to="/sheets?new=habit">Create a habit</Link>}
+            action={<Link to="/habits?new=habit">Create a habit</Link>}
           />
         </Card>
       )}

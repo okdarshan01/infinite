@@ -232,7 +232,7 @@ test('opens a pre-rename workspace and retires only its old application cache', 
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await page.goto('#/goals/' + goal.goalId);
   await expect(page.getByRole('heading', { name: goal.title })).toBeVisible();
-  await page.goto('#/sheets?view=table&week=2026-11-23');
+  await page.goto('#/habits?view=table&week=2026-11-23');
   await expect(
     page.getByText('Existing reading habit', { exact: true }),
   ).toBeVisible();

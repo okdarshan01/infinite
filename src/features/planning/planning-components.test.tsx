@@ -9,8 +9,8 @@ import { startOfWeek } from '../../shared/lib/local-date';
 import type { LocalDate } from '../../shared/lib/local-date';
 import { GoalForm } from '../goals/goal-form';
 import { MilestoneChecklist } from '../goals/goals-screen';
-import { HabitForm } from '../sheets/habit-form';
-import { HabitTodayList } from '../sheets/habits-screen';
+import { HabitForm } from '../habits/habit-form';
+import { HabitTodayList } from '../habits/habits-screen';
 import { WeekStrip } from '../calendar/week-strip';
 import { TimedEntries } from '../calendar/calendar-screen';
 import {

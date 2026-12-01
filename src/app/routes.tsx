@@ -1,5 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { HashRouter, Link, Navigate, Route, Routes } from 'react-router';
+import {
+  HashRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router';
 import { SettingsScreen } from '../features/settings/settings-screen';
 import {
   clearRecoveryStorage,
@@ -25,7 +32,7 @@ const LibrarySearchResults = lazy(
 );
 
 const GoalsScreen = lazy(() => import('../features/goals/goals-screen'));
-const HabitsScreen = lazy(() => import('../features/sheets/habits-screen'));
+const HabitsScreen = lazy(() => import('../features/habits/habits-screen'));
 const CalendarScreen = lazy(
   () => import('../features/calendar/calendar-screen'),
 );
@@ -55,6 +62,16 @@ function NotFound() {
         action={<Link to="/notes">Go to Notes</Link>}
       />
     </Card>
+  );
+}
+
+function LegacyHabitsRoute() {
+  const { pathname, search, hash } = useLocation();
+  return (
+    <Navigate
+      to={'/habits' + pathname.slice('/sheets'.length) + search + hash}
+      replace
+    />
   );
 }
 
@@ -97,6 +114,7 @@ export function AppRoutes() {
           <Routes>
             <Route path="/" element={<Start />} />
             <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/sheets/*" element={<LegacyHabitsRoute />} />
             <Route element={<Shell />}>
               <Route
                 path="/notes/:noteId?"
@@ -150,7 +168,7 @@ export function AppRoutes() {
                 }
               />
               <Route
-                path="/sheets/:habitId?"
+                path="/habits/:habitId?"
                 element={
                   <Suspense fallback={<Skeleton label="Opening habits" />}>
                     <HabitsScreen />

@@ -26,9 +26,9 @@ export async function readPlanningTitles(
     ...(sheet
       ? [
           {
-            group: 'Sheets' as const,
+            group: 'Habits' as const,
             icon: 'sheets' as const,
-            path: '/sheets?view=table',
+            path: '/habits?view=table',
             label: sheet.title + ' check-in table',
           },
         ]
@@ -36,7 +36,7 @@ export async function readPlanningTitles(
     ...(sheet?.habits ?? []).map((habit): PlanningTitle => ({
       group: 'Habits',
       icon: 'sheets',
-      path: '/sheets/' + habit.habitId,
+      path: '/habits/' + habit.habitId,
       label: habit.title,
     })),
   ].sort((a, b) => a.label.localeCompare(b.label));
