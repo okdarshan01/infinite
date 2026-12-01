@@ -61,10 +61,11 @@ export function Shell() {
   const [palette, setPalette] = useState(false);
   const main = useRef<HTMLElement>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
+  const label = getRouteLabel(location.pathname);
   const ready =
     workspace.onboarded ||
+    label === 'Page not found' ||
     location.pathname.toLowerCase().replace(/\/$/, '') === '/settings/backup';
-  const label = getRouteLabel(location.pathname);
   const lastPath = useRef<string>(null);
   const shortcut = /Mac|iPhone|iPad/.test(navigator.userAgent)
     ? '⌘ K'
