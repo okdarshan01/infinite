@@ -9,6 +9,7 @@ import { productName } from './src/shared/brand';
 import { coachMock } from './tests/fixtures/coach-mock';
 
 const require = createRequire(import.meta.url);
+const escapedBase = appBasePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pdfPackage = dirname(require.resolve('pdfjs-dist/package.json'));
 const pdfAssets = new Map<string, string>([
   ['pdf/LICENSE', join(pdfPackage, 'LICENSE')],
@@ -100,6 +101,23 @@ export default defineConfig(({ mode }) => ({
         ],
       },
     },
+    {
+      name: 'liminal-pages-fallback',
+      apply: 'build',
+      generateBundle: {
+        order: 'post',
+        handler(_, bundle) {
+          const entry = bundle['index.html'];
+          if (!entry || entry.type !== 'asset')
+            this.error('The Pages fallback requires the built index.html.');
+          this.emitFile({
+            type: 'asset',
+            fileName: '404.html',
+            source: entry.source,
+          });
+        },
+      },
+    },
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -130,11 +148,13 @@ export default defineConfig(({ mode }) => ({
         clientsClaim: true,
         navigateFallback: appBasePath + 'index.html',
         navigateFallbackAllowlist: [
-          new RegExp('^' + appBasePath + '(?:index\\.html)?$'),
+          // Document navigations for clean route aliases also work while offline.
+          new RegExp('^' + escapedBase + '(?:index\\.html|[^.?]*)(?:\\?.*)?$'),
         ],
         globPatterns: [
           '**/*.{js,mjs,css,html,woff2,svg,png,webmanifest,bcmap,pfb,ttf,wasm,icc}',
         ],
+        globIgnores: ['**/node_modules/**/*', '404.html'],
       },
     }),
   ],
