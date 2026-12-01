@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { WorkspaceDatabase, schemaVersions } from './database';
+import {
+  WorkspaceDatabase,
+  databaseSchemaVersion,
+  schemaVersions,
+} from './database';
 import { SettingsRepository } from './settings-repository';
 
 let database: WorkspaceDatabase | undefined;
@@ -15,10 +19,10 @@ afterEach(async () => {
 });
 
 describe('workspace schema', () => {
-  it('opens v7 with the planned tables and local-first defaults', async () => {
+  it('opens v8 with the planned tables and local-first defaults', async () => {
     const db = freshDatabase();
     const settings = await new SettingsRepository(db).read();
-    expect(db.verno).toBe(7);
+    expect(db.verno).toBe(8);
     expect(db.tables.map((table) => table.name)).toEqual([
       'workspaceGenerations',
       'deviceMeta',
@@ -38,6 +42,8 @@ describe('workspace schema', () => {
       'noteTags',
       'goalMilestones',
       'reviewCheckpoints',
+      'spreadsheets',
+      'spreadsheetRows',
     ]);
     expect(settings.device).toMatchObject({
       theme: 'system',
@@ -306,7 +312,7 @@ describe('workspace schema', () => {
     database = new WorkspaceDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 8,
+        version: databaseSchemaVersion + 1,
         stores: { workspaceSettings: 'workspaceId, displayName' },
         upgrade: async (transaction) => {
           await transaction
@@ -316,7 +322,7 @@ describe('workspace schema', () => {
       },
     ]);
     const migrated = await new SettingsRepository(database).read();
-    expect(database.verno).toBe(8);
+    expect(database.verno).toBe(databaseSchemaVersion + 1);
     expect(migrated.workspace).toMatchObject({
       onboarded: true,
       displayName: 'River Vale',
@@ -332,7 +338,7 @@ describe('workspace schema', () => {
     const failed = new WorkspaceDatabase(db.name, [
       ...schemaVersions,
       {
-        version: 8,
+        version: databaseSchemaVersion + 1,
         stores: {},
         upgrade: async (transaction) => {
           await transaction

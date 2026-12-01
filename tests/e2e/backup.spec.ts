@@ -148,6 +148,12 @@ test('downloads a backup and restores the original PDF in a clean profile', asyn
 }) => {
   await openWorkspace(page);
   await importPdf(page);
+  await page.goto('./#/sheets/all');
+  await page.getByRole('button', { name: 'New sheet' }).click();
+  await page.getByRole('button', { name: 'Reading log' }).click();
+  await expect(
+    page.getByRole('gridcell', { name: 'A1, Sample: A Field Guide to Clouds' }),
+  ).toBeVisible();
   await openBackup(page);
   await expect(
     page.getByLabel('Include Coach conversations'),
@@ -176,6 +182,15 @@ test('downloads a backup and restores the original PDF in a clean profile', asyn
     await target.getByRole('link', { name: 'Library', exact: true }).click();
     await target.getByRole('link', { name: 'Synthetic field guide' }).click();
     await expect(target.locator('[data-readable="1"]')).toBeVisible();
+    await target.getByRole('link', { name: 'Sheets', exact: true }).click();
+    await target
+      .getByRole('link', { name: 'Reading log', exact: true })
+      .click();
+    await expect(
+      target.getByRole('gridcell', {
+        name: 'A1, Sample: A Field Guide to Clouds',
+      }),
+    ).toBeVisible();
   } finally {
     await fresh.close();
   }
@@ -484,7 +499,7 @@ if (process.env.liminal_backup_perf === '1') {
     test(
       'measures export and restore of ' +
         sizeMiB +
-        ' MiB and 1,000 notes @performance',
+        ' MiB, 1,000 notes and a 5,000 × 50 sheet @performance',
       async ({ page, context }) => {
         test.setTimeout(150_000);
         const { mkdtemp, rm, writeFile } = await import('node:fs/promises');
@@ -516,18 +531,56 @@ if (process.env.liminal_backup_perf === '1') {
               name: 'Performance guide ' + (files.length - 1),
               exact: true,
             }),
-          ).toBeVisible();
+          ).toBeVisible({ timeout: 30_000 });
           await page.evaluate(async () => {
             const open = indexedDB.open('infinite-workspace');
             await new Promise<void>((resolve, reject) => {
               open.onerror = () => reject(open.error);
               open.onsuccess = () => {
                 const db = open.result;
-                const tx = db.transaction(['deviceMeta', 'notes'], 'readwrite');
+                const tx = db.transaction(
+                  ['deviceMeta', 'notes', 'spreadsheets', 'spreadsheetRows'],
+                  'readwrite',
+                );
                 const get = tx.objectStore('deviceMeta').get('device');
                 get.onsuccess = () => {
                   const workspaceId = get.result.activeWorkspaceId as string;
                   const now = new Date().toISOString();
+                  const sheetId = 'backup-benchmark';
+                  const columns = Array.from({ length: 50 }, (_, index) => ({
+                    id: 'c' + index,
+                    header: 'Field ' + index,
+                    width: 144,
+                    kind: 'number',
+                  }));
+                  tx.objectStore('spreadsheets').add({
+                    workspaceId,
+                    sheetId,
+                    columns,
+                    rowCount: 5000,
+                    frozen: false,
+                    archived: false,
+                    trashedAt: null,
+                    title: 'Large synthetic sheet',
+                    description: '',
+                    tagIds: [],
+                    createdAt: now,
+                    updatedAt: now,
+                    revision: 0,
+                  });
+                  for (let row = 0; row < 5000; row++) {
+                    tx.objectStore('spreadsheetRows').add({
+                      workspaceId,
+                      sheetId,
+                      row,
+                      cells: Object.fromEntries(
+                        columns.map((column, index) => [
+                          column.id,
+                          { raw: String(row * 50 + index) },
+                        ]),
+                      ),
+                    });
+                  }
                   for (let index = 0; index < 1000; index++) {
                     const body = 'Study note ' + index;
                     tx.objectStore('notes').add({
@@ -663,7 +716,7 @@ if (process.env.liminal_backup_perf === '1') {
               if (saved) diskPath = (await (await saved).path()) ?? undefined;
               await expect(
                 page.getByText('Backup file ready.', { exact: true }),
-              ).toBeVisible();
+              ).toBeVisible({ timeout: 30_000 });
             },
           );
           await measured('validation and replacement', async () => {
@@ -683,11 +736,11 @@ if (process.env.liminal_backup_perf === '1') {
             }
             await expect(
               page.getByRole('heading', { name: 'Review this backup' }),
-            ).toBeVisible();
+            ).toBeVisible({ timeout: 30_000 });
             await confirmReplace(page, true);
             await expect(
               page.getByRole('heading', { name: 'Workspace restored' }),
-            ).toBeVisible();
+            ).toBeVisible({ timeout: 30_000 });
           });
           await cdp.detach();
         } finally {

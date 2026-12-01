@@ -18,6 +18,8 @@ import type {
   PdfBlob,
   ReviewCheckpoint,
   Sheet,
+  Spreadsheet,
+  SpreadsheetRow,
   WeeklyReview,
   WorkspaceGeneration,
   WorkspaceSettings,
@@ -182,6 +184,14 @@ const schemaV7: SchemaVersion = {
   },
 };
 
+const schemaV8: SchemaVersion = {
+  version: 8,
+  stores: {
+    spreadsheets: '[workspaceId+sheetId], [workspaceId+updatedAt]',
+    spreadsheetRows: '[workspaceId+sheetId+row], [workspaceId+sheetId]',
+  },
+};
+
 export const schemaVersions: readonly SchemaVersion[] = [
   schemaV1,
   schemaV2,
@@ -190,6 +200,7 @@ export const schemaVersions: readonly SchemaVersion[] = [
   schemaV5,
   schemaV6,
   schemaV7,
+  schemaV8,
 ];
 export const databaseSchemaVersion = schemaVersions.at(-1)!.version;
 
@@ -250,6 +261,8 @@ export class WorkspaceDatabase extends Dexie {
   declare noteFolders: Table<NoteFolder, EntityKey>;
   declare noteTags: Table<NoteTag, EntityKey>;
   declare sheets: Table<Sheet, EntityKey>;
+  declare spreadsheets: Table<Spreadsheet, EntityKey>;
+  declare spreadsheetRows: Table<SpreadsheetRow, [string, string, number]>;
   declare habitLogs: Table<HabitLog, [string, string, string, LocalDate]>;
   declare libraryItems: Table<LibraryItem, EntityKey>;
   declare pdfBlobs: Table<PdfBlob, EntityKey>;

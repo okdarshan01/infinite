@@ -37,7 +37,7 @@ test.use({ locale: 'en-US', timezoneId: 'UTC' });
 async function start(page: Page, clock = true) {
   if (clock)
     await page.clock.install({ time: new Date('2026-11-29T13:00:00Z') });
-  await page.goto('./#/sheets');
+  await page.goto('./#/habits');
   await page.getByRole('button', { name: 'Skip', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Habits', exact: true }),
@@ -234,7 +234,7 @@ test('reflows on a narrow dark viewport and opens the table from workspace searc
     .getByRole('searchbox', { name: 'Search workspace' })
     .fill('check-in table');
   await page
-    .getByRole('region', { name: 'Sheets search results' })
+    .getByRole('region', { name: 'Habits search results' })
     .getByRole('link', { name: 'Habits check-in table' })
     .click();
   await expect(grid(page)).toBeVisible();
@@ -318,7 +318,7 @@ if (process.env.liminal_sheets_perf === '1') {
           };
         }),
     );
-    await page.goto('#/sheets?view=table');
+    await page.goto('#/habits?view=table');
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(grid(page)).toHaveAttribute('aria-rowcount', '5001');
     await expect(
@@ -363,3 +363,20 @@ if (process.env.liminal_sheets_perf === '1') {
     );
   });
 }
+
+test('redirects old habit list, table and detail URLs with their parameters', async ({
+  page,
+}) => {
+  await start(page);
+  await addHabit(page, 'Legacy reading');
+  await page.getByRole('link', { name: 'Legacy reading', exact: true }).click();
+  await expect(page).toHaveURL(/#\/habits\/[^/]+$/);
+  const detail = page.url();
+  await page.goto(detail.replace('#/habits/', '#/sheets/'));
+  await expect(page).toHaveURL(detail);
+  await page.goto('#/sheets?view=table&week=2026-11-23');
+  await expect(page).toHaveURL(/#\/habits\?view=table&week=2026-11-23$/);
+  await expect(grid(page)).toBeVisible();
+  await page.goto('#/sheets');
+  await expect(page).toHaveURL(/#\/habits$/);
+});

@@ -1,4 +1,5 @@
 import type { PlanningRepository } from '../../db/planning-repository';
+import { sheetRepository } from '../sheets/sheet-repository';
 import type { IconName } from '../../shared/ui/icons';
 
 export interface PlanningTitle {
@@ -12,9 +13,10 @@ export async function readPlanningTitles(
   repository: PlanningRepository,
   workspaceId: string,
 ): Promise<PlanningTitle[]> {
-  const [goals, sheet] = await Promise.all([
+  const [goals, sheet, spreadsheets] = await Promise.all([
     repository.goals(workspaceId),
     repository.habitSheet(workspaceId),
+    sheetRepository.list(workspaceId),
   ]);
   return [
     ...goals.map((goal): PlanningTitle => ({
@@ -23,12 +25,20 @@ export async function readPlanningTitles(
       path: '/goals/' + goal.goalId,
       label: goal.title,
     })),
+    ...spreadsheets
+      .filter((entry) => !entry.trashedAt && !entry.archived)
+      .map((entry): PlanningTitle => ({
+        group: 'Sheets',
+        icon: 'sheets',
+        path: '/sheets/' + entry.sheetId,
+        label: entry.title,
+      })),
     ...(sheet
       ? [
           {
-            group: 'Sheets' as const,
+            group: 'Habits' as const,
             icon: 'sheets' as const,
-            path: '/sheets?view=table',
+            path: '/habits?view=table',
             label: sheet.title + ' check-in table',
           },
         ]
@@ -36,7 +46,7 @@ export async function readPlanningTitles(
     ...(sheet?.habits ?? []).map((habit): PlanningTitle => ({
       group: 'Habits',
       icon: 'sheets',
-      path: '/sheets/' + habit.habitId,
+      path: '/habits/' + habit.habitId,
       label: habit.title,
     })),
   ].sort((a, b) => a.label.localeCompare(b.label));

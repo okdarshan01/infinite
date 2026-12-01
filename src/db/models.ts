@@ -65,7 +65,7 @@ export interface NoteTag extends EditableRecord {
 }
 
 export interface RecordLink {
-  kind: 'note' | 'pdf';
+  kind: 'note' | 'pdf' | 'sheet';
   id: string;
   label: string;
 }
@@ -282,4 +282,50 @@ export interface DeviceSettings {
   coachNoticeAccepted?: boolean;
   provider?: { origin: string; path: string; model: string };
   allowedContext: ContextCategory[];
+}
+
+export const cellKinds = [
+  'text',
+  'number',
+  'date',
+  'checkbox',
+  'currency',
+  'percent',
+] as const;
+export type CellKind = (typeof cellKinds)[number];
+export const cellColors = ['ink', 'accent', 'caution', 'error'] as const;
+export type CellColor = (typeof cellColors)[number];
+export const cellFills = ['accent', 'caution', 'success', 'info'] as const;
+export type CellFill = (typeof cellFills)[number];
+
+export interface SpreadsheetColumn {
+  id: string;
+  header: string;
+  width: number;
+  kind: CellKind;
+}
+
+export interface SpreadsheetCell {
+  raw: string;
+  bold?: boolean;
+  color?: CellColor;
+  fill?: CellFill;
+}
+
+export interface Spreadsheet extends EditableRecord {
+  sheetId: string;
+  title: string;
+  description: string;
+  tagIds: string[];
+  columns: SpreadsheetColumn[];
+  rowCount: number;
+  frozen: boolean;
+  archived: boolean;
+  trashedAt: string | null;
+}
+
+export interface SpreadsheetRow extends WorkspaceRecord {
+  sheetId: string;
+  row: number;
+  cells: Record<string, SpreadsheetCell>;
 }

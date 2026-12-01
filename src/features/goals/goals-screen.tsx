@@ -310,7 +310,7 @@ function GoalDetail({
             <ul>
               {linkedHabits.map((habit) => (
                 <li key={habit.habitId}>
-                  <Link to={'/sheets/' + habit.habitId}>{habit.title}</Link>
+                  <Link to={'/habits/' + habit.habitId}>{habit.title}</Link>
                 </li>
               ))}
             </ul>

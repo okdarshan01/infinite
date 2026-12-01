@@ -19,3 +19,5 @@ These decisions are accepted for Stage 2. Record any later changes in a new ADR 
 | [013](013-weekly-review.md) | Guided Weekly Review, snapshots, and local handoffs |
 | [014](014-pdf-security.md) | Render untrusted PDFs with a restricted loader and static CSP |
 | [015](015-backup-recovery.md) | Per-area ZIP layout, reminders, and safe workspace replacement |
+
+- [016 · General-purpose spreadsheet grid](016-spreadsheet-grid.md)

@@ -29,15 +29,25 @@ import { themeOptions } from './theme';
 import styles from './shell.module.css';
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+  const { pathname } = useLocation();
   return (
     <nav aria-label="Workspace" className={styles.nav}>
       <ul>
         {workspaceSections.map(({ path, label, icon }) => (
           <li key={path}>
-            <NavLink to={path} onClick={onNavigate}>
-              <Icon name={icon} />
-              <span className={styles.navText}>{label}</span>
-            </NavLink>
+            {path === '/sheets/all' &&
+            /^\/sheets\/[^/]+\/?$/i.test(pathname) &&
+            getRouteLabel(pathname) === 'Sheet' ? (
+              <Link to={path} onClick={onNavigate} aria-current="location">
+                <Icon name={icon} />
+                <span className={styles.navText}>{label}</span>
+              </Link>
+            ) : (
+              <NavLink to={path} onClick={onNavigate}>
+                <Icon name={icon} />
+                <span className={styles.navText}>{label}</span>
+              </NavLink>
+            )}
           </li>
         ))}
       </ul>
@@ -110,7 +120,7 @@ export function Shell() {
       data-compact={compact || undefined}
       onClickCapture={(event) => {
         if (
-          !/^\/notes\/[^/]+\/?$/i.test(location.pathname) ||
+          !/^\/(?:notes|sheets)\/[^/]+\/?$/i.test(location.pathname) ||
           !(event.target instanceof Element) ||
           event.button ||
           event.metaKey ||
@@ -123,7 +133,13 @@ export function Shell() {
         if (!hash?.startsWith('#/')) return;
         event.preventDefault();
         event.stopPropagation();
-        void flushPendingEdits().then(() => {
+        void flushPendingEdits().then((saved) => {
+          if (
+            !saved &&
+            location.pathname.startsWith('/sheets/') &&
+            location.pathname !== '/sheets/all'
+          )
+            return;
           setDrawer(false);
           void navigate(hash.slice(1));
         });

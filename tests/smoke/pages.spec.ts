@@ -218,6 +218,9 @@ test('Pages path aliases and unknown URLs reach the expected hash routes', async
     'notes',
     'library/synthetic-reader?page=2',
     'settings',
+    'habits',
+    'sheets/all',
+    'sheets/synthetic-missing',
   ];
   for (const alias of aliases) {
     browser.allowAliasResponse(alias);
@@ -243,6 +246,32 @@ test('Pages path aliases and unknown URLs reach the expected hash routes', async
   await expect(page).toHaveTitle('PDF · Liminal');
   await page.reload();
   await expect(page).toHaveTitle('PDF · Liminal');
+
+  await page.goto('habits');
+  await expect(page).toHaveURL(baseURL! + '#/habits');
+  await expect(page).toHaveTitle('Habits · Liminal');
+
+  await page.goto('sheets/synthetic-missing');
+  await expect(page).toHaveURL(baseURL! + '#/sheets/synthetic-missing');
+  await expect(
+    page.getByRole('heading', { name: 'This sheet is unavailable' }),
+  ).toBeVisible();
+
+  await page.goto('sheets/all');
+  await page.getByRole('button', { name: 'New sheet' }).click();
+  await page.getByRole('button', { name: 'Study planner' }).click();
+  const grid = page.getByRole('grid', { name: 'Study planner spreadsheet' });
+  await expect(grid).toBeVisible();
+  const sheetPath = new URL(page.url()).hash.slice(2);
+  browser.allowAliasResponse(sheetPath);
+  expect((await request.get(sheetPath)).status()).toBe(404);
+  await page.goto(sheetPath);
+  await expect(page).toHaveURL(baseURL! + '#/' + sheetPath);
+  await expect(
+    grid.getByRole('gridcell', { name: 'A1, Sample: Fractions' }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(grid).toBeVisible();
 
   await page.goto('settings');
   await expect(page).toHaveURL(baseURL! + '#/settings');

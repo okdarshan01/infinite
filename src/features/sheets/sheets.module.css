@@ -1,0 +1,256 @@
+.page,
+.list,
+.form,
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.heading,
+.bar,
+.actions,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.heading {
+  justify-content: space-between;
+}
+
+.heading h2,
+.heading p,
+.hint {
+  margin: 0;
+}
+
+.hint {
+  color: var(--ink-secondary);
+  font-size: var(--metadata-size);
+}
+
+.list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.list[data-view='list'] {
+  grid-template-columns: 1fr;
+}
+
+.form label,
+.controls label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--control-size);
+  color: var(--ink-secondary);
+}
+
+.form select,
+.controls select,
+.controls input:not([type='checkbox']) {
+  background: var(--surface);
+  color: var(--ink);
+  min-height: var(--touch-target);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  max-width: 100%;
+  padding-inline: var(--space-2);
+  font: inherit;
+}
+
+.controls {
+  align-items: end;
+}
+
+.panel {
+  padding: var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.viewport {
+  max-width: 100%;
+  height: min(56vh, 33rem);
+  min-height: 14rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  isolation: isolate;
+}
+
+.gridHeader,
+.gridRow {
+  display: grid;
+  grid-template-columns: var(--sheet-columns);
+  width: var(--sheet-width);
+  height: var(--row-height);
+}
+
+.gridHeader {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+
+.gridBody {
+  position: relative;
+  width: var(--sheet-width);
+}
+
+.gridRow {
+  position: absolute;
+  left: 0;
+}
+
+.gridRow[data-pinned] {
+  position: sticky;
+  top: var(--row-height);
+  z-index: 3;
+}
+
+.rowHeading,
+.columnHeading,
+.cell {
+  display: block;
+  height: 100%;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  line-height: calc(var(--row-height) - 1px);
+  border: 0;
+  border-right: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
+}
+
+.rowHeading,
+.columnHeading {
+  color: var(--ink);
+  background: var(--canvas);
+  cursor: pointer;
+  font-size: var(--metadata-size);
+}
+
+.rowHeading {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  text-align: center;
+}
+
+.cell {
+  position: relative;
+  user-select: none;
+  background: var(--sheet-cell-background, var(--surface));
+  color: var(--sheet-cell-ink, var(--ink));
+}
+
+.cell:is([data-kind='number'], [data-kind='currency'], [data-kind='percent']) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell[data-kind='checkbox'] {
+  text-align: center;
+}
+
+.checkboxCell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--body-size);
+}
+
+.cell[data-bold] {
+  font-weight: var(--weight-semibold);
+}
+
+.cell[data-color='accent'] {
+  --sheet-cell-ink: var(--accent);
+}
+.cell[data-color='caution'] {
+  --sheet-cell-ink: var(--caution);
+}
+.cell[data-color='error'] {
+  --sheet-cell-ink: var(--error);
+}
+.cell[data-fill='accent'] {
+  --sheet-cell-background: var(--accent-wash);
+}
+.cell[data-fill='caution'] {
+  --sheet-cell-background: var(--caution-wash);
+}
+.cell[data-fill='success'] {
+  --sheet-cell-background: var(--success-wash);
+}
+.cell[data-fill='info'] {
+  --sheet-cell-background: var(--info-wash);
+}
+
+.cell[data-selected] {
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.viewport:focus .cell[data-active],
+.cell:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+.cell textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  resize: none;
+  border: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink);
+  background: var(--raised);
+  font: inherit;
+  line-height: var(--body-line);
+}
+
+.preview {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+}
+
+.preview table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.preview :is(th, td) {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--divider);
+  max-width: 18rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

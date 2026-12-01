@@ -36,7 +36,7 @@ The [Notes evidence entry](evidence/04-build-m2-notes.md) records N1 and the Not
 | P4 · Review history, trends, and reminders | B3 / M · Done | Page through older weeks, open a past date, show eight weeks of habits and goal progress, and use the chosen reminder day or snooze. | Verify history pagination, chart and data table, local midnight, configurable reminders, reflow, accessibility, and a populated history measurement. |
 | P5 · Review handoffs | B3 / M · Done | Save one structured note per week, export Markdown, and open an unsent date-only Coach prompt. Allow explicit next-week study tasks. | Unit note deduplication and export tests. Browser note, Calendar, download, and mock Coach preview and privacy checks. |
 
-The [Goals, Habits, and Calendar evidence entry](evidence/06-build-m4-goals-calendar.md) records N2, the P1 habit workflow in a list, and P2. The [Sheets evidence entry](evidence/07-build-m5-sheets.md) records completion of the editable habit table in P1 and the Sheets search and palette additions. The plan defers general-purpose sheets, formulas, and custom columns. Goals and habit titles now appear in local search and the command palette.
+The [Goals, Habits, and Calendar evidence entry](evidence/06-build-m4-goals-calendar.md) records N2, the P1 habit workflow in a list, and P2. The [Sheets evidence entry](evidence/07-build-m5-sheets.md) records completion of the editable habit table in P1 and the Sheets search and palette additions. Milestone 9 gives Habits its own navigation entry and adds a separate spreadsheet catalog. Goals and habit titles continue to appear in local search and the command palette.
 
 ## Epic · Find and recover
 
@@ -55,6 +55,18 @@ The [Goals, Habits, and Calendar evidence entry](evidence/06-build-m4-goals-cale
 | C1 · Offline prompts and human help | B4 / S · Done | Show practical prompts, a transient local reflection draft, and a persistent help entry. For detected crisis language, surface reviewed human-help guidance and prevent a provider call. Show guidance while offline and when no region or key is selected. | Unit tests for direct and indirect crisis phrases, everyday study language, and regional fallback. Playwright initial use, no key, offline help, and zero requests. |
 | C2 · Settings, consent, and streaming | B4 / M · Done | Allow provider setup in the gated experience. The key remains in tab memory, each category starts off, and the preview enumerates the exact content and endpoint. The mock streams, stops, retries, regenerates, and reports failure. Clear chat removes local history. Reply actions copy text or open a confirmation for an existing note or a new goal. | Unit tests for context filters, confirmation invalidation, endpoint checks, SSE chunking, cancellation, and storage exclusions. Playwright with the mock for preview parity, successful and rejected requests, abort, regeneration, key handling, and explicit note and goal handoffs. Verify no outbound traffic in the production Coach. |
 | C3 · Integrate the release candidate | B4 / S | All planned modules can be reached from their documented entry points. The public build exposes offline coaching and explains live availability. Verify the CI artifact, backup progress, and the connected workflow with no network access after precache. | Run CI, a production network capture, all-mode axe smoke tests, and the connected-workflow Playwright check. Record whether the live gate has enough evidence for reconsideration. |
+
+## Epic · Spreadsheet grid
+
+| Story | Milestone / size | Acceptance criteria | Required tests |
+| --- | --- | --- | --- |
+| S1 · Separate Habits | M9 / S · Done | Move Habits and its check-in table to dedicated navigation and preserve old links and stored check-ins. | Existing habit suite plus legacy hash and Pages path aliases. |
+| S2 · Store and recover sheets | M9 / L · Done | Add transactional sparse spreadsheet storage, v8 migration, archive and Trash, older backup compatibility, and erase integration. | Migration, batch rollback, revision conflicts, delete, older restore, full archive round trip and large backup benchmarks. |
+| S3 · Create and edit a worksheet | M9 / L · Done | Provide a searchable catalog, four starter templates, row and column operations, keyboard navigation, clipboard, formatting, undo and redo, sort, filter, and find. | Domain, catalog, grid and browser tests including keyboard use, mobile, both themes, offline and virtualized scrolling. |
+| S4 · Exchange CSV and Markdown | M9 / M · Done | Import asynchronously with delimiter and header handling and type preview. Offer protected CSV with optional BOM and Markdown downloads. | Parser and exporter units, preview tests, browser import and download, and large CSV benchmarks. |
+| S5 · Save and connect sheets locally | M9 / M · Done | Recover immediate reloads, preserve overlapping drafts, link from goals or habits, and search titles in the palette and workspace. Keep sheet data out of Coach. | Browser rapid reload, concurrent tabs, removed links, direct Pages paths, and Coach context and request privacy regression test. |
+
+See the [Milestone 9 evidence](evidence/11-build-m9-sheets-grid.md). Formula calculation and charts remain future work.
 
 ## Definition of Done
 

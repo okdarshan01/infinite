@@ -441,7 +441,7 @@ export function HabitWeekGrid({
                 className={styles.habitColumn}
               >
                 <Link
-                  to={'/sheets/' + row.habit.habitId}
+                  to={'/habits/' + row.habit.habitId}
                   title={row.habit.title}
                 >
                   {row.habit.title}

@@ -89,9 +89,11 @@ test('creates and completes a dated goal with milestones and keeps a removed not
   const create = page.getByRole('dialog', { name: 'New goal' });
   await create.getByLabel('Goal title').fill('Finish the study guide');
   await create.getByLabel('Target date').fill('2026-12-05');
-  await create.getByRole('button', { name: 'Link a note or PDF' }).click();
   await create
-    .getByRole('searchbox', { name: 'Find a note or PDF' })
+    .getByRole('button', { name: 'Link a note, PDF, or sheet' })
+    .click();
+  await create
+    .getByRole('searchbox', { name: 'Find a note, PDF, or sheet' })
     .fill('synthetic reading');
   await create
     .getByRole('button', { name: 'Note · A synthetic reading note' })
@@ -153,7 +155,7 @@ test('creates and completes a dated goal with milestones and keeps a removed not
 test('keeps habits current at midnight and recalculates streaks after a missed day and a correction', async ({
   page,
 }) => {
-  await start(page, '/sheets', '2026-03-06T23:59:00Z');
+  await start(page, '/habits', '2026-03-06T23:59:00Z');
   await command(page, 'New habit');
   const dialog = page.getByRole('dialog', { name: 'New habit' });
   await dialog.getByLabel('Habit title').fill('Practice a diagram');
@@ -352,7 +354,7 @@ test('passes axe on Goals, Habits and Calendar in dark mode at narrow width', as
   await start(page, '/goals');
   for (const [route, text] of [
     ['/goals', 'Goals for your learning'],
-    ['/sheets', 'Habits'],
+    ['/habits', 'Habits'],
     ['/calendar', 'Weekly agenda'],
     ['/settings', 'Planning data'],
   ]) {
@@ -504,7 +506,7 @@ if (process.env.liminal_planning_perf === '1') {
           ),
         ),
     );
-    await page.goto('#/sheets/long-history');
+    await page.goto('#/habits/long-history');
     const control = page.getByRole('button', { name: 'Show two years' });
     await expect(control).toBeVisible();
     await page.evaluate(() => performance.mark('heatmap-expand'));

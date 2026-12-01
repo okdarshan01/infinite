@@ -96,7 +96,7 @@ export function HabitTodayList({
         return (
           <li key={habit.habitId}>
             <h3>
-              <Link to={'/sheets/' + habit.habitId}>{habit.title}</Link>
+              <Link to={'/habits/' + habit.habitId}>{habit.title}</Link>
             </h3>
             <HabitCheckIn
               workspaceId={workspaceId}
@@ -165,7 +165,7 @@ function HabitDetail({
   }
   return (
     <div className={styles.stack}>
-      <Link to="/sheets">Back to Habits</Link>
+      <Link to="/habits">Back to Habits</Link>
       <Card className={styles.section}>
         <div className={styles.header}>
           <div>
@@ -334,7 +334,7 @@ function HabitDetail({
               habit,
               keep ? 'keep-history' : 'delete',
             );
-            void navigate('/sheets');
+            void navigate('/habits');
             return false;
           }}
         >
@@ -418,7 +418,7 @@ export default function HabitsScreen() {
         <EmptyState
           title="This habit is unavailable"
           description="It may have been removed from this device."
-          action={<Link to="/sheets">Back to Habits</Link>}
+          action={<Link to="/habits">Back to Habits</Link>}
         />
       </Card>
     );
@@ -441,11 +441,11 @@ export default function HabitsScreen() {
     <div className={styles.stack}>
       <div className={styles.header}>
         <div>
-          <h2>Habits</h2>
+          <h2>Your habits</h2>
           <p>Make time for the practices that support your learning.</p>
         </div>
         <div className={styles.actions}>
-          <Link to="/sheets?view=table">Open check-in table</Link>
+          <Link to="/habits?view=table">Open check-in table</Link>
           <Button onClick={open}>New habit</Button>
         </div>
       </div>
@@ -496,7 +496,7 @@ export default function HabitsScreen() {
           {visible.map((habit) => (
             <li key={habit.habitId}>
               <h3>
-                <Link to={'/sheets/' + habit.habitId}>{habit.title}</Link>
+                <Link to={'/habits/' + habit.habitId}>{habit.title}</Link>
               </h3>
               {habit.description && (
                 <p className={styles.description}>{habit.description}</p>
@@ -525,7 +525,7 @@ export default function HabitsScreen() {
               workspaceId,
               draft,
             );
-            void navigate('/sheets/' + habit.habitId, { replace: true });
+            void navigate('/habits/' + habit.habitId, { replace: true });
             return false;
           }}
         />

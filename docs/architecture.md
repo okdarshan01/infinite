@@ -25,7 +25,7 @@ CI begins on the first Build PR. Install with `npm ci`, then check formatting, l
 | Path | Responsibility |
 | --- | --- |
 | `src/app/` | Entry point, hash routes, shell, app-level providers, and the install and update UI. |
-| `src/features/notes/`, `sheets/`, `library/`, `goals/`, `calendar/`, `review/` | Module routes, views, domain queries, and use cases. Library owns PDF parsing and highlight anchors. |
+| `src/features/notes/`, `sheets/`, `habits/`, `library/`, `goals/`, `calendar/`, `review/` | Module routes, views, domain queries, and use cases. Library owns PDF parsing and highlight anchors. |
 | `src/features/coach/`, `search/`, `settings/` | Coach adapter, policy, and chat UI. Local search and command definitions. Settings, backup controls, and recovery entry points. |
 | `src/db/` | Dexie tables and versions, typed repositories, workspace generation, and transactions spanning modules. |
 | `src/backup/` | Format codecs, validators, and archive readers and writers. |
@@ -46,7 +46,9 @@ Data schema starts at version 1. Workspace records use a generated workspace ID 
 | --- | --- |
 | Workspace generations | `workspaceId`, state (staging, active, retired), created time, workspace revision that advances on each mutation. Device metadata has one active workspace pointer. Staging is invisible to normal repositories. |
 | Notes | `noteId`, title, TipTap `bodyJson`, derived `plainText`, `createdOn`, optional `goalId`, optional source with `itemId`, `highlightId`, original PDF title, page, and quote. Index by goal and updated time. A unique lookup for notes with a live `highlightId` makes conversion idempotent. |
-| Sheets | `sheetId`, title, kind `habits`, ordered habit definitions with `habitId`, title, description, optional `goalId` and resource links, start and end dates, effective-dated schedules, and active or archived status, and a frozen-header preference. Maintain one habit sheet per workspace. Archived habits retain prior logs. |
+| Habit container | `sheetId`, title, kind `habits`, ordered habit definitions with `habitId`, title, description, optional `goalId` and resource links, start and end dates, effective-dated schedules, and active or archived status, and a frozen-header preference. Maintain one habit sheet per workspace. Archived habits retain prior logs. |
+| Spreadsheets | `sheetId`, title, description, workspace tag IDs, ordered column definitions, row count, freeze-first-row flag, archived state, optional Trash timestamp, timestamps and revision. Each definition contains a stable column ID, heading, width and type hint. |
+| Spreadsheet rows | Sparse records keyed by workspace, sheet and zero-based row. Each record maps stable column IDs to original text and optional explicit formatting. Values beginning with `=` remain plain text. |
 | Habit logs | `sheetId`, `habitId`, `localDate`, state (completed or skipped), optional note, and the exact time the check-in was written. The compound key prevents duplicate habit days. A missing row leaves the day open until it ends. Index by workspace date and habit. Reject future check-ins. |
 | Library items | `itemId`, display title, optional author, original filename, `blobId`, byte length, SHA-256, small cover Blob, page count, reading status and progress, saved page and zoom, tags, and added and opened timestamps. Library and Notes share workspace tags. Query catalog metadata without reading original PDF bytes. |
 | PDF blobs | `blobId`, original `Blob`, byte length, media type. One blob per library item. Commit metadata and blob together after validating the file. Delete both together and cascade related highlights. |
@@ -77,9 +79,19 @@ Dexie v6 resets previously unused provider and consent preferences to unapproved
 
 ### Habit table
 
-The planned Sheets view projects one Monday-start week over the existing habit definitions and sparse check-in records. Its fixed columns show the habit and linked goal, seven local dates, and the current streak. Empty dates allocate no records. Rendering keeps only the visible rows and a small buffer in the document. The list, table, and habit detail routes use the same Dexie data.
+The Habits check-in table projects one Monday-start week over the existing habit definitions and sparse check-in records. Its fixed columns show the habit and linked goal, seven local dates, and the current streak. Empty dates allocate no records. Rendering keeps only the visible rows and a small buffer in the document. The list, table, and habit detail routes use the same Dexie data.
 
-Range edits apply to editable dates in a single transaction. Tab-separated paste accepts check-in states within the table and rejects unsupported or out-of-bounds values before writing. Each change checks the last observed state, note, and timestamp before committing. Undo and redo keep 20 steps in the table session and restore the original check-in values and timestamps. CSV and Markdown exports contain the displayed week's check-in states, habit names, and linked goal names. CSV defaults to escaping formula-like text. The planning summary exposes the number of habit tables without exporting titles or cell contents.
+Range edits apply to editable dates in a single transaction. Tab-separated paste accepts check-in states within the table and rejects unsupported or out-of-bounds values before writing. Each change checks the last observed state, note, and timestamp before committing. Undo and redo keep 20 steps in the table session and restore the original check-in values and timestamps. CSV and Markdown exports contain the displayed week's check-in states, habit names, and linked goal names. CSV defaults to escaping formula-like text. Habit check-ins remain in their existing tables. The old `/sheets` and habit deep links redirect to Habits.
+
+### Spreadsheet persistence
+
+Dexie v8 adds the `spreadsheets` metadata and `spreadsheetRows` stores without rewriting previously shipped tables. The row compound key is `[workspaceId+sheetId+row]`. Empty rows and untouched cells allocate no records. Explicit formatting counts as cell content. Stable column IDs let a column move by changing metadata alone. Each edit transaction checks the active workspace and observed sheet revision and writes only changed row records. The history holds up to 30 reversible edits and is scoped to the current editor.
+
+The sheet editor debounces saves and checkpoints changed rows in the current tab for immediate reload recovery. Flush pending edits at blur, navigation and page visibility changes. Idle tabs follow committed revisions. On a conflicting save, the editor keeps the draft and offers a copy. A browser quota or unavailable tab recovery storage surfaces a retry or recovery message. The catalog opens from `/sheets/all` to preserve the old bare `/sheets` bookmark. Existing habit IDs still resolve to Habits, and spreadsheets have stable `/sheets/:sheetId` URLs.
+
+CSV parsing and type inference run in a same-origin worker. The editor virtualizes rows and columns with an overscan buffer, sticky headers and optional first-row pinning. Limits are 5,000 rows, 50 columns, 20,000 characters per cell, and 16 MiB per CSV input. Formula support can add derived fields without rewriting raw values.
+
+Search, the palette, and local title/count summaries read only spreadsheet metadata. Sheet titles, counts, and cell values cannot be shared with Growth Coach. The product may reconsider this privacy boundary later. Goals and habits store labeled links so a missing spreadsheet preserves a readable association.
 
 ### Dates, schedules, and streaks
 

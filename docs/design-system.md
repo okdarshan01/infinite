@@ -103,3 +103,5 @@ Use calm, warm, concise language. Lead with the outcome or next action. Prefer v
 | Recoverable error | “We couldn't open this PDF. Try an unencrypted PDF with selectable text.” |
 | Empty week | “No check-ins this week. You can still save a reflection.” |
 | Coach unavailable | “Live chat is unavailable. You can still use a reflection prompt.” |
+
+Habits and Sheets have separate navigation entries. Desktop keeps both in the workspace sidebar. On mobile, the existing labeled navigation drawer retains the full list and the header remains compact.

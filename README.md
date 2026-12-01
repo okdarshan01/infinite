@@ -40,15 +40,19 @@ Select a passage, choose a named highlight color, and add a comment if you like.
 
 ## Goals, Habits, and Calendar
 
-Set a dated goal, break it into milestones, and link the notes and PDFs that support it. Open Habits from Sheets to check in, skip a scheduled day, or correct a past date. Calendar combines the selected week with a day agenda. Today shows study events and tasks, scheduled habits, goals due soon, and a reading link when a PDF is in progress.
+Set a dated goal, break it into milestones, and link the notes, PDFs, and sheets that support it. Open Habits to check in, skip a scheduled day, or correct a past date. Calendar combines the selected week with a day agenda. Today shows study events and tasks, scheduled habits, goals due soon, and a reading link when a PDF is in progress.
 
 Calendar starts weeks on Monday by default. Settings can switch the display to Sunday. Weekly habit targets keep Monday boundaries so history stays consistent.
 
-## Sheets
+## Habits
 
-Open **Sheets → Open check-in table** to see a week of habits, linked goals, and current streaks. Select dates with the mouse or keyboard, then complete, skip, or clear check-ins together. Press F2 on a date to edit its note. The list and table share the same check-ins, including changes made in another open tab.
+Open **Habits → Open check-in table** to see a week of habits, linked goals, and current streaks. Select dates with the mouse or keyboard, then complete, skip, or clear check-ins together. Press F2 on a date to edit its note. The list and table share the same check-ins, including changes made in another open tab.
 
 Export the displayed week as CSV or Markdown. The CSV defaults to treating formula-like values as text. You can also copy, cut, and paste check-in states with tab-separated text.
+
+## Sheets
+
+Open **Sheets** to start with a blank worksheet, choose a sample template, or import CSV. Edit the grid with the keyboard, format columns and cells, sort or filter rows, and use Find to search within the worksheet. Use Ctrl/Cmd+K to create a sheet or open it by title. Sheets are stored on this device and included in workspace backups. CSV and Markdown exports offer protection for formula-like text.
 
 ## Growth Coach
 
@@ -83,7 +87,7 @@ Liminal can show a reminder on Today or in Settings after 14 days without a back
 - Backups limit each data area to 12 MiB, structured data to 16 MiB total, and all payloads to 512 MiB. Large sections are not split. The buffered download limit is 128 MiB. Use direct file saving in a supported browser or export without PDFs. Restore needs space for a temporary copy. After erasing cached app assets, an online load is needed to reinstall the offline app.
 - Notes can recover an immediate reload from the current tab’s session storage when the browser makes it available. An abrupt browser or device shutdown can interrupt a pending save.
 - Calendar entries span one local day. Timed entries keep their recorded date and clock times when you travel. Recurrence, month and year planning views, and reminder notifications are deferred.
-- Sheets has a fixed seven-date habit table with habit and streak columns. General-purpose spreadsheets, formulas, custom columns, charts, templates, and CSV import are deferred by the plan.
+- Sheets supports up to 5,000 rows, 50 columns, and 20,000 characters per cell. CSV imports accept up to 16 MiB. Inputs beginning with `=` display as plain text. Formula calculation and charts are deferred. Large sheet data can hit the backup limit of 12 MiB per area or 16 MiB across structured data. Export individual sheets as CSV if needed.
 
 - Growth Coach keeps one local chat and renders replies as plain text in the mock-tested flow. Regional support details are verified for India. The support panel includes an international directory for other regions. Phrase matching can miss or misread crisis language and is not a clinical assessment.
 

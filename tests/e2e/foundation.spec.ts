@@ -30,7 +30,7 @@ const test = base.extend<{ browserDiagnostics: void }>({
 const workspaceRoutes = [
   ['/notes', 'Notes'],
   ['/notes/sample', 'Note'],
-  ['/sheets', 'Sheets'],
+  ['/habits', 'Habits'],
   ['/library', 'Library'],
   ['/library/sample?page=2', 'PDF'],
   ['/goals', 'Goals'],
@@ -210,11 +210,11 @@ test('opens the palette, wraps dialog focus, selects a section, and restores foc
   await expect(field).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(
-    dialog.getByRole('option', { name: 'Sheets', selected: true }),
+    dialog.getByRole('option', { name: 'Open Habits', selected: true }),
   ).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(
-    page.getByRole('heading', { name: 'Sheets', level: 1 }),
+    page.getByRole('heading', { name: 'Habits', level: 1 }),
   ).toBeFocused();
 
   await trigger.click();

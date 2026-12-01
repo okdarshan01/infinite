@@ -206,7 +206,9 @@ describe('local review repository', () => {
       workspace.workspaceId,
       week,
     );
-    expect(database.verno).toBe(7);
+    expect(
+      database.tables.some((table) => table.name === 'reviewCheckpoints'),
+    ).toBe(true);
     expect(review).toMatchObject({
       reviewId: 'review-' + week,
       status: 'draft',

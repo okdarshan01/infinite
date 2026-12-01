@@ -20,30 +20,32 @@ Liminal is a calm, personal workspace where a learner can follow the evidence of
 | Feature | Shipped scope |
 | --- | --- |
 | Notes | Create, edit, autosave, and delete notes with headings, bold, italics, and lists. Optionally link one goal and preserve a source PDF and page for highlight notes. |
-| Sheets | One editable habit table with named habits, optional goal links, daily checkboxes, past-day corrections, and current streaks. |
+| Habits | Named habits, optional goal links, an editable weekly check-in table, past-day corrections, and current streaks. |
+| Sheets | General-purpose local spreadsheets with a virtualized grid, typed columns, templates, history, sorting, filtering, sheet find, CSV import, CSV and Markdown export, and backup recovery. |
 | Library | Add and remove supported PDFs up to 50 MiB. Open them in-app, turn pages, zoom, save text highlights, and send a highlight to a linked note. |
 | Goals + Calendar | Create, edit, complete, and reopen dated goals. A Monday-start week view shows goal deadlines, habit check-ins, and single-day study entries the learner can manage. |
 | Growth Coach | Offline learning prompts, a local reflection draft, and human-help guidance. Exercise session-only BYOK streaming, a single local chat, message preview, and explicit reply-to-note and reply-to-goal actions in a dedicated mock build. The public build starts with live chat unavailable and explains its status. Release live chat only if the gates in the [architecture](architecture.md#growth-coach) are met and the deferral is explicitly revisited. |
 | Weekly Review | Use a guided Monday-start review with optional reflections, an energy check-in, an intention, and up to three focus goals. Save drafts locally, keep the completed look-back, browse history and eight-week trends, and choose an in-app reminder day. Save to Notes, export Markdown, or open an unsent Coach prompt. |
-| Global search | Find notes by title or plain-text body, PDFs by title, goals and habits by title, and saved reviews by week range or focus-goal title. Group results by type and link directly to each record. |
+| Global search | Find notes by title or plain-text body, PDFs by title, goals, habits, and sheets by title, and saved reviews by week range or focus-goal title. Group results by type and link directly to each record. |
 | Command palette | Open via Ctrl+K, Cmd+K, or the visible launcher. Navigate with arrow keys and Enter, dismiss with Escape, and restore focus. Support navigation, quick note creation, and backup and restore entry points. |
 | Export and import backup | Export a versioned ZIP with optional PDF originals and opt-in Coach conversations. Validate it offline, offer a current-workspace safety copy, and require typed confirmation before atomic replacement. Add an in-app reminder and a separate confirmed erase action. |
 | Light and dark themes | Offer Light, Dark, and System in Settings. Apply to every view, including loading and offline states, and persist the selection on the device. |
 
-Keep formulas, custom sheet columns, OCR, calendar recurrence, month-to-year planning views, AI summaries, collaboration, and sync for later. A static host, installable PWA, accessibility, and reliable recovery support the whole MVP.
+Keep spreadsheet formulas and charts, OCR, calendar recurrence, month-to-year planning views, AI summaries, collaboration, and sync for later. A static host, installable PWA, accessibility, and reliable recovery support the whole MVP.
 
 ## Information architecture
 
-On desktop, the sidebar shows Notes, Sheets, Library, Goals, Calendar, Weekly Review, and Growth Coach. Search and the command palette are available from the app header. Settings sits at the bottom of the sidebar. Tablet uses a docked or collapsible sidebar, and mobile uses a labeled navigation drawer. Detail pages retain a back link and a clear heading. Route paths below are the part after `#` in the deployed URL.
+On desktop, the sidebar shows Notes, Habits, Sheets, Library, Goals, Calendar, Weekly Review, and Growth Coach. Search and the command palette are available from the app header. Settings sits at the bottom of the sidebar. Tablet uses a docked or collapsible sidebar, and mobile uses a labeled navigation drawer. Detail pages retain a back link and a clear heading. Route paths below are the part after `#` in the deployed URL.
 
 | Route | Screen and entry points |
 | --- | --- |
 | `/` | Read workspace settings and redirect to onboarding or Notes. A storage failure shows recovery actions in the shell. |
 | `/onboarding` | One screen with a brief local-storage explanation, Start writing, and Restore a backup. Preserve the requested valid destination through onboarding. |
 | `/notes`, `/notes/:noteId` | Notes list and editor. Entry from navigation, search, calendar-linked goals, or a PDF highlight. New note opens the created record. |
-| `/sheets` | Habit table. A deep link can focus a particular habit. Habit create/edit is inline or in a dialog. |
+| `/habits`, `/habits/:habitId` | Habit list, weekly check-in table via `?view=table`, and habit detail. Existing habit bookmarks under `/sheets` redirect to Habits. |
+| `/sheets/all`, `/sheets/:sheetId` | Spreadsheet catalog and editor. The catalog offers templates, CSV import, and archive and Trash views. |
 | `/library`, `/library/:itemId` | Local PDF list and reader. A page or highlight deep link can open the source position. |
-| `/goals`, `/goals/:goalId` | Goal list and detail with edit, status, linked notes, and linked habits. |
+| `/goals`, `/goals/:goalId` | Goal list and detail with edit, status, linked notes, PDFs, sheets, and habits. |
 | `/calendar` | Week view with optional week and selected day. Single-day study entries open an edit dialog. |
 | `/review`, `/review/:weekStart` | Current-week entry, paged history and trends, and a dated guided review. Open an older week by date. |
 | `/coach` | Learning prompts, chat when eligible, and an always-available human help panel. |
@@ -61,11 +63,13 @@ The review reminder appears on Today after the date heading and on the Weekly Re
 2. **Create a note.** Choose New note from Notes or the command palette, add a title and text, optionally choose a goal, and observe Saved. Reopening the note restores its content and links.
 3. **Add and read a PDF.** Open Library, choose a local PDF, and see import progress. Open the item, navigate pages, and adjust zoom. A rejected file leaves the library intact and shows what to try next.
 4. **Turn a highlight into a note.** Select text or choose a text span using the keyboard-accessible page text panel. Save the highlight and choose Send to note. The note opens with the excerpt and a source link back to the page and highlight. Repeating the action opens the existing note.
-5. **Set a goal and log a habit.** Create a due-dated goal, add a habit in Sheets and link it to the goal, then check the current day. See the goal, check-in, and streak reflected in their respective views. Correct an earlier day from the habit table.
+5. **Set a goal and log a habit.** Create a due-dated goal, add a habit in Habits and link it to the goal, then check the current day. See the goal, check-in, and streak reflected in their respective views. Correct an earlier day from the habit table.
 6. **Use Growth Coach.** Open Growth Coach, choose a prompt, and write a local reflection. When live chat is eligible, choose a provider in Settings, enter a session-only key, select which workspace categories may be offered, and return to compose a message. Review the exact content and destination, then confirm to stream the response. Stop, retry, or regenerate with a fresh preview. Copy a reply or explicitly review and save it to an existing note or a new goal. A crisis response shows reviewed human-help guidance without sending a provider request.
 7. **Run a weekly review.** Open the current week or catch up from history. Review recorded activity, optionally answer prompts, and choose an intention or focus goals. Add a study task to Calendar if useful. Complete the review to save its look-back, then reopen it or export a local copy when needed.
 
 8. **Back up, restore, or erase workspace data.** Choose data areas in Settings and save an archive. Choose a backup to validate and compare it offline, download a safety copy if needed, then confirm replacement. To start over, choose the separate erase action and confirm it after the safety-copy offer.
+
+9. **Work in a spreadsheet.** Open Sheets, choose a template or import CSV, edit the grid, and link it from a goal or habit. Search by sheet title across Liminal or use Find inside the sheet for cell text. Sheet titles, counts, and cell values stay local and cannot be shared with Growth Coach. This boundary may be reconsidered later.
 
 ## Four-week milestone plan
 
@@ -81,6 +85,8 @@ B1 needs a GitHub repository remote with Actions available for the first feature
 | B4 · Coach and integration | Week 4, days 16–17 | Finish offline coach prompts and help, run the mock streaming, consent, and crisis suites, and close cross-module integration gaps. Verify the public build makes zero coach requests when live access is deferred. |
 
 The owner assigned backup delivery to Build Milestone 8 before Test. Its added scope includes optional PDF omission, opt-in Coach conversation export, palette commands, an in-app reminder, and device erasure. The release still defers merge restore and passphrase encryption. [Recovery decision](adr/015-backup-recovery.md)
+
+Build Milestone 9 adds standalone Habits navigation and the general-purpose Sheets grid before Test. It brings forward custom columns, templates, and CSV import. Formula execution and charts remain deferred. [Spreadsheet decision](adr/016-spreadsheet-grid.md)
 
 | Reserved stage | Time | Exit checks |
 | --- | --- | --- |

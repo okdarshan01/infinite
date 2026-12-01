@@ -19,11 +19,18 @@ export const workspaceSections = [
       'In a later milestone, you’ll be able to collect ideas from your reading and connect them to a goal.',
   },
   {
-    path: '/sheets',
-    label: 'Sheets',
+    path: '/habits',
+    label: 'Habits',
     icon: 'sheets',
     title: 'Make practice visible',
     description: 'Check in on the practices that support your learning.',
+  },
+  {
+    path: '/sheets/all',
+    label: 'Sheets',
+    icon: 'sheets',
+    title: 'Your spreadsheets',
+    description: 'Organize what you learn in a flexible grid.',
   },
   {
     path: '/library',
@@ -87,7 +94,13 @@ export const navigationCommands = [
 ];
 
 export const detailRoutes = [
-  { path: '/sheets/:habitId', label: 'Habit', list: '/sheets', icon: 'sheets' },
+  {
+    path: '/sheets/:sheetId',
+    label: 'Sheet',
+    list: '/sheets/all',
+    icon: 'sheets',
+  },
+  { path: '/habits/:habitId', label: 'Habit', list: '/habits', icon: 'sheets' },
   { path: '/notes/:noteId', label: 'Note', list: '/notes', icon: 'notes' },
   { path: '/library/:itemId', label: 'PDF', list: '/library', icon: 'library' },
   { path: '/goals/:goalId', label: 'Goal', list: '/goals', icon: 'goals' },
@@ -100,6 +113,7 @@ export const detailRoutes = [
 ] as const;
 
 export function getRouteLabel(pathname: string): string {
+  if (matchPath('/sheets/all', pathname)) return 'Sheets';
   const detail = detailRoutes.find(({ path }) => matchPath(path, pathname));
   if (detail) return detail.label;
   const normalized = pathname.toLowerCase().replace(/\/+$/, '');
