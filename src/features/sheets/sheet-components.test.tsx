@@ -1,3 +1,4 @@
+import { useFormulaEditor } from './formulas/use-formula-editor';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -90,6 +91,7 @@ it('selects a range with the keyboard and applies reversible formatting', async 
   const original = blankSheet('components', 'Ink sample', 6, 3);
   function Editor() {
     const session = useSheetSession(original);
+    const editor = useFormulaEditor(session);
     const grid = useRef<HTMLDivElement>(null);
     const [selection, select] = useState<Selection>({
       anchor: { row: 0, column: 0 },
@@ -113,6 +115,7 @@ it('selects a range with the keyboard and applies reversible formatting', async 
           visible={visible}
           grid={grid}
           openFind={() => {}}
+          editor={editor}
         />
       </>
     );

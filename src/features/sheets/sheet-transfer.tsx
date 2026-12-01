@@ -1,3 +1,4 @@
+import type { Scalar } from './formulas/values';
 import { useEffect, useRef, useState } from 'react';
 import type { CellKind } from '../../db/models';
 import { cellKinds } from '../../db/models';
@@ -44,6 +45,7 @@ export function ImportSheet({
 }) {
   const [title, setTitle] = useState('');
   const [header, setHeader] = useState(true);
+  const [formulas, setFormulas] = useState(false);
   const [parsed, setParsed] = useState<Parsed>();
   const [override, setOverride] = useState<Record<number, CellKind>>({});
   const [busy, setBusy] = useState(false);
@@ -117,7 +119,14 @@ export function ImportSheet({
               });
               await save(
                 title,
-                makeSheet(workspaceId, title, data, cleanHeaders, kinds),
+                makeSheet(
+                  workspaceId,
+                  title,
+                  data,
+                  cleanHeaders,
+                  kinds,
+                  !formulas,
+                ),
               );
             } catch (reason) {
               setError(
@@ -162,6 +171,20 @@ export function ImportSheet({
                 First row contains column names
               </span>
             </label>
+            <label>
+              <span>
+                <input
+                  type="checkbox"
+                  checked={formulas}
+                  onChange={(event) => setFormulas(event.target.checked)}
+                />{' '}
+                Treat cells starting with = as formulas
+              </span>
+            </label>
+            <p className={styles.hint}>
+              CSV imports keep formula-like text as written unless you choose to
+              calculate it.
+            </p>
             <p>
               {data.length.toLocaleString()} data rows · {kinds.length} columns
               ·{' '}
@@ -247,12 +270,16 @@ export function ImportSheet({
 
 export function ExportSheet({
   document,
+  values,
   close,
 }: {
   document: SheetDocument;
+  values?: ReadonlyMap<number, Scalar>;
   close: () => void;
 }) {
   const [format, setFormat] = useState<'csv' | 'markdown'>('csv');
+  const [mode, setMode] = useState<'values' | 'formulas'>('values');
+  const waiting = !values && (format === 'markdown' || mode === 'values');
   const [bom, setBom] = useState(false);
   const [safe, setSafe] = useState(true);
   return (
@@ -261,12 +288,16 @@ export function ExportSheet({
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
+          if (waiting) return;
           const markdown = format === 'markdown';
-          const blob = new Blob([exportSheet(document, format, safe, bom)], {
-            type: markdown
-              ? 'text/markdown;charset=utf-8'
-              : 'text/csv;charset=utf-8',
-          });
+          const blob = new Blob(
+            [exportSheet(document, format, safe, bom, { values, mode })],
+            {
+              type: markdown
+                ? 'text/markdown;charset=utf-8'
+                : 'text/csv;charset=utf-8',
+            },
+          );
           const url = URL.createObjectURL(blob);
           const link = window.document.createElement('a');
           link.href = url;
@@ -288,6 +319,18 @@ export function ExportSheet({
             <option value="markdown">Markdown table</option>
           </select>
         </label>
+        {format === 'csv' && (
+          <label>
+            Formula cells
+            <select
+              value={mode}
+              onChange={(event) => setMode(event.target.value as typeof mode)}
+            >
+              <option value="values">Calculated values</option>
+              <option value="formulas">Formulas as text</option>
+            </select>
+          </label>
+        )}
         {format === 'csv' && (
           <label>
             <span>
@@ -315,7 +358,8 @@ export function ExportSheet({
           spreadsheet apps read them as text. Your sheet stays as you entered
           it.
         </p>
-        <Button type="submit">
+        {waiting && <p role="status">Waiting for calculated values.</p>}
+        <Button type="submit" disabled={waiting}>
           Download {format === 'csv' ? 'CSV' : 'Markdown'}
         </Button>
       </form>

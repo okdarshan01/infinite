@@ -7,7 +7,7 @@ import {
   maxRows,
   maxWidth,
   minWidth,
-} from '../features/sheets/sheet-domain';
+} from '../db/spreadsheet-limits';
 import {
   normalizeDocument,
   plainTextOf,
@@ -266,6 +266,7 @@ const checks = {
       if (!options.length || options.length > maxColumns) return invalid();
       const cell = fields({
         raw: text(maxCellLength),
+        literal: optional(choice(true)),
         bold: optional(bool),
         color: optional(choice(...cellColors)),
         fill: optional(choice(...cellFills)),
@@ -492,6 +493,7 @@ export async function upgradeAreas(input: Areas, version: number) {
     habitLogs: input['habit-logs'],
     calendarItems: input.calendar,
     weeklyReviews: input['weekly-reviews'],
+    spreadsheetRows: input['spreadsheet-rows'],
   };
   try {
     await migrateWorkspaceRows(version, changed);

@@ -273,6 +273,37 @@ describe('portable archive', () => {
     await verified.close();
   });
 
+  it('restores Part 1 spreadsheet entries as text and preserves formula mode in newer archives', async () => {
+    const file = await archive();
+    const parts = await zipParts(file);
+    const current = await verifyArchive(file, signal(), noProgress, pdfReader);
+    const rows = current.rows.spreadsheetRows;
+    const field = Object.keys(rows[0].cells)[0];
+    expect(rows[0].cells[field].raw).toMatch(/^=/);
+    expect(rows[0].cells[field].literal).toBeUndefined();
+    await current.close();
+
+    await editManifest(parts, (manifest) => {
+      manifest.schemaVersion = 8;
+    });
+    const old = await verifyArchive(
+      await makeZip(parts),
+      signal(),
+      noProgress,
+      pdfReader,
+    );
+    expect(old.rows.spreadsheetRows[0].cells[field]).toEqual({
+      ...rows[0].cells[field],
+      literal: true,
+    });
+    const db = await database();
+    const prior = await activeVersion(db);
+    await replaceWorkspace(db, old, prior, signal(), noProgress);
+    const next = await readSnapshot(db, options);
+    expect(next.rows.spreadsheetRows[0].cells[field].literal).toBe(true);
+    await old.close();
+  });
+
   it('rejects inconsistent references after the complete checksums pass', async () => {
     const parts = await zipParts(await archive());
     const folders = JSON.parse(await parts.get('folders.json')!.text()) as {

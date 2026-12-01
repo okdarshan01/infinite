@@ -10,6 +10,8 @@ import {
   parseDestination,
 } from '../coach/coach-provider';
 import { pasteRows } from './sheet-domain';
+import { CalculationSession } from './formulas/calculation-session';
+import { formulaKey } from './formulas/calculator';
 import { blankSheet, sheetRepository } from './sheet-repository';
 
 afterAll(() => database.delete());
@@ -30,9 +32,22 @@ it('excludes device-only sheet titles, counts and cells from all Coach context a
   const before = await readContext(workspaceId);
   const title = 'Synthetic spreadsheet title sentinEL';
   const cell = 'Synthetic cell content sentinEL';
+  const computed = 'Synthetic computed sentinel';
+  const formula = '=CONCAT(A1, "' + computed + '")';
   const doc = pasteRows(blankSheet(workspaceId, title), { row: 0, column: 0 }, [
-    [cell],
+    [cell, formula],
   ]);
+  const result = new CalculationSession().calculate({
+    sequence: 1,
+    reset: true,
+    refresh: true,
+    height: doc.sheet.rowCount,
+    columns: doc.sheet.columns,
+    rows: [...doc.rows],
+    instant: Date.now(),
+    zone: 'UTC',
+  });
+  expect(result.values.get(formulaKey(0, 1))).toBe(cell + computed);
   const sheet = await sheetRepository.create(workspaceId, title, doc);
   await planningRepository.saveGoal(
     workspaceId,
@@ -94,4 +109,5 @@ it('excludes device-only sheet titles, counts and cells from all Coach context a
   expect(payload).toBe(JSON.stringify(previous.request));
   expect(payload).not.toContain(title);
   expect(payload).not.toContain(cell);
+  expect(payload).not.toContain(computed);
 });

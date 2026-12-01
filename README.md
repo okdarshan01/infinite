@@ -54,6 +54,19 @@ Export the displayed week as CSV or Markdown. The CSV defaults to treating formu
 
 Open **Sheets** to start with a blank worksheet, choose a sample template, or import CSV. Edit the grid with the keyboard, format columns and cells, sort or filter rows, and use Find to search within the worksheet. Use Ctrl/Cmd+K to create a sheet or open it by title. Sheets are stored on this device and included in workspace backups. CSV and Markdown exports offer protection for formula-like text.
 
+### Formulas
+
+Type `=` in a cell or in the formula bar. Use a decimal point and separate arguments with commas. For example, `=SUM(B1:B5)` adds a range, `=B2*$C$1` keeps C1 fixed when you copy, and `=IFERROR(A1/B1, 0)` uses a fallback. Use **Formula help** for syntax and examples. Prefix an entry with an apostrophe to keep it as text. Older equals-prefixed entries stay literal until edited or converted explicitly.
+
+| Purpose                | Functions                                                             |
+| ---------------------- | --------------------------------------------------------------------- |
+| Totals and counts      | SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, COUNTBLANK                     |
+| Numbers and conditions | ROUND, ABS, MOD, IF, AND, OR, NOT, IFERROR, SUMIF, COUNTIF, AVERAGEIF |
+| Text                   | CONCAT, LEN, UPPER, LOWER, TRIM, LEFT, RIGHT                          |
+| Calendar               | TODAY, NOW, DATE, DAY, MONTH, YEAR                                    |
+
+Select a range and press Ctrl/Cmd+D to fill down or Ctrl/Cmd+R to fill right. Sorting and filtering change the view while formulas use stored addresses. CSV imports keep formula-like cells as text by default. CSV exports calculated values by default and can also export raw formulas as text. Keep **Protect against formulas in other apps** on when opening CSV in a spreadsheet app.
+
 ## Growth Coach
 
 Open **Growth Coach** for four study prompts and a private reflection draft. The draft lives in this tab and clears when you close or reload it. **Need support now?** opens human-help guidance, including while offline. Growth Coach supports learning and reflection. For health or crisis concerns, contact qualified human support.
@@ -87,7 +100,7 @@ Liminal can show a reminder on Today or in Settings after 14 days without a back
 - Backups limit each data area to 12 MiB, structured data to 16 MiB total, and all payloads to 512 MiB. Large sections are not split. The buffered download limit is 128 MiB. Use direct file saving in a supported browser or export without PDFs. Restore needs space for a temporary copy. After erasing cached app assets, an online load is needed to reinstall the offline app.
 - Notes can recover an immediate reload from the current tab’s session storage when the browser makes it available. An abrupt browser or device shutdown can interrupt a pending save.
 - Calendar entries span one local day. Timed entries keep their recorded date and clock times when you travel. Recurrence, month and year planning views, and reminder notifications are deferred.
-- Sheets supports up to 5,000 rows, 50 columns, and 20,000 characters per cell. CSV imports accept up to 16 MiB. Inputs beginning with `=` display as plain text. Formula calculation and charts are deferred. Large sheet data can hit the backup limit of 12 MiB per area or 16 MiB across structured data. Export individual sheets as CSV if needed.
+- Sheets supports up to 5,000 rows, 50 columns, and 20,000 characters per cell. CSV imports accept up to 16 MiB. Formulas use the supported functions above and same-sheet references. Cross-sheet references and charts are deferred. Formula limits are 2,000 characters, 64 nested levels or operations at a single level, 10,000 cells per range, 20,000 characters in a result, and a 1,000,000-step calculation budget. Large sheet data can hit the backup limit of 12 MiB per area or 16 MiB across structured data. Export individual sheets as CSV if needed.
 
 - Growth Coach keeps one local chat and renders replies as plain text in the mock-tested flow. Regional support details are verified for India. The support panel includes an international directory for other regions. Phrase matching can miss or misread crisis language and is not a clinical assessment.
 

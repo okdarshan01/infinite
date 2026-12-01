@@ -15,7 +15,7 @@ import {
   findCells,
   parseNumber,
   pasteRows,
-  sortRows,
+  sortPositions,
   updateCells,
 } from './sheet-domain';
 import { changeSelection, moveCell, selectionPositions } from './sheet-grid';
@@ -64,8 +64,12 @@ describe('sheet operations', () => {
     expect(filterRows(doc, 0, 'empty', '')).toEqual([2, 3, 4]);
     expect(filterRows(doc, 0, 'contains', 'READ')).toEqual([1]);
     expect(findCells(doc, 'read')).toEqual([{ row: 1, column: 0 }]);
-    const sorted = sortRows(doc, 1, 'asc');
-    expect([0, 1, 2, 3].map((row) => cellAt(sorted, row, 1).raw)).toEqual([
+    const sorted = sortPositions(
+      [0, 1, 2, 3, 4],
+      (row) => cellAt(doc, row, 1).raw,
+      'asc',
+    );
+    expect(sorted.slice(0, 4).map((row) => cellAt(doc, row, 1).raw)).toEqual([
       '2',
       '5',
       '15',
@@ -149,10 +153,15 @@ describe('plain text interchange', () => {
     expect(() => parseDelimited('x\n'.repeat(5002))).toThrow('5,000');
     expect(() => parseDelimited('a,'.repeat(50))).toThrow('50 columns');
     expect(() => parseDelimited('"unclosed')).toThrow('closing quote');
-    const doc = pasteRows(base(), { row: 0, column: 0 }, [
-      ['=2+2', '+sample', ' -2'],
-      ['@name', 'a|b', '<tag>'],
-    ]);
+    const doc = pasteRows(
+      base(),
+      { row: 0, column: 0 },
+      [
+        ['=2+2', '+sample', ' -2'],
+        ['@name', 'a|b', '<tag>'],
+      ],
+      true,
+    );
     const csv = exportSheet(doc, 'csv', true, true);
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(parseDelimited(csv).slice(1)).toEqual([

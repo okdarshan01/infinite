@@ -172,13 +172,13 @@ test('parses a CSV, safely exports it, filters, and excludes cell values from wo
     .selectOption('1');
   await page.getByLabel('Sort direction').selectOption('desc');
   await page.getByRole('button', { name: 'Sort rows' }).click();
-  await expect(cell(grid, 'A1')).toHaveText('=2+2');
+  await expect(cell(grid.getByRole('row').nth(1), 'A2')).toHaveText('=2+2');
   await page.getByLabel('Filter rule').selectOption('greater');
   await page.getByLabel('Filter value').fill('10');
   await page.getByRole('button', { name: 'Apply filter' }).click();
   await expect(grid.getByRole('row')).toHaveCount(2);
   await page.getByRole('button', { name: 'Show all rows' }).click();
-  await expect(cell(grid, 'A3')).toHaveText('Hidden cell sentinel');
+  await expect(cell(grid, 'A1')).toHaveText('Hidden cell sentinel');
 
   await page.getByRole('button', { name: 'Export sheet' }).click();
   await page.getByLabel('Add a UTF-8 marker for Excel').check();
@@ -187,7 +187,7 @@ test('parses a CSV, safely exports it, filters, and excludes cell values from wo
   const file = await downloaded;
   expect(file.suggestedFilename()).toBe('Synthetic table.csv');
   expect(await readFile((await file.path())!, 'utf8')).toContain(
-    "\uFEFFTopic,Amount\r\n'=2+2,15",
+    "\uFEFFTopic,Amount\r\nHidden cell sentinel,5\r\n'=2+2,15",
   );
 
   await page.keyboard.press('Control+k');
@@ -253,6 +253,15 @@ for (const theme of ['light', 'dark'] as const) {
         'Sample: A Field Guide to Clouds',
       );
       expect((await axe()).violations).toEqual([]);
+      await page.getByRole('button', { name: 'Formula help' }).click();
+      await page
+        .getByRole('searchbox', { name: 'Search functions' })
+        .fill('SUM');
+      await expect(
+        page.getByText('SUM(number, …)', { exact: true }),
+      ).toBeVisible();
+      expect((await axe()).violations).toEqual([]);
+      await page.keyboard.press('Escape');
       await expect
         .poll(() =>
           page.evaluate(() => navigator.serviceWorker.controller?.state),
@@ -267,7 +276,7 @@ for (const theme of ['light', 'dark'] as const) {
       await grid.press('Control+Home');
       await grid.press('F2');
       const input = page.getByRole('textbox', { name: 'Edit cell A1' });
-      await input.fill('Saved offline');
+      await input.fill('="Saved offline"');
       await input.press('Enter');
       await expect(
         page.getByText('All changes saved on this device.'),
@@ -407,6 +416,321 @@ if (process.env.liminal_sheet_perf === '1') {
     await page.reload();
     await grid.press('Control+End');
     await expect(cell(grid, 'AX5000')).toHaveText('Final synthetic value');
+    await cdp.detach();
+  });
+}
+
+async function setCell(
+  page: Page,
+  grid: Locator,
+  address: string,
+  raw: string,
+) {
+  await cell(grid, address).dblclick();
+  const input = page.getByRole('textbox', { name: 'Edit cell ' + address });
+  await input.fill(raw);
+  await input.press('Enter');
+}
+
+test('calculates template totals, edits with autocomplete and references, and rewrites structural edits', async ({
+  page,
+}) => {
+  await start(page);
+  const grid = await create(page, 'Budget tracker');
+  await expect(cell(grid, 'B3')).toHaveText('50');
+  await expect(cell(grid, 'C3')).toHaveText('43');
+  await expect(cell(grid, 'D3')).toHaveText('7');
+  await setCell(page, grid, 'B1', '80');
+  await expect(cell(grid, 'B3')).toHaveText('90');
+
+  await cell(grid, 'D4').click();
+  const bar = page.getByRole('textbox', { name: 'Formula bar' });
+  await bar.fill('=SU');
+  await expect(page.getByRole('option', { name: /^SUM\(/ })).toBeVisible();
+  await bar.press('Enter');
+  await expect(bar).toHaveValue('=SUM(');
+  await cell(grid, 'B1').click();
+  await cell(grid, 'B2').click({ modifiers: ['Shift'] });
+  await expect(bar).toHaveValue('=SUM(B1:B2');
+  await expect(cell(grid, 'B1')).toHaveAttribute('data-referenced', 'true');
+  await expect(cell(grid, 'B2')).toHaveAttribute('data-referenced', 'true');
+  await bar.press('End');
+  await page.keyboard.insertText(')');
+  await expect(page.getByText('Matching parentheses')).toBeVisible();
+  await bar.press('Enter');
+  await expect(cell(grid, 'D4')).toHaveText('90');
+
+  await cell(grid, 'B1').click();
+  await page.getByRole('button', { name: 'Rows', exact: true }).click();
+  await page.getByRole('button', { name: 'Insert row below' }).click();
+  await expect(cell(grid, 'D5')).toHaveText('90');
+  await cell(grid, 'D5').click();
+  await expect(bar).toHaveValue('=SUM(B1:B3)');
+  await cell(grid, 'B2').click();
+  await page.getByRole('button', { name: 'Delete row', exact: true }).click();
+  await expect(cell(grid, 'D4')).toHaveText('90');
+
+  await cell(grid, 'B1').click();
+  await page.getByRole('button', { name: 'Columns', exact: true }).click();
+  await page.getByRole('button', { name: 'Insert column after' }).click();
+  await expect(cell(grid, 'E4')).toHaveText('90');
+  await page
+    .getByRole('button', { name: 'Delete column', exact: true })
+    .click();
+  await expect(cell(grid, 'D4')).toHaveText('#REF!');
+  await cell(grid, 'D4').click();
+  await expect(
+    page.getByText(
+      'This reference points outside the sheet or to a deleted cell.',
+      { exact: false },
+    ),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(cell(grid, 'E4')).toHaveText('90');
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect(cell(grid, 'D4')).toHaveText('#REF!');
+
+  await setCell(page, grid, 'A1', '=A1');
+  await expect(cell(grid, 'A1')).toHaveText('#CIRC!');
+  await setCell(page, grid, 'A1', '=SUM(');
+  await expect(cell(grid, 'A1')).toHaveText('#ERROR!');
+  await page.reload();
+  await expect(cell(grid, 'A1')).toHaveText('#ERROR!');
+});
+
+async function cellClipboard(
+  grid: Locator,
+  command: 'copy' | 'cut' | 'paste',
+  payload: Record<string, string> = {},
+) {
+  return grid.evaluate(
+    (element, { command, payload }) => {
+      const clipboardData = new DataTransfer();
+      for (const [name, text] of Object.entries(payload))
+        clipboardData.setData(name, text);
+      element.dispatchEvent(
+        new ClipboardEvent(command, {
+          clipboardData,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      return Object.fromEntries(
+        clipboardData.types.map((name) => [name, clipboardData.getData(name)]),
+      );
+    },
+    { command, payload },
+  );
+}
+
+test('copies, cuts, fills and recovers formula drafts by keyboard and across tabs', async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  const grid = await create(page, 'Blank sheet');
+  await grid.focus();
+  await clipboard(grid, 'paste', '3\t=A1+$A$1\n4\n5');
+  await expect(cell(grid, 'B1')).toHaveText('6');
+  await grid.press('ArrowRight');
+  await grid.press('Shift+ArrowDown');
+  await grid.press('Shift+ArrowDown');
+  await grid.press('Control+d');
+  await expect(cell(grid, 'B3')).toHaveText('8');
+  await grid.press('Control+z');
+  await expect(cell(grid, 'B3')).toBeEmpty();
+  await grid.press('Control+y');
+  await expect(cell(grid, 'B3')).toHaveText('8');
+  await grid.press('Control+Home');
+  await grid.press('ArrowRight');
+  const copied = await cellClipboard(grid, 'copy');
+  await grid.press('ArrowDown');
+  await grid.press('ArrowRight');
+  await cellClipboard(grid, 'paste', copied);
+  await expect(cell(grid, 'C2')).toHaveText('10');
+  const cut = await cellClipboard(grid, 'cut');
+  await grid.press('ArrowDown');
+  await cellClipboard(grid, 'paste', cut);
+  await expect(cell(grid, 'C3')).toHaveText('10');
+  await expect(cell(grid, 'C2')).toBeEmpty();
+
+  await grid.press('Control+Home');
+  await grid.press('ArrowRight');
+  await grid.press('Shift+ArrowRight');
+  await grid.press('Control+r');
+  await expect(cell(grid, 'C1')).toHaveText('9');
+  await grid.press('Control+z');
+  await expect(cell(grid, 'C1')).toBeEmpty();
+  await grid.press('Control+y');
+  await expect(cell(grid, 'C1')).toHaveText('9');
+
+  await grid.press('Control+Home');
+  await grid.press('F2');
+  await page.getByRole('textbox', { name: 'Edit cell A1' }).fill('=11');
+  await page.reload();
+  await expect(cell(grid, 'B1')).toHaveText('22');
+  const second = await context.newPage();
+  await second.goto(page.url());
+  const secondGrid = second.getByRole('grid');
+  await expect(cell(secondGrid, 'B1')).toHaveText('22');
+  await setCell(page, grid, 'A1', '6');
+  await expect(cell(secondGrid, 'B1')).toHaveText('12');
+});
+
+test('imports formulas only by choice and exports calculated values or protected raw formulas', async ({
+  page,
+}) => {
+  await start(page);
+  await page.getByRole('button', { name: 'Import CSV' }).click();
+  await page.getByLabel('CSV file', { exact: true }).setInputFiles({
+    name: 'Synthetic formulas.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Sample,Result,Text\r\n3,=A1*2,\r\n5,=A2*2,\r\n'),
+  });
+  const option = page.getByLabel('Treat cells starting with = as formulas');
+  await expect(option).not.toBeChecked();
+  await option.check();
+  await page.getByRole('button', { name: 'Import sheet' }).click();
+  const grid = page.getByRole('grid');
+  await expect(cell(grid, 'B1')).toHaveText('6');
+
+  await setCell(
+    page,
+    grid,
+    'C1',
+    '="<img src=https://example.invalid/formula>"',
+  );
+  await expect(cell(grid, 'C1')).toHaveText(
+    '<img src=https://example.invalid/formula>',
+  );
+  expect(await grid.locator('img').count()).toBe(0);
+  await setCell(page, grid, 'C2', "'=leave as text");
+  await expect(cell(grid, 'C2')).toHaveText('=leave as text');
+
+  for (const mode of ['values', 'formulas']) {
+    await page.getByRole('button', { name: 'Export sheet' }).click();
+    await page
+      .getByRole('combobox', { name: 'Formula cells' })
+      .selectOption(mode);
+    const waiting = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download CSV' }).click();
+    const file = await waiting;
+    const csv = await readFile((await file.path())!, 'utf8');
+    expect(csv).toContain(mode === 'values' ? '\r\n3,6,' : "\r\n3,'=A1*2,");
+    expect(csv).toContain("'=leave as text");
+  }
+});
+
+if (process.env.liminal_formula_perf === '1') {
+  test('measures opening and editing a dense 5,000-formula chain @formula-performance', async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(90_000);
+    await start(page);
+    await page.evaluate(async () => {
+      const open = indexedDB.open('infinite-workspace');
+      await new Promise<void>((resolve, reject) => {
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction(
+            ['deviceMeta', 'spreadsheets', 'spreadsheetRows'],
+            'readwrite',
+          );
+          const request = tx.objectStore('deviceMeta').get('device');
+          request.onsuccess = () => {
+            const workspaceId = request.result.activeWorkspaceId as string;
+            const stamp = new Date().toISOString();
+            const sheetId = 'formula-benchmark';
+            tx.objectStore('spreadsheets').add({
+              workspaceId,
+              sheetId,
+              title: 'Synthetic formula benchmark',
+              description: '',
+              tagIds: [],
+              columns: [
+                { id: 'a', header: 'Input', width: 144, kind: 'number' },
+                { id: 'b', header: 'Result', width: 144, kind: 'number' },
+              ],
+              rowCount: 5000,
+              frozen: false,
+              archived: false,
+              trashedAt: null,
+              createdAt: stamp,
+              updatedAt: stamp,
+              revision: 0,
+            });
+            for (let row = 0; row < 5000; row++)
+              tx.objectStore('spreadsheetRows').add({
+                workspaceId,
+                sheetId,
+                row,
+                cells: row
+                  ? { b: { raw: '=B' + row + '+$A$1' } }
+                  : { a: { raw: '1' }, b: { raw: '=A1' } },
+              });
+          };
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      });
+    });
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('HeapProfiler.collectGarbage');
+    const baselineMiB =
+      (await cdp.send('Runtime.getHeapUsage')).usedSize / 1024 ** 2;
+    const opened = performance.now();
+    await page.goto('./#/sheets/formula-benchmark');
+    const grid = page.getByRole('grid');
+    await expect(cell(grid, 'B1')).toHaveText('1');
+    const openMs = performance.now() - opened;
+    await grid.press('Control+End');
+    await expect(cell(grid, 'B5000')).toHaveAccessibleName(
+      /^B5000, 5,000, formula/,
+    );
+    await grid.press('Control+Home');
+    await grid.press('F2');
+    const input = page.getByRole('textbox', { name: 'Edit cell A1' });
+    const entered = performance.now();
+    await input.fill('2');
+    const typeMs = performance.now() - entered;
+    const recalc = performance.now();
+    await input.press('Enter');
+    await grid.press('Control+End');
+    await expect(cell(grid, 'B5000')).toHaveAccessibleName(
+      /^B5000, 10,000, formula/,
+    );
+    const recalcMs = performance.now() - recalc;
+    const scroll = await grid.evaluate(async (element) => {
+      const frames: number[] = [];
+      for (let index = 0; index < 65; index++) {
+        const before = performance.now();
+        element.scrollTop =
+          ((element.scrollHeight - element.clientHeight) * index) / 64;
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        );
+        frames.push(performance.now() - before);
+      }
+      return frames.sort((a, b) => a - b)[61];
+    });
+    await cdp.send('HeapProfiler.collectGarbage');
+    const loadedMiB =
+      (await cdp.send('Runtime.getHeapUsage')).usedSize / 1024 ** 2;
+    console.log(
+      JSON.stringify({
+        openMs,
+        recalcMs,
+        typeMs,
+        scrollP95Ms: scroll,
+        baselineMiB,
+        loadedMiB,
+      }),
+    );
     await cdp.detach();
   });
 }

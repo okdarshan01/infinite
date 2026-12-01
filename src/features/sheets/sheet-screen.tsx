@@ -11,14 +11,26 @@ import { planningRepository } from '../../db/planning-repository';
 import { useLiveData } from '../../shared/lib/use-live-data';
 import { Button, Input } from '../../shared/ui/controls';
 import { Card, EmptyState, Skeleton } from '../../shared/ui/surfaces';
-import { columnLetter, filterRows, findCells } from './sheet-domain';
+import {
+  cellAt,
+  columnLetter,
+  filterRows,
+  findCells,
+  sortPositions,
+} from './sheet-domain';
 import type { CellPosition, Selection, SheetDocument } from './sheet-domain';
 import { SheetGrid } from './sheet-grid';
 import { sheetRepository } from './sheet-repository';
 import { SheetDetails, SheetTools } from './sheet-tools';
-import type { SheetFilter } from './sheet-tools';
+import type { SheetFilter, SheetSort } from './sheet-tools';
 import { ExportSheet } from './sheet-transfer';
 import { useSheetSession } from './use-sheet-session';
+import { formulaKey } from './formulas/calculator';
+import { FormulaBar } from './formulas/formula-bar';
+import { hasFormula, literalText } from './formulas/sheet-values';
+import { useCalculation } from './formulas/use-calculation';
+import { useFormulaEditor } from './formulas/use-formula-editor';
+import { plainValue } from './formulas/values';
 import styles from './sheets.module.css';
 
 const saveLabels = {
@@ -36,11 +48,14 @@ function SheetEditor({ original }: { original: SheetDocument }) {
   const navigate = useNavigate();
   const session = useSheetSession(original);
   const { doc } = session;
+  const calculation = useCalculation(doc);
+  const editor = useFormulaEditor(session);
   const [selection, setSelection] = useState<Selection>({
     anchor: { row: 0, column: 0 },
     active: { row: 0, column: 0 },
   });
   const [filter, setFilter] = useState<SheetFilter>();
+  const [sort, setSort] = useState<SheetSort>();
   const [find, setFind] = useState(false);
   const [query, setQuery] = useState('');
   const [match, setMatch] = useState(-1);
@@ -51,18 +66,33 @@ function SheetEditor({ original }: { original: SheetDocument }) {
   const findInput = useRef<HTMLInputElement>(null);
   const allowedFilter =
     filter && filter.column < doc.sheet.columns.length ? filter : undefined;
-  const visible = useMemo(
-    () =>
-      allowedFilter
-        ? filterRows(
-            doc,
-            allowedFilter.column,
-            allowedFilter.operator,
-            allowedFilter.query,
-          )
-        : Array.from({ length: doc.sheet.rowCount }, (_, index) => index),
-    [doc, allowedFilter],
-  );
+  const allowedSort =
+    sort && sort.column < doc.sheet.columns.length ? sort : undefined;
+  const visible = useMemo(() => {
+    const resolved = (row: number, column: number) => {
+      const cell = cellAt(doc, row, column);
+      if (!hasFormula(cell)) return literalText(cell);
+      return plainValue(
+        calculation.values?.get(formulaKey(row, column)) ?? null,
+      );
+    };
+    const rows = allowedFilter
+      ? filterRows(
+          doc,
+          allowedFilter.column,
+          allowedFilter.operator,
+          allowedFilter.query,
+          (row) => resolved(row, allowedFilter.column),
+        )
+      : Array.from({ length: doc.sheet.rowCount }, (_, index) => index);
+    return allowedSort
+      ? sortPositions(
+          rows,
+          (row) => resolved(row, allowedSort.column),
+          allowedSort.direction,
+        )
+      : rows;
+  }, [doc, allowedFilter, allowedSort, calculation.values]);
   const matches = useMemo(() => {
     const shown = new Set(visible);
     return find
@@ -122,7 +152,11 @@ function SheetEditor({ original }: { original: SheetDocument }) {
           <Button variant="secondary" onClick={() => setFind(true)}>
             Find in sheet
           </Button>
-          <Button variant="secondary" onClick={() => setExporting(true)}>
+          <Button
+            variant="secondary"
+            disabled={calculation.calculating || calculation.failed}
+            onClick={() => setExporting(true)}
+          >
             Export sheet
           </Button>
         </div>
@@ -163,6 +197,16 @@ function SheetEditor({ original }: { original: SheetDocument }) {
         </p>
       )}
       {session.error && <p role="alert">{session.error}</p>}
+      {calculation.calculating && (
+        <p className={styles.visuallyHidden} role="status">
+          Calculating formulas…
+        </p>
+      )}
+      {calculation.failed && (
+        <p role="alert">
+          Formulas couldn’t be calculated. Reload this sheet to try again.
+        </p>
+      )}
       {find && (
         <form
           className={styles.controls}
@@ -217,6 +261,8 @@ function SheetEditor({ original }: { original: SheetDocument }) {
         visible={visible}
         filter={allowedFilter}
         onFilter={setFilter}
+        sort={allowedSort}
+        onSort={setSort}
         grid={grid}
       />
       {allowedFilter && (
@@ -229,6 +275,27 @@ function SheetEditor({ original }: { original: SheetDocument }) {
           </Button>
         </div>
       )}
+      {allowedSort && (
+        <div className={styles.bar}>
+          <p className={styles.hint}>Sorted view</p>
+          <Button variant="quiet" onClick={() => setSort(undefined)}>
+            Show stored order
+          </Button>
+        </div>
+      )}
+      <FormulaBar
+        session={session}
+        point={constrain(selection.active)}
+        editor={editor}
+        value={calculation.values?.get(
+          formulaKey(
+            constrain(selection.active).row,
+            constrain(selection.active).column,
+          ),
+        )}
+        grid={grid}
+        available={!!visible.length}
+      />
       <SheetGrid
         session={session}
         selection={{
@@ -239,13 +306,19 @@ function SheetEditor({ original }: { original: SheetDocument }) {
         visible={visible}
         grid={grid}
         openFind={() => setFind(true)}
-        filtered={!!allowedFilter}
+        view={!!(allowedFilter || allowedSort)}
+        editor={editor}
+        values={calculation.values}
       />
       {details && (
         <SheetDetails session={session} close={() => setDetails(false)} />
       )}
       {exporting && (
-        <ExportSheet document={doc} close={() => setExporting(false)} />
+        <ExportSheet
+          document={doc}
+          values={calculation.values}
+          close={() => setExporting(false)}
+        />
       )}
     </section>
   );

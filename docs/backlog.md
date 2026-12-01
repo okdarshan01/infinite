@@ -66,7 +66,16 @@ The [Goals, Habits, and Calendar evidence entry](evidence/06-build-m4-goals-cale
 | S4 · Exchange CSV and Markdown | M9 / M · Done | Import asynchronously with delimiter and header handling and type preview. Offer protected CSV with optional BOM and Markdown downloads. | Parser and exporter units, preview tests, browser import and download, and large CSV benchmarks. |
 | S5 · Save and connect sheets locally | M9 / M · Done | Recover immediate reloads, preserve overlapping drafts, link from goals or habits, and search titles in the palette and workspace. Keep sheet data out of Coach. | Browser rapid reload, concurrent tabs, removed links, direct Pages paths, and Coach context and request privacy regression test. |
 
-See the [Milestone 9 evidence](evidence/11-build-m9-sheets-grid.md). Formula calculation and charts remain future work.
+See the [Milestone 9 evidence](evidence/11-build-m9-sheets-grid.md). Milestone 10 adds formula calculation. Charts remain future work.
+
+## Epic · Spreadsheet formulas
+
+| Story | Milestone / size | Acceptance criteria | Required tests |
+| --- | --- | --- | --- |
+| S6 · Calculate local formulas | M10 / L · Done | Evaluate supported expressions in a bounded interpreter, recalculate affected cells, report errors and cycles, and keep results current on the device. | Lexer, parser, function registry, propagation, clock, cycle, long chain, limits, fuzz, and performance. |
+| S7 · Edit formulas and preserve references | M10 / L · Done | Provide a formula bar, completion, help, visual reference cues, keyboard fill, and correct transformations on structural or clipboard changes. Sorting keeps stored addresses. | Reference rewrite and clipboard units, component interactions, keyboard and pointer browser flows, history, and axe. |
+| S8 · Keep old sheets compatible | M10 / M · Done | Preserve v8 sheets and archives, keep CSV literal by default, and export calculated or protected raw values. | Database migration, v8 restore, v9 round trip, workbook and CSV modes, and browser backup flows. |
+| S9 · Verify the formula worker | M10 / M · Done | Refresh formulas without stale values, keep screen and keyboard use responsive, and keep sheet data out of Growth Coach. | Mock-provider privacy regression, browser diagnostics, mobile and offline checks, Pages smoke, and a 5,000-formula benchmark. |
 
 ## Definition of Done
 

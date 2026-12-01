@@ -19,6 +19,7 @@ export const templates: Template[] = [
     rows: [
       ['Sample: Fractions', '2026-12-07', '25', 'false'],
       ['Sample: Scientific notation', '2026-12-08', '30', 'true'],
+      ['Completed sessions', '', '=COUNTIF(D1:D2,TRUE)', ''],
     ],
   },
   {
@@ -28,6 +29,7 @@ export const templates: Template[] = [
       ['Pages read', 'number'],
       ['Date', 'date'],
       ['Reflection', 'text'],
+      ['Finished', 'checkbox'],
     ],
     rows: [
       [
@@ -35,7 +37,9 @@ export const templates: Template[] = [
         '18',
         '2026-12-07',
         'Sketch the cloud types.',
+        'true',
       ],
+      ['Finished readings', '=COUNTIF(E1:E1,TRUE)', '', '', ''],
     ],
   },
   {
@@ -44,10 +48,12 @@ export const templates: Template[] = [
       ['Example item', 'text'],
       ['Planned', 'number'],
       ['Actual', 'number'],
+      ['Remaining', 'number'],
     ],
     rows: [
-      ['Sample: Course materials', '40', '35'],
-      ['Sample: Printing', '10', '8'],
+      ['Sample: Course materials', '40', '35', '=B1-C1'],
+      ['Sample: Printing', '10', '8', '=B2-C2'],
+      ['Sample totals', '=SUM(B1:B2)', '=SUM(C1:C2)', '=B3-C3'],
     ],
   },
   {
@@ -59,9 +65,18 @@ export const templates: Template[] = [
       ['Wednesday', 'checkbox'],
       ['Thursday', 'checkbox'],
       ['Friday', 'checkbox'],
+      ['Weekly total', 'number'],
     ],
     rows: [
-      ['Sample: Review flashcards', 'true', 'false', 'false', 'false', 'false'],
+      [
+        'Sample: Review flashcards',
+        'true',
+        'false',
+        'false',
+        'false',
+        'false',
+        '=COUNTIF(B1:F1,TRUE)',
+      ],
     ],
   },
 ];
@@ -72,6 +87,7 @@ export function makeSheet(
   data: string[][],
   headers: string[],
   kinds: CellKind[],
+  literal = false,
 ) {
   const initial = blankSheet(
     workspaceId,
@@ -88,6 +104,7 @@ export function makeSheet(
     { ...initial, sheet: { ...initial.sheet, columns } },
     { row: 0, column: 0 },
     data,
+    literal,
   );
 }
 

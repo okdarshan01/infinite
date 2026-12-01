@@ -24,3 +24,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 - [10 · Build milestone 8 · Backup and Restore](10-build-m8-backup.md)
 - [Early GitHub Pages deployment](chore-early-deploy.md)
 - [11 · Build milestone 9 · Sheets grid](11-build-m9-sheets-grid.md)
+- [12 · Build milestone 10 · Sheets formulas](12-build-m10-formulas.md)

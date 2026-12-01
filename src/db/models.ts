@@ -307,6 +307,7 @@ export interface SpreadsheetColumn {
 
 export interface SpreadsheetCell {
   raw: string;
+  literal?: true;
   bold?: boolean;
   color?: CellColor;
   fill?: CellFill;
@@ -328,4 +329,12 @@ export interface SpreadsheetRow extends WorkspaceRecord {
   sheetId: string;
   row: number;
   cells: Record<string, SpreadsheetCell>;
+}
+
+// Version 8 rendered all leading equals signs and apostrophes literally.
+export function preserveLiteralCells(cells: SpreadsheetRow['cells']) {
+  for (const cell of Object.values(cells))
+    if (typeof cell?.raw === 'string' && /^[=']/.test(cell.raw))
+      cell.literal = true;
+  return cells;
 }

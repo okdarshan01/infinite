@@ -21,7 +21,7 @@ Liminal is a calm, personal workspace where a learner can follow the evidence of
 | --- | --- |
 | Notes | Create, edit, autosave, and delete notes with headings, bold, italics, and lists. Optionally link one goal and preserve a source PDF and page for highlight notes. |
 | Habits | Named habits, optional goal links, an editable weekly check-in table, past-day corrections, and current streaks. |
-| Sheets | General-purpose local spreadsheets with a virtualized grid, typed columns, templates, history, sorting, filtering, sheet find, CSV import, CSV and Markdown export, and backup recovery. |
+| Sheets | General-purpose local spreadsheets with a virtualized grid, typed columns, templates, single-sheet formulas, history, view sorting, filtering, sheet find, CSV import, CSV and Markdown export, and backup recovery. |
 | Library | Add and remove supported PDFs up to 50 MiB. Open them in-app, turn pages, zoom, save text highlights, and send a highlight to a linked note. |
 | Goals + Calendar | Create, edit, complete, and reopen dated goals. A Monday-start week view shows goal deadlines, habit check-ins, and single-day study entries the learner can manage. |
 | Growth Coach | Offline learning prompts, a local reflection draft, and human-help guidance. Exercise session-only BYOK streaming, a single local chat, message preview, and explicit reply-to-note and reply-to-goal actions in a dedicated mock build. The public build starts with live chat unavailable and explains its status. Release live chat only if the gates in the [architecture](architecture.md#growth-coach) are met and the deferral is explicitly revisited. |
@@ -31,7 +31,7 @@ Liminal is a calm, personal workspace where a learner can follow the evidence of
 | Export and import backup | Export a versioned ZIP with optional PDF originals and opt-in Coach conversations. Validate it offline, offer a current-workspace safety copy, and require typed confirmation before atomic replacement. Add an in-app reminder and a separate confirmed erase action. |
 | Light and dark themes | Offer Light, Dark, and System in Settings. Apply to every view, including loading and offline states, and persist the selection on the device. |
 
-Keep spreadsheet formulas and charts, OCR, calendar recurrence, month-to-year planning views, AI summaries, collaboration, and sync for later. A static host, installable PWA, accessibility, and reliable recovery support the whole MVP.
+Keep cross-sheet references and charts, OCR, calendar recurrence, month-to-year planning views, AI summaries, collaboration, and sync for later. A static host, installable PWA, accessibility, and reliable recovery support the whole MVP.
 
 ## Information architecture
 
@@ -86,7 +86,9 @@ B1 needs a GitHub repository remote with Actions available for the first feature
 
 The owner assigned backup delivery to Build Milestone 8 before Test. Its added scope includes optional PDF omission, opt-in Coach conversation export, palette commands, an in-app reminder, and device erasure. The release still defers merge restore and passphrase encryption. [Recovery decision](adr/015-backup-recovery.md)
 
-Build Milestone 9 adds standalone Habits navigation and the general-purpose Sheets grid before Test. It brings forward custom columns, templates, and CSV import. Formula execution and charts remain deferred. [Spreadsheet decision](adr/016-spreadsheet-grid.md)
+Build Milestone 9 adds standalone Habits navigation and the general-purpose Sheets grid before Test. It brings forward custom columns, templates, and CSV import. Milestone 9 stores formula-like input as plain text. [Spreadsheet decision](adr/016-spreadsheet-grid.md)
+
+Build Milestone 10 brings forward single-sheet formula calculation, formula-aware cell operations, and compatibility for existing text. Sheet data stays local and outside Growth Coach. Cross-sheet references and charts remain deferred. [Formula decision](adr/017-sheet-formulas.md)
 
 | Reserved stage | Time | Exit checks |
 | --- | --- | --- |
