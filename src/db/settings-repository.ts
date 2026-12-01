@@ -13,6 +13,8 @@ export class SettingsRepository {
   constructor(private db: WorkspaceDatabase) {}
 
   async read(): Promise<SettingsSnapshot> {
+    const reset = this.db.waitForReset();
+    if (reset) await reset;
     if (!this.db.isOpen()) await this.db.open();
     const {
       deviceMeta,

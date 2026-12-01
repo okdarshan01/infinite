@@ -1,3 +1,4 @@
+import { clearErasureResult, erasureResultVisible } from '../backup/operations';
 import { notesRepository } from '../features/notes/notes-repository';
 import { useLayoutEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
@@ -5,7 +6,7 @@ import { settingsRepository } from '../db/instance';
 import { productTagline } from '../shared/brand';
 import { Button, Input } from '../shared/ui/controls';
 import { Icon } from '../shared/ui/icons';
-import { Logo } from '../shared/ui/surfaces';
+import { Logo, Skeleton } from '../shared/ui/surfaces';
 import { useSettings } from './settings-context';
 import { isWorkspaceRoute } from './sections';
 import styles from './onboarding.module.css';
@@ -14,6 +15,9 @@ export function Onboarding() {
   const { workspace } = useSettings();
   const location = useLocation();
   const navigate = useNavigate();
+  const erased =
+    erasureResultVisible() &&
+    new URLSearchParams(location.search).get('erased') === '1';
   const requested = location.state?.returnTo;
   const returnTo =
     typeof requested === 'string' && isWorkspaceRoute(requested.split('?')[0])
@@ -36,6 +40,7 @@ export function Onboarding() {
         workspace.workspaceId,
         displayName,
       );
+      clearErasureResult();
       void navigator.storage?.persist().catch(() => false);
       if (createNote && !returnTo) {
         const note = await notesRepository.create(workspace.workspaceId);
@@ -54,6 +59,12 @@ export function Onboarding() {
     }
   }
 
+  if (workspace.onboarded && erased)
+    return (
+      <main aria-busy="true" className={styles.content}>
+        <Skeleton label="Opening your new workspace" />
+      </main>
+    );
   if (workspace.onboarded && !saving && !error)
     return <Navigate replace to={destination} />;
 
@@ -66,6 +77,7 @@ export function Onboarding() {
         <div className={styles.welcome}>
           <h1>Welcome to Liminal.</h1>
           <p className={styles.intro}>{productTagline}</p>
+          {erased && <p role="status">Your workspace data has been erased.</p>}
           <div className={styles.privacy}>
             <Icon name="lock" />
             <p>
@@ -110,7 +122,7 @@ export function Onboarding() {
           </form>
           <Link
             to="/settings/backup"
-            state={{ fromOnboarding: true, returnTo }}
+            state={{ fromOnboarding: true, returnTo, backupIntent: 'restore' }}
           >
             Restore a backup
           </Link>

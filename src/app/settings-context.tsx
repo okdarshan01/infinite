@@ -7,7 +7,11 @@ import {
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import { settingsRepository } from '../db/instance';
+import {
+  cleanAbandonedBackups,
+  refreshWorkspaceEvent,
+} from '../backup/operations';
+import { database, settingsRepository } from '../db/instance';
 import type { SettingsSnapshot } from '../db/settings-repository';
 import { Button } from '../shared/ui/controls';
 import { Icon } from '../shared/ui/icons';
@@ -35,6 +39,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     });
     return () => subscription.unsubscribe();
   }, [attempt]);
+
+  useEffect(() => {
+    const refresh = () => setAttempt((value) => value + 1);
+    window.addEventListener(refreshWorkspaceEvent, refresh);
+    void cleanAbandonedBackups(database).catch(() => undefined);
+    return () => window.removeEventListener(refreshWorkspaceEvent, refresh);
+  }, []);
 
   useLayoutEffect(() => applyTheme(theme), [theme]);
 

@@ -1,3 +1,4 @@
+import { withWorkspaceLock } from '../../db/workspace-lock';
 import type { WorkspaceDatabase } from '../../db/database';
 import { database } from '../../db/instance';
 import type { CoachMessage, ContextCategory } from '../../db/models';
@@ -103,24 +104,26 @@ export class CoachRepository {
   ) {
     const { deviceMeta, deviceSettings, workspaceGenerations, coachMessages } =
       this.db;
-    return this.db.transaction(
-      'rw',
-      [deviceMeta, deviceSettings, workspaceGenerations, coachMessages],
-      async () => {
-        const meta = await deviceMeta.get('device');
-        const generation = await workspaceGenerations.get(workspaceId);
-        if (
-          meta?.activeWorkspaceId !== workspaceId ||
-          generation?.state !== 'active'
-        ) {
-          throw new Error('Your workspace changed. Reopen it before saving.');
-        }
-        const result = await operation(generation.revision);
-        await workspaceGenerations.update(workspaceId, {
-          revision: generation.revision + 1,
-        });
-        return result;
-      },
+    return withWorkspaceLock(() =>
+      this.db.transaction(
+        'rw',
+        [deviceMeta, deviceSettings, workspaceGenerations, coachMessages],
+        async () => {
+          const meta = await deviceMeta.get('device');
+          const generation = await workspaceGenerations.get(workspaceId);
+          if (
+            meta?.activeWorkspaceId !== workspaceId ||
+            generation?.state !== 'active'
+          ) {
+            throw new Error('Your workspace changed. Reopen it before saving.');
+          }
+          const result = await operation(generation.revision);
+          await workspaceGenerations.update(workspaceId, {
+            revision: generation.revision + 1,
+          });
+          return result;
+        },
+      ),
     );
   }
 }

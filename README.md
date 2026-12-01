@@ -62,10 +62,19 @@ Liminal treats every imported PDF as untrusted. The Library reads local bytes th
 
 CI blocks high and critical production dependency advisories. If an alert appears incorrect, run `npm audit --omit=dev --json` and `npm explain <package>`. Check the resolved version against the vendor advisory, then record the advisory ID, dependency path, and supporting evidence in the PR. Ask the maintainer to review the finding and report a registry error upstream. Keep the audit gate in place while the report is resolved.
 
+## Backup and restore
+
+Open **Settings → Open backup and restore**, or choose **Back up my data** from the command palette. Liminal saves a single `.liminal.zip` file with workspace records and, by default, the PDF originals, covers, and highlights. Turn off **Include PDF files** for a smaller archive. Coach conversations are optional and off by default. Credentials, device preferences, and tab drafts stay on the device.
+
+Keep the backup somewhere you control, such as an encrypted drive or secure folder. The archive contains personal data in plaintext. Use the Backup screen or **Restore a backup** from the welcome page to choose a file, review its contents, and replace a workspace. Download a safety backup before replacement if you may need the work currently in this browser. Restore works offline and keeps local appearance settings.
+
+Liminal can show a reminder on Today or in Settings after 14 days without a backup. You can snooze it for seven days or turn it off. The separate erase action removes the local workspace after typed confirmation. It offers a safety copy first. [Backup format](docs/backup-format.md)
+
 ## Known limitations
 
 - The Library supports unencrypted PDFs. Scanned pages are readable as images and require embedded text for search, copy, and text highlights. Embedded PDF scripts, form interaction, and links to external sites in PDFs are disabled. OCR and annotations beyond highlights and comments are outside this milestone.
-- Browser storage can be cleared. Keep original PDFs. Full workspace backup and restore is planned for a later milestone.
+- Browser storage can be cleared. Keep backups and original PDFs outside the browser. Restore replaces the workspace. Merge and passphrase encryption are outside this release.
+- Backups limit each data area to 12 MiB, structured data to 16 MiB total, and all payloads to 512 MiB. Large sections are not split. The buffered download limit is 128 MiB. Use direct file saving in a supported browser or export without PDFs. Restore needs space for a temporary copy. After erasing cached app assets, an online load is needed to reinstall the offline app.
 - Notes can recover an immediate reload from the current tab’s session storage when the browser makes it available. An abrupt browser or device shutdown can interrupt a pending save.
 - Calendar entries span one local day. Timed entries keep their recorded date and clock times when you travel. Recurrence, month and year planning views, and reminder notifications are deferred.
 - Sheets has a fixed seven-date habit table with habit and streak columns. General-purpose spreadsheets, formulas, custom columns, charts, templates, and CSV import are deferred by the plan.

@@ -1,9 +1,13 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { HashRouter, Link, Navigate, Route, Routes } from 'react-router';
+import { SettingsScreen } from '../features/settings/settings-screen';
 import {
-  BackupScreen,
-  SettingsScreen,
-} from '../features/settings/settings-screen';
+  clearRecoveryStorage,
+  observeBackupOperations,
+  handleErasureResult,
+} from '../backup/operations';
+import type { BackupOperation } from '../backup/operations';
+import styles from './shell.module.css';
 import { Icon } from '../shared/ui/icons';
 import { Card, EmptyState, Skeleton } from '../shared/ui/surfaces';
 import { ToastProvider } from '../shared/ui/toast';
@@ -11,6 +15,8 @@ import { Onboarding } from './onboarding';
 import { PwaUpdates } from './pwa-updates';
 import { useSettings } from './settings-context';
 import { Shell } from './shell';
+
+const BackupScreen = lazy(() => import('../features/settings/backup-screen'));
 
 const LibraryScreen = lazy(() => import('../features/library/library-screen'));
 const ReaderScreen = lazy(() => import('../features/library/reader-screen'));
@@ -60,111 +66,148 @@ function Start() {
 }
 
 export function AppRoutes() {
+  const [busy, setBusy] = useState<BackupOperation>();
+  useEffect(
+    () =>
+      observeBackupOperations((event) => {
+        setBusy(event.action === 'start' ? event.kind : undefined);
+        if (event.action === 'end' && event.committed) {
+          if (event.kind === 'restore') window.location.reload();
+          else if (event.kind === 'erase') {
+            clearRecoveryStorage();
+            handleErasureResult();
+          }
+        }
+      }),
+    [],
+  );
   return (
     <HashRouter>
       <ToastProvider>
-        <Routes>
-          <Route path="/" element={<Start />} />
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route element={<Shell />}>
-            <Route
-              path="/notes/:noteId?"
-              element={
-                <Suspense fallback={<Skeleton label="Opening notes" />}>
-                  <NotesScreen />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/search"
-              element={
-                <Suspense fallback={<Skeleton label="Opening search" />}>
-                  <NotesScreen
-                    searchOnly
-                    searchResults={(query) => (
-                      <Suspense
-                        fallback={<Skeleton label="Searching Library" />}
-                      >
-                        <LibrarySearchResults query={query} />
-                        <PlanningSearchResults query={query} />
-                        <ReviewSearchResults query={query} />
-                      </Suspense>
-                    )}
-                  />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/library"
-              element={
-                <Suspense fallback={<Skeleton label="Opening Library" />}>
-                  <LibraryScreen />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/library/:itemId"
-              element={
-                <Suspense fallback={<Skeleton label="Opening PDF" />}>
-                  <ReaderScreen />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/goals/:goalId?"
-              element={
-                <Suspense fallback={<Skeleton label="Opening goals" />}>
-                  <GoalsScreen />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/sheets/:habitId?"
-              element={
-                <Suspense fallback={<Skeleton label="Opening habits" />}>
-                  <HabitsScreen />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/calendar"
-              element={
-                <Suspense fallback={<Skeleton label="Opening Calendar" />}>
-                  <CalendarScreen />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/review/:weekStart?"
-              element={
-                <Suspense fallback={<Skeleton label="Opening Weekly Review" />}>
-                  <ReviewScreen />
-                </Suspense>
-              }
-            />
-            <Route path="/settings" element={<SettingsScreen />} />
-            <Route path="/settings/backup" element={<BackupScreen />} />
-            <Route
-              path="/coach"
-              element={
-                <Suspense fallback={<Skeleton label="Opening Growth Coach" />}>
-                  <CoachScreen />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/settings/coach"
-              element={
-                <Suspense
-                  fallback={<Skeleton label="Opening Coach settings" />}
-                >
-                  <CoachSettingsScreen />
-                </Suspense>
-              }
-            />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
+        {busy && (
+          <p role="status" className={styles.recoveryStatus}>
+            {busy === 'restore'
+              ? 'A restore is in progress in another tab. Editing will resume when it finishes.'
+              : busy === 'erase'
+                ? 'Workspace data is being erased in another tab.'
+                : 'A backup is in progress in another tab. Editing will resume when it finishes.'}
+          </p>
+        )}
+        <div inert={busy !== undefined}>
+          <Routes>
+            <Route path="/" element={<Start />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route element={<Shell />}>
+              <Route
+                path="/notes/:noteId?"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening notes" />}>
+                    <NotesScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/search"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening search" />}>
+                    <NotesScreen
+                      searchOnly
+                      searchResults={(query) => (
+                        <Suspense
+                          fallback={<Skeleton label="Searching Library" />}
+                        >
+                          <LibrarySearchResults query={query} />
+                          <PlanningSearchResults query={query} />
+                          <ReviewSearchResults query={query} />
+                        </Suspense>
+                      )}
+                    />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/library"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening Library" />}>
+                    <LibraryScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/library/:itemId"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening PDF" />}>
+                    <ReaderScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/goals/:goalId?"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening goals" />}>
+                    <GoalsScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/sheets/:habitId?"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening habits" />}>
+                    <HabitsScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/calendar"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening Calendar" />}>
+                    <CalendarScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/review/:weekStart?"
+                element={
+                  <Suspense
+                    fallback={<Skeleton label="Opening Weekly Review" />}
+                  >
+                    <ReviewScreen />
+                  </Suspense>
+                }
+              />
+              <Route path="/settings" element={<SettingsScreen />} />
+              <Route
+                path="/settings/backup"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening Backup" />}>
+                    <BackupScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/coach"
+                element={
+                  <Suspense
+                    fallback={<Skeleton label="Opening Growth Coach" />}
+                  >
+                    <CoachScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/settings/coach"
+                element={
+                  <Suspense
+                    fallback={<Skeleton label="Opening Coach settings" />}
+                  >
+                    <CoachSettingsScreen />
+                  </Suspense>
+                }
+              />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </div>
         <PwaUpdates />
       </ToastProvider>
     </HashRouter>

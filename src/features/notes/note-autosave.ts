@@ -1,3 +1,4 @@
+import { tabDraftPrefix } from '../../db/workspace-identifiers';
 import type { Note } from '../../db/models';
 import { registerPendingEdits } from '../../app/pending-edits';
 import { normalizeDocument } from './note-document';
@@ -7,7 +8,7 @@ import type { NoteDraft } from './notes-repository';
 const debounceMs = 300;
 const retries = [600, 1200, 2400, 5000];
 // Preserve the pre-rename namespace so pending edits can still recover on reload.
-const tabDraftPrefix = 'infinite:tab-draft:';
+
 const pendingNotes = new Map<string, NoteAutosave>();
 
 interface DraftCheckpoint extends NoteDraft {

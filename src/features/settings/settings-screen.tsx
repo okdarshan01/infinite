@@ -1,14 +1,15 @@
 import { ReviewReminderSettings } from '../review/review-reminder';
+import { BackupReminderCard } from './backup-reminder';
 import { productTagline } from '../../shared/brand';
 import { PlanningSettings } from './planning-settings';
 import { useCallback, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { settingsRepository } from '../../db/instance';
 import type { Theme } from '../../db/models';
 import { useSettings } from '../../app/settings-context';
 import { themeOptions } from '../../app/theme';
 import { Icon } from '../../shared/ui/icons';
-import { Card, EmptyState } from '../../shared/ui/surfaces';
+import { Card } from '../../shared/ui/surfaces';
 import { formatBytes } from '../library/library-domain';
 import { libraryRepository } from '../library/library-repository';
 import { useLiveData } from '../../shared/lib/use-live-data';
@@ -97,7 +98,7 @@ export function SettingsScreen() {
                   ? 'Calculating…'
                   : formatBytes(usage.data)}
             </p>
-            <Link to="/settings/backup">About backup and restore</Link>
+            <Link to="/settings/backup">Open backup and restore</Link>
           </div>
         </div>
       </Card>
@@ -111,6 +112,7 @@ export function SettingsScreen() {
           </div>
         </div>
       </Card>
+      <BackupReminderCard />
       <PlanningSettings />
       <ReviewReminderSettings />
       <Card>
@@ -123,34 +125,5 @@ export function SettingsScreen() {
         </div>
       </Card>
     </div>
-  );
-}
-
-export function BackupScreen() {
-  const { workspace } = useSettings();
-  const location = useLocation();
-  const fromOnboarding =
-    location.state?.fromOnboarding === true || !workspace.onboarded;
-
-  return (
-    <Card>
-      <EmptyState
-        title="Backup and restore are coming"
-        description="In a later milestone, you’ll be able to save a copy of your workspace and restore it in this browser."
-        icon={<Icon name="backup" />}
-        action={
-          <Link
-            to={fromOnboarding ? '/onboarding' : '/settings'}
-            state={
-              fromOnboarding
-                ? { returnTo: location.state?.returnTo }
-                : undefined
-            }
-          >
-            {fromOnboarding ? 'Back to welcome' : 'Back to Settings'}
-          </Link>
-        }
-      />
-    </Card>
   );
 }

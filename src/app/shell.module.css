@@ -338,3 +338,11 @@
     padding-block: var(--space-8);
   }
 }
+
+.recoveryStatus {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--ink);
+  background: var(--accent-wash);
+  text-align: center;
+}
