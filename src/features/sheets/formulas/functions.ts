@@ -67,6 +67,11 @@ function aggregate(operation: (values: number[]) => Scalar) {
   });
 }
 
+function shiftDecimal(value: number, places: number) {
+  const [digits, exponent = '0'] = String(value).split('e');
+  return Number(digits + 'e' + (Number(exponent) + places));
+}
+
 const total = (numbers: number[]) =>
   finite(numbers.reduce((sum, number) => sum + number, 0));
 const average = (numbers: number[]) =>
@@ -273,11 +278,10 @@ export const functions: ReadonlyMap<string, Definition> = new Map([
             '#VALUE!',
             'Use a whole number of places from −100 to 100.',
           );
-        const factor = 10 ** places;
+        const scaled = shiftDecimal(Math.abs(value), places);
+        if (!Number.isFinite(scaled)) return value;
         return finite(
-          (Math.sign(value) *
-            Math.round(Math.abs(value) * factor + Number.EPSILON)) /
-            factor,
+          Math.sign(value) * shiftDecimal(Math.round(scaled), -places),
         );
       }),
     ),

@@ -139,6 +139,8 @@ describe('function registry', () => {
     expect(value('=TODAY(2)')).toEqual(fault('#VALUE!'));
     expect(value('=NOW(2)')).toEqual(fault('#VALUE!'));
     expect(value('=MOD(2,0)')).toEqual(fault('#DIV/0!'));
+    expect(value('=ROUND(1.005,2)')).toBe(1.01);
+    expect(value('=ROUND(-125,-1)')).toBe(-130);
     expect(value('=AVERAGE(A3)')).toEqual(fault('#DIV/0!'));
     expect(value('=SUMIF(A1:A3,">1",C1:C2)')).toEqual(fault('#VALUE!'));
     expect(value('=AVERAGEIF(A1:A3,">100")')).toEqual(fault('#DIV/0!'));
@@ -231,6 +233,23 @@ describe('incremental dependency graph', () => {
     for (const column of [0, 1, 2])
       expect(result.values.get(formulaKey(0, column))).toEqual(fault('#CIRC!'));
     expect(result.values.get(formulaKey(0, 3))).toBe(0);
+  });
+
+  it('refreshes time-dependent formulas and their readers without recalculating unrelated cells', () => {
+    const engine = new Calculator(2, 3);
+    const before = { ...clock, now: () => new Date('2026-12-01T18:29:59Z') };
+    engine.update(
+      [
+        formula(0, 0, '=DAY(TODAY())'),
+        formula(0, 1, '=A1+10'),
+        formula(0, 2, '=3'),
+      ],
+      before,
+    );
+    const midnight = engine.update([], clock, true);
+    expect(midnight.evaluated).toBe(2);
+    expect(midnight.values.get(formulaKey(0, 1))).toBe(12);
+    expect(midnight.values.get(formulaKey(0, 2))).toBe(3);
   });
 
   it('evaluates a 5,000-formula chain without growing the JavaScript call stack', () => {

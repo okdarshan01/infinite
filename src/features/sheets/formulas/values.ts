@@ -1,6 +1,8 @@
 import {
   addDays,
   dayDistance,
+  firstLocalDate,
+  lastLocalDate,
   formatLocalDate,
   localDateAt,
   localDayFraction,
@@ -16,6 +18,8 @@ export type Scalar =
 export type Argument = Scalar | { values: Scalar[]; width: number };
 
 const dateOrigin = '1899-12-30';
+const firstSerial = dayDistance(dateOrigin, firstLocalDate);
+const lastSerial = dayDistance(dateOrigin, lastLocalDate);
 export function isDate(value: Scalar): value is DateValue {
   return !!value && typeof value === 'object' && 'day' in value;
 }
@@ -68,7 +72,11 @@ export function calendarValue(value: Scalar): LocalDate | FormulaError {
     return (
       readLocalDate(value) ?? error('#VALUE!', 'Enter a date as YYYY-MM-DD.')
     );
-  if (typeof value === 'number' && value >= -693593 && value <= 2958465)
+  if (
+    typeof value === 'number' &&
+    value >= firstSerial &&
+    value < lastSerial + 1
+  )
     return addDays(dateOrigin, Math.floor(value));
   return isError(value) ? value : error('#VALUE!');
 }
