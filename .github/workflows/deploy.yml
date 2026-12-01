@@ -1,0 +1,134 @@
+name: Deploy Liminal to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liminal-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Verify and package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Read GitHub Pages settings
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Verify base path
+        env:
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appBasePath } from './app.config.ts';
+          const pagesBase = (process.env.PAGES_BASE ?? '').replace(/\/+$/, '') + '/';
+          if (pagesBase !== appBasePath)
+            throw new Error(`GitHub Pages serves ${pagesBase}. The build expects ${appBasePath}.`);
+          NODE
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run test:smoke
+      - name: Upload browser reports on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-build-browser-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+      - name: Upload the checked static artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the static artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Report the published address
+        env:
+          LIVE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: printf '## Published site\n\n[Open Liminal](%s)\n' "$LIVE_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    name: Verify the live site
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke test the published artifact
+        env:
+          liminal_smoke_url: ${{ needs.deploy.outputs.url }}
+        run: |
+          test -n "$liminal_smoke_url"
+          npm run test:smoke
+      - name: Record the live test result and rollback path
+        if: always()
+        env:
+          LIVE_URL: ${{ needs.deploy.outputs.url }}
+          RESULT: ${{ job.status }}
+        run: |
+          {
+            printf '## Live smoke test\n\n[Open Liminal](%s)\n\n' "$LIVE_URL"
+            if [ "$RESULT" = success ]; then
+              printf 'Browser smoke checks passed.\n'
+            else
+              printf 'The live checks did not pass. In Actions, open the last successful **Deploy Liminal to Pages** run and choose **Re-run all jobs** to rebuild and redeploy its commit. If this was the first deployment, fix the issue and deploy from main again. See docs/deployment.md for details.\n'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload live test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-live-smoke-report
+          path: |
+            playwright-report/smoke/
+            test-results/smoke/
+          if-no-files-found: ignore

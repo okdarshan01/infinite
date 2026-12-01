@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:unit": "npm test",
     "test:e2e": "playwright test",
+    "test:smoke": "playwright test --config=playwright.smoke.config.ts",
     "icons:generate": "node scripts/generate-icons.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
