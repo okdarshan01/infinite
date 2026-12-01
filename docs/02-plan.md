@@ -26,8 +26,8 @@ Liminal is a calm, personal workspace where a learner can follow the evidence of
 | Growth Coach | Offline learning prompts, a local reflection draft, and human-help guidance. Exercise session-only BYOK streaming, a single local chat, message preview, and explicit reply-to-note and reply-to-goal actions in a dedicated mock build. The public build starts with live chat unavailable and explains its status. Release live chat only if the gates in the [architecture](architecture.md#growth-coach) are met and the deferral is explicitly revisited. |
 | Weekly Review | Use a guided Monday-start review with optional reflections, an energy check-in, an intention, and up to three focus goals. Save drafts locally, keep the completed look-back, browse history and eight-week trends, and choose an in-app reminder day. Save to Notes, export Markdown, or open an unsent Coach prompt. |
 | Global search | Find notes by title or plain-text body, PDFs by title, goals and habits by title, and saved reviews by week range or focus-goal title. Group results by type and link directly to each record. |
-| Command palette | Open via Ctrl+K, Cmd+K, or the visible launcher. Navigate with arrow keys and Enter, dismiss with Escape, and restore focus. Support navigation and quick note creation. |
-| Export and import backup | Export a versioned full workspace, including original PDFs. Validate and preview a restore before replacing current data. |
+| Command palette | Open via Ctrl+K, Cmd+K, or the visible launcher. Navigate with arrow keys and Enter, dismiss with Escape, and restore focus. Support navigation, quick note creation, and backup and restore entry points. |
+| Export and import backup | Export a versioned ZIP with optional PDF originals and opt-in Coach conversations. Validate it offline, offer a current-workspace safety copy, and require typed confirmation before atomic replacement. Add an in-app reminder and a separate confirmed erase action. |
 | Light and dark themes | Offer Light, Dark, and System in Settings. Apply to every view, including loading and offline states, and persist the selection on the device. |
 
 Keep formulas, custom sheet columns, OCR, calendar recurrence, month-to-year planning views, AI summaries, collaboration, and sync for later. A static host, installable PWA, accessibility, and reliable recovery support the whole MVP.
@@ -65,6 +65,8 @@ The review reminder appears on Today after the date heading and on the Weekly Re
 6. **Use Growth Coach.** Open Growth Coach, choose a prompt, and write a local reflection. When live chat is eligible, choose a provider in Settings, enter a session-only key, select which workspace categories may be offered, and return to compose a message. Review the exact content and destination, then confirm to stream the response. Stop, retry, or regenerate with a fresh preview. Copy a reply or explicitly review and save it to an existing note or a new goal. A crisis response shows reviewed human-help guidance without sending a provider request.
 7. **Run a weekly review.** Open the current week or catch up from history. Review recorded activity, optionally answer prompts, and choose an intention or focus goals. Add a study task to Calendar if useful. Complete the review to save its look-back, then reopen it or export a local copy when needed.
 
+8. **Back up, restore, or erase workspace data.** Choose data areas in Settings and save an archive. Choose a backup to validate and compare it offline, download a safety copy if needed, then confirm replacement. To start over, choose the separate erase action and confirm it after the safety-copy offer.
+
 ## Four-week milestone plan
 
 Plan for 20 working days. Build spans four calendar weeks and ends on working day 17. Reserve days 18–20 for the five release stages. The [backlog](backlog.md) gives each story a milestone and its acceptance checks.
@@ -75,8 +77,10 @@ B1 needs a GitHub repository remote with Actions available for the first feature
 | --- | --- | --- |
 | B1 · Foundation | Week 1, days 1–5 | Bootstrap the app, route shell, design tokens, themes, Dexie, and installable offline shell. Set up GitHub Actions CI on the first scaffold PR with format, lint, strict typecheck, unit tests, build, and a Playwright smoke test. Verify a repository-subpath deep link and offline reload. |
 | B2 · Connected reading | Week 2, days 6–10 | Ship notes, goal creation, the PDF reader, highlights, and highlight-to-note links. Confirm first-note usability and run the 20 MB PDF timing check early. |
-| B3 · Progress and recovery | Week 3, days 11–15 | Deliver the habit table, calendar, Weekly Review, global search, palette, and full backup restore. Walk the connected learning workflow and round-trip a populated workspace with PDFs. |
+| B3 · Progress and recovery | Week 3, days 11–15 | Deliver the habit table, calendar, Weekly Review, global search, and palette. Walk the connected learning workflow. The dedicated recovery milestone carries the backup work. |
 | B4 · Coach and integration | Week 4, days 16–17 | Finish offline coach prompts and help, run the mock streaming, consent, and crisis suites, and close cross-module integration gaps. Verify the public build makes zero coach requests when live access is deferred. |
+
+The owner assigned backup delivery to Build Milestone 8 before Test. Its added scope includes optional PDF omission, opt-in Coach conversation export, palette commands, an in-app reminder, and device erasure. The release still defers merge restore and passphrase encryption. [Recovery decision](adr/015-backup-recovery.md)
 
 | Reserved stage | Time | Exit checks |
 | --- | --- | --- |
@@ -90,5 +94,5 @@ B1 needs a GitHub repository remote with Actions available for the first feature
 
 - Recruit the five first-time testers during B1 and run the first-note and connected-workflow tasks as their slices become available. Use the pass conditions from [Understand](01-understand.md#proposed-release-criteria) and record aggregate results.
 - Start with a 4-core laptop, 8 GB RAM, SSD, default power mode, and a 1440 × 900 CSS-pixel viewport as the reference class. Record the exact machine, OS, browser versions, production commit, and synthetic fixture checksums in Test evidence. Use both target browsers and obtain ten fresh page loads for the PDF measure in each.
-- Prove Pages subpath and offline reload in B1, rich-text and PDF selection with the keyboard in B2, and multi-tab interruption and quota recovery in B3. Keep live calls deferred if the provider and safety evidence is incomplete in B4.
+- Prove Pages subpath and offline reload in B1, rich-text and PDF selection with the keyboard in B2, and multi-tab interruption and quota recovery in Milestone 8. Keep live calls deferred if the provider and safety evidence is incomplete in B4.
 - Protect the release days. If estimates slip, reduce convenience detail inside stories before trading away offline use, restore, keyboard access, or the release checks.
