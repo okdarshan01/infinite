@@ -32,6 +32,21 @@ const legacyCachePaths = ['/infinite/', '/Infinite/'];
 const legacyCachePrefix = 'infinite-precache-v2-';
 const tabInstance = crypto.randomUUID();
 export const refreshWorkspaceEvent = 'liminal-refresh-workspace';
+let showErasureResult = false;
+
+export function handleErasureResult() {
+  showErasureResult = true;
+  window.location.hash = '/onboarding?erased=1';
+  window.dispatchEvent(new Event(refreshWorkspaceEvent));
+}
+
+export function erasureResultVisible() {
+  return showErasureResult;
+}
+
+export function clearErasureResult() {
+  showErasureResult = false;
+}
 
 function channelFor() {
   return typeof BroadcastChannel === 'undefined'

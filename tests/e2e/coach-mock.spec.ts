@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { zipParts } from '../fixtures/backup-zip';
 import { appBasePath } from '../../app.config';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base } from '@playwright/test';
@@ -463,4 +465,39 @@ test('opens an unsent weekly prompt, keeps reflection private, and still interce
     page.getByRole('dialog', { name: 'Find support now' }),
   ).toBeVisible();
   expect(coachRequests).toHaveLength(1);
+});
+
+test('a complete backup includes opted-in conversation data and excludes the actual session key', async ({
+  page,
+}) => {
+  await openCoach(page);
+  await configure(page);
+  await page.getByRole('link', { name: 'Back to Growth Coach' }).click();
+  await send(page, 'Plan a short reading session.');
+  await expect(page.getByText(mockReply, { exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      configurable: true,
+      value: undefined,
+    });
+  });
+  await page.goto('#/settings/backup');
+  const conversations = page.getByLabel('Include Coach conversations');
+  await expect(conversations).not.toBeChecked();
+  await conversations.check();
+  const pending = page.waitForEvent('download');
+  await page
+    .getByRole('button', { name: 'Download backup', exact: true })
+    .click();
+  const path = await (await pending).path();
+  const bytes = await readFile(path!);
+  expect(bytes.includes(Buffer.from(mockKey))).toBe(false);
+  const parts = await zipParts(new Blob([new Uint8Array(bytes)]));
+  expect(await parts.get('coach.json')?.text()).toContain(
+    'Plan a short reading session.',
+  );
+  expect(await parts.get('settings.json')?.text()).not.toContain('provider');
+  await expect(
+    page.getByText('Backup file ready.', { exact: true }),
+  ).toBeVisible();
 });

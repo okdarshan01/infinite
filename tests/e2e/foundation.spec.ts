@@ -121,7 +121,7 @@ test('preserves a first-visit deep link through the backup preview and welcome s
   await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
   await page.getByRole('link', { name: 'Restore a backup' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Backup and restore are coming' }),
+    page.getByRole('heading', { name: 'Restore from backup' }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Back to welcome' }).click();
   await page.getByRole('button', { name: 'Skip', exact: true }).click();
@@ -144,9 +144,9 @@ test('renders all planned routes and provides recovery for missing paths', async
     page.getByRole('link', { name: 'Notes', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   await page.getByRole('link', { name: 'Settings' }).click();
-  await page.getByRole('link', { name: 'About backup and restore' }).click();
+  await page.getByRole('link', { name: 'Open backup and restore' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Backup and restore are coming' }),
+    page.getByRole('heading', { name: 'Restore from backup' }),
   ).toBeVisible();
 });
 

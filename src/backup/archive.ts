@@ -432,7 +432,13 @@ export async function verifyArchive(
         throw new BackupError(
           path + ' does not match its declared record count.',
         );
-      areas[name] = part.map(object);
+      try {
+        areas[name] = part.map(object);
+      } catch {
+        throw new BackupError(
+          path + ' contains a record Liminal couldn’t read.',
+        );
+      }
       expected.delete(path);
       progress('Checking backup files', ++checked, entries.size);
     }

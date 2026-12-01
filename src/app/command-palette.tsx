@@ -134,6 +134,16 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       label: "Go to this week's review",
       icon: 'review' as IconName,
     },
+    {
+      path: 'backup-export',
+      label: 'Back up my data',
+      icon: 'backup' as IconName,
+    },
+    {
+      path: 'backup-restore',
+      label: 'Restore from backup',
+      icon: 'backup' as IconName,
+    },
     { path: 'new-note', label: 'New note', icon: 'notes' as IconName },
   ];
   const matches = term
@@ -194,6 +204,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         );
         onClose();
         void navigate(reviewPath(review.weekStart));
+      } else if (path === 'backup-export' || path === 'backup-restore') {
+        onClose();
+        void navigate('/settings/backup', {
+          state: {
+            backupIntent: path === 'backup-export' ? 'export' : 'restore',
+          },
+        });
       } else {
         onClose();
         void navigate(path === 'go-today' ? '/calendar' : path);
