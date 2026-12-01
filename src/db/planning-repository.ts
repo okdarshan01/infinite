@@ -657,9 +657,13 @@ export class PlanningRepository {
   }
 
   async linkOptions(workspaceId: string) {
-    const [notes, pdfs] = await Promise.all([
+    const [notes, pdfs, spreadsheets] = await Promise.all([
       this.workspaceRows(this.db.notes, workspaceId),
       this.workspaceRows(this.db.libraryItems, workspaceId),
+      this.db.spreadsheets
+        .where('[workspaceId+updatedAt]')
+        .between([workspaceId, ''], [workspaceId, '\uffff'], true, true)
+        .toArray(),
     ]);
     return [
       ...notes
@@ -669,6 +673,14 @@ export class PlanningRepository {
           id: note.noteId,
           label: note.title.trim() || 'Untitled note',
           goalId: note.goalId,
+        })),
+      ...spreadsheets
+        .filter((sheet) => !sheet.trashedAt && !sheet.archived)
+        .map((sheet) => ({
+          kind: 'sheet' as const,
+          id: sheet.sheetId,
+          label: sheet.title,
+          goalId: undefined,
         })),
       ...pdfs.map((pdf) => ({
         kind: 'pdf' as const,
@@ -726,6 +738,11 @@ export class PlanningRepository {
           ...link,
           label: note.title.trim() || 'Untitled note',
         });
+      } else if (link.kind === 'sheet') {
+        const sheet = await this.db.spreadsheets.get([workspaceId, link.id]);
+        if (!sheet || sheet.trashedAt || sheet.archived)
+          throw new PlanningError('That sheet is no longer available.');
+        unique.set(key, { ...link, label: sheet.title });
       } else {
         const item = await this.db.libraryItems.get([workspaceId, link.id]);
         if (!item) throw new PlanningError('That PDF is no longer available.');
@@ -753,6 +770,7 @@ export class PlanningRepository {
       calendarItems,
       notes,
       libraryItems,
+      spreadsheets,
     } = this.db;
     const run = async () =>
       this.db.transaction(
@@ -767,6 +785,7 @@ export class PlanningRepository {
           calendarItems,
           notes,
           libraryItems,
+          spreadsheets,
         ],
         async () => {
           const meta = await deviceMeta.get('device');

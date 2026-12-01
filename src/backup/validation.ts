@@ -1,5 +1,13 @@
 import { databaseSchemaVersion, migrateWorkspaceRows } from '../db/database';
+import { cellColors, cellFills, cellKinds } from '../db/models';
 import type { Habit, WorkspaceSettings } from '../db/models';
+import {
+  maxCellLength,
+  maxColumns,
+  maxRows,
+  maxWidth,
+  minWidth,
+} from '../features/sheets/sheet-domain';
 import {
   normalizeDocument,
   plainTextOf,
@@ -141,7 +149,11 @@ const rule: Inspector = (value) => {
     return invalid();
   return result;
 };
-const link = fields({ kind: choice('note', 'pdf'), id, label: text(300) });
+const link = fields({
+  kind: choice('note', 'pdf', 'sheet'),
+  id,
+  label: text(300),
+});
 const openPdfSource = fields({
   itemId: optional(id),
   pdfTitle: text(300),
@@ -225,6 +237,43 @@ const checks = {
     title: text(160),
     kind: choice('habits'),
     frozenHeader: optional(bool),
+  }),
+  spreadsheets: fields({
+    ...editable,
+    sheetId: id,
+    title: text(120, 1),
+    description: text(1000),
+    tagIds: ids,
+    columns: array(
+      fields({
+        id,
+        header: text(120),
+        width: (value) => integer(value, minWidth, maxWidth),
+        kind: choice(...cellKinds),
+      }),
+      maxColumns,
+    ),
+    rowCount: (value) => integer(value, 1, maxRows),
+    frozen: bool,
+    archived: bool,
+    trashedAt: nullable(stamp),
+  }),
+  'spreadsheet-rows': fields({
+    sheetId: id,
+    row: (value) => integer(value, 0, maxRows - 1),
+    cells: (value) => {
+      const options = Object.entries(object(value));
+      if (!options.length || options.length > maxColumns) return invalid();
+      const cell = fields({
+        raw: text(maxCellLength),
+        bold: optional(bool),
+        color: optional(choice(...cellColors)),
+        fill: optional(choice(...cellFills)),
+      });
+      return Object.fromEntries(
+        options.map(([key, data]) => [id(key), cell(data)]),
+      );
+    },
   }),
   habits: fields({
     habitId: id,
@@ -397,6 +446,8 @@ function rawAreas(rows: WorkspaceRows): Areas {
     folders: rows.noteFolders.map(stripStorage),
     tags: rows.noteTags.map(stripStorage),
     sheets: rows.sheets.map(stripStorage),
+    spreadsheets: rows.spreadsheets.map(stripStorage),
+    'spreadsheet-rows': rows.spreadsheetRows.map(stripStorage),
     habits,
     'habit-logs': rows.habitLogs.map(stripStorage),
     library: rows.libraryItems.map(stripStorage),
@@ -494,6 +545,8 @@ export function unpackAreas(areas: Areas): WorkspaceRows {
     noteFolders: typed('folders'),
     noteTags: typed('tags'),
     sheets: typed('sheets'),
+    spreadsheets: typed('spreadsheets'),
+    spreadsheetRows: typed('spreadsheet-rows'),
     habitLogs: typed('habit-logs'),
     libraryItems: typed('library'),
     highlights: typed('highlights'),
@@ -503,6 +556,39 @@ export function unpackAreas(areas: Areas): WorkspaceRows {
     weeklyReviews: typed('weekly-reviews'),
     coachMessages: typed('coach'),
   };
+  const spreadsheets = unique(
+    rows.spreadsheets,
+    (sheet) => sheet.sheetId,
+    'Spreadsheets',
+  );
+  const columns = new Map(
+    [...spreadsheets].map(([sheetId, sheet]) => {
+      if (!sheet.columns.length)
+        throw new BackupError('A spreadsheet has no columns.');
+      return [
+        sheetId,
+        unique(sheet.columns, (column) => column.id, 'Spreadsheet columns'),
+      ];
+    }),
+  );
+  unique(
+    rows.spreadsheetRows,
+    (row) => row.sheetId + ':' + row.row,
+    'Spreadsheet rows',
+  );
+  for (const row of rows.spreadsheetRows) {
+    const sheet = spreadsheets.get(row.sheetId);
+    if (
+      !sheet ||
+      row.row >= sheet.rowCount ||
+      Object.keys(row.cells).some(
+        (cell) => !columns.get(row.sheetId)?.has(cell),
+      )
+    )
+      throw new BackupError(
+        'A spreadsheet row refers to a missing sheet, row, or column.',
+      );
+  }
   const habits = typed<Habit & { sheetId: string }>('habits');
   const sheetIndex = unique(rows.sheets, (s) => s.sheetId, 'Sheets');
   if (sheetIndex.size > 1)

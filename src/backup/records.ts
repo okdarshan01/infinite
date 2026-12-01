@@ -11,6 +11,8 @@ import type {
   NoteFolder,
   NoteTag,
   Sheet,
+  Spreadsheet,
+  SpreadsheetRow,
   WeeklyReview,
   WorkspaceSettings,
   PdfBlob,
@@ -23,6 +25,8 @@ export const tables = [
   'noteFolders',
   'noteTags',
   'sheets',
+  'spreadsheets',
+  'spreadsheetRows',
   'habitLogs',
   'libraryItems',
   'highlights',
@@ -40,6 +44,8 @@ export type WorkspaceRows = {
   noteFolders: NoteFolder[];
   noteTags: NoteTag[];
   sheets: Sheet[];
+  spreadsheets: Spreadsheet[];
+  spreadsheetRows: SpreadsheetRow[];
   habitLogs: HabitLog[];
   libraryItems: LibraryItem[];
   highlights: Highlight[];

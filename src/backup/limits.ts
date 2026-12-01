@@ -18,6 +18,8 @@ export const sections = [
   'folders',
   'tags',
   'sheets',
+  'spreadsheets',
+  'spreadsheet-rows',
   'habits',
   'habit-logs',
   'library',

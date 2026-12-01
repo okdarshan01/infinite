@@ -49,6 +49,8 @@ const labels = [
   ['highlights', 'Highlights'],
   ['goals', 'Goals'],
   ['milestones', 'Milestones'],
+  ['spreadsheets', 'Spreadsheets'],
+  ['spreadsheet-rows', 'Spreadsheet rows'],
   ['habits', 'Habits'],
   ['habit-logs', 'Check-ins'],
   ['calendar', 'Calendar items'],
@@ -380,6 +382,7 @@ export default function BackupScreen() {
                 ['Highlights', options.pdfs ? current.counts.highlights : 0],
                 ['Goals', current.counts.goals],
                 ['Habits', current.habits],
+                ['Spreadsheets', current.counts.spreadsheets],
                 ['Calendar items', current.counts.calendarItems],
                 ['Weekly reviews', current.counts.weeklyReviews],
                 [

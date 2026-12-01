@@ -102,6 +102,28 @@ export async function backupWorkspace(workspaceId: string, pdfBytes?: number) {
         ],
       },
     ],
+    spreadsheets: [
+      {
+        ...editable,
+        sheetId: 'sample-grid',
+        title: 'Study tracker',
+        description: '',
+        tagIds: ['study'],
+        columns: [{ id: 'topic', header: 'Topic', width: 144, kind: 'text' }],
+        rowCount: 30,
+        frozen: true,
+        archived: false,
+        trashedAt: null,
+      },
+    ],
+    spreadsheetRows: [
+      {
+        workspaceId,
+        sheetId: 'sample-grid',
+        row: 12,
+        cells: { topic: { raw: '=Sample text', bold: true, fill: 'info' } },
+      },
+    ],
     habitLogs: [
       {
         workspaceId,

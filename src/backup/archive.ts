@@ -248,6 +248,8 @@ export function readManifest(value: unknown): Manifest {
       tags: 2,
       milestones: 4,
       links: 4,
+      spreadsheets: 8,
+      'spreadsheet-rows': 8,
     };
     for (const section of sections) {
       if (

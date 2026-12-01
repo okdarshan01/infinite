@@ -247,8 +247,14 @@ describe('portable archive', () => {
       },
     ];
     await replaceJson(parts, 'weekly-reviews.json', old);
+    parts.delete('spreadsheets.json');
+    parts.delete('spreadsheet-rows.json');
     await editManifest(parts, (manifest) => {
       manifest.schemaVersion = 6;
+      for (const name of ['spreadsheets', 'spreadsheet-rows'] as const) {
+        delete manifest.sections[name];
+        delete manifest.entries[name + '.json'];
+      }
     });
     const verified = await verifyArchive(
       await makeZip(parts),
@@ -256,6 +262,8 @@ describe('portable archive', () => {
       noProgress,
       pdfReader,
     );
+    expect(verified.rows.spreadsheets).toEqual([]);
+    expect(verified.rows.spreadsheetRows).toEqual([]);
     expect(verified.rows.weeklyReviews[0]).toMatchObject({
       wins: 'Older reflection',
       intention: 'Read',
