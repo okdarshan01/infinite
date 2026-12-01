@@ -23,3 +23,4 @@ Each entry includes the stage and date, work completed, Codex capabilities and a
 - [PDF.js security update](chore-pdfjs-security-update.md)
 - [10 · Build milestone 8 · Backup and Restore](10-build-m8-backup.md)
 - [Early GitHub Pages deployment](chore-early-deploy.md)
+- [11 · Build milestone 9 · Sheets grid](11-build-m9-sheets-grid.md)
