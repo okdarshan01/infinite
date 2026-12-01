@@ -1,5 +1,6 @@
 import { workspaceDatabaseName } from './workspace-identifiers';
 import Dexie from 'dexie';
+import { preserveLiteralCells } from './models';
 import type { Table, Transaction } from 'dexie';
 import type {
   CalendarItem,
@@ -192,6 +193,16 @@ const schemaV8: SchemaVersion = {
   },
 };
 
+const schemaV9: SchemaVersion = {
+  version: 9,
+  stores: {},
+  workspaceUpgrade: async (transaction) => {
+    await transaction.modify<SpreadsheetRow>('spreadsheetRows', ({ cells }) => {
+      if (cells && typeof cells === 'object') preserveLiteralCells(cells);
+    });
+  },
+};
+
 export const schemaVersions: readonly SchemaVersion[] = [
   schemaV1,
   schemaV2,
@@ -201,6 +212,7 @@ export const schemaVersions: readonly SchemaVersion[] = [
   schemaV6,
   schemaV7,
   schemaV8,
+  schemaV9,
 ];
 export const databaseSchemaVersion = schemaVersions.at(-1)!.version;
 

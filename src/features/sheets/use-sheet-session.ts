@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { registerPendingEdits } from '../../app/pending-edits';
 import { tabDraftPrefix } from '../../db/workspace-identifiers';
+import { preserveLiteralCells } from '../../db/models';
 import type { Spreadsheet, SpreadsheetRow } from '../../db/models';
 import { SheetConflict, SheetError } from './sheet-domain';
 import type { SheetDocument } from './sheet-domain';
 import { changedRows, sheetRepository } from './sheet-repository';
 
 type Draft = {
+  version?: 9;
   revision: number;
   sheet: Spreadsheet;
   rows: [number, SpreadsheetRow['cells'] | null][];
@@ -21,7 +23,11 @@ function restore(key: string, original: SheetDocument) {
     const draft = JSON.parse(value) as Draft;
     const rows = new Map(original.rows);
     for (const [row, values] of draft.rows) {
-      if (values) rows.set(row, values);
+      if (values)
+        rows.set(
+          row,
+          draft.version === 9 ? values : preserveLiteralCells(values),
+        );
       else rows.delete(row);
     }
     return {
@@ -89,6 +95,7 @@ export function useSheetSession(original: SheetDocument) {
         sessionStorage.setItem(
           key,
           JSON.stringify({
+            version: 9,
             revision: before.sheet.revision,
             sheet: next.sheet,
             rows,

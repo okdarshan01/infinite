@@ -19,10 +19,10 @@ afterEach(async () => {
 });
 
 describe('workspace schema', () => {
-  it('opens v8 with the planned tables and local-first defaults', async () => {
+  it('opens v9 with the planned tables and local-first defaults', async () => {
     const db = freshDatabase();
     const settings = await new SettingsRepository(db).read();
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(db.tables.map((table) => table.name)).toEqual([
       'workspaceGenerations',
       'deviceMeta',

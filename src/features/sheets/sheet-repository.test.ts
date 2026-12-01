@@ -31,7 +31,7 @@ it('upgrades a v7 database and preserves its habit sheets', async () => {
   db.close();
   db = new WorkspaceDatabase(name);
   await db.open();
-  expect(db.verno).toBe(8);
+  expect(db.verno).toBe(9);
   expect(
     await db.sheets.get([workspace.workspaceId, previous.sheetId]),
   ).toEqual(previous);
@@ -83,4 +83,38 @@ it('writes sparse batches atomically, detects stale data and removes trashed row
     'Synthetic copy',
   ]);
   expect(await db.spreadsheetRows.count()).toBe(1);
+});
+
+it('preserves leading equals signs, apostrophes and formatting across the v8 upgrade', async () => {
+  const name = 'spreadsheet-literals-' + crypto.randomUUID();
+  db = new WorkspaceDatabase(
+    name,
+    schemaVersions.filter(({ version }) => version <= 8),
+  );
+  const {
+    workspace: { workspaceId },
+  } = await new SettingsRepository(db).read();
+  const repository = new SheetRepository(db);
+  const sheet = await repository.create(workspaceId, 'Part 1 synthetic');
+  await repository.updateCellsBatch(workspaceId, sheet.sheetId, [
+    { row: 0, column: 0, cell: { raw: '=SUM(A2:A3)', bold: true } },
+    { row: 0, column: 1, cell: { raw: "'a" } },
+    { row: 1, column: 0, cell: { raw: 'plain text' } },
+  ]);
+  const before = (await repository.read(workspaceId, sheet.sheetId))!;
+  db.close();
+  db = new WorkspaceDatabase(name);
+  const restored = (await new SheetRepository(db).read(
+    workspaceId,
+    sheet.sheetId,
+  ))!;
+  expect(db.verno).toBe(9);
+  expect(restored.sheet).toEqual(before.sheet);
+  expect(cellAt(restored, 0, 0)).toEqual({
+    raw: '=SUM(A2:A3)',
+    bold: true,
+    literal: true,
+  });
+  expect(cellAt(restored, 0, 1)).toEqual({ raw: "'a", literal: true });
+  expect(cellAt(restored, 1, 0)).toEqual({ raw: 'plain text' });
 });
