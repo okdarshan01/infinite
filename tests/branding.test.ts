@@ -19,8 +19,8 @@ const exceptions = [
     reason: 'Tabs from both versions must acquire the same write lock.',
   },
   {
-    file: 'src/features/notes/note-autosave.ts',
-    line: "const tabDraftPrefix = 'infinite:tab-draft:';",
+    file: 'src/db/workspace-identifiers.ts',
+    line: "export const tabDraftPrefix = 'infinite:tab-draft:';",
     reason: 'Existing interrupted note edits must remain recoverable.',
   },
   {
@@ -33,6 +33,16 @@ const exceptions = [
     file: 'public/prune-legacy-precache.js',
     line: "const previousPrefix = 'infinite-precache-v2-';",
     reason: 'Deleting the retired precache requires its exact historical key.',
+  },
+  {
+    file: 'src/backup/operations.ts',
+    line: "const legacyCachePaths = ['/infinite/', '/Infinite/'];",
+    reason: 'Explicit erasure also clears only the two historical app caches.',
+  },
+  {
+    file: 'src/backup/operations.ts',
+    line: "const legacyCachePrefix = 'infinite-precache-v2-';",
+    reason: 'Historical app caches use the original prefix.',
   },
   {
     file: 'README.md',

@@ -23,10 +23,19 @@ import type {
   WorkspaceSettings,
 } from './models';
 
+interface Migration {
+  modify<T extends object>(
+    table: string,
+    change: Partial<T> | ((record: T) => void),
+  ): Promise<void>;
+  resetCoach(): Promise<void>;
+}
+
 interface SchemaVersion {
   version: number;
   stores: Record<string, string | null>;
   upgrade?: (transaction: Transaction) => Promise<void>;
+  workspaceUpgrade?: (migration: Migration) => Promise<void>;
 }
 
 const schemaV1: SchemaVersion = {
@@ -59,8 +68,8 @@ const schemaV2: SchemaVersion = {
     noteFolders: '[workspaceId+folderId]',
     noteTags: '[workspaceId+tagId]',
   },
-  upgrade: async (transaction) => {
-    await transaction.table('notes').toCollection().modify({
+  workspaceUpgrade: async (transaction) => {
+    await transaction.modify('notes', {
       folderId: null,
       tagIds: [],
       pinned: false,
@@ -78,28 +87,22 @@ const schemaV3: SchemaVersion = {
     highlights:
       '[workspaceId+highlightId], [workspaceId+itemId+page], [workspaceId+itemId]',
   },
-  upgrade: async (transaction) => {
-    await transaction
-      .table<LibraryItem>('libraryItems')
-      .toCollection()
-      .modify((item) => {
-        item.lastZoom = 'width';
-        item.status =
-          item.lastPage > 1
-            ? item.lastPage === item.pageCount
-              ? 'finished'
-              : 'reading'
-            : 'to-read';
-        item.progress =
-          item.lastPage > 1
-            ? Math.round((item.lastPage / Math.max(item.pageCount, 1)) * 100)
-            : 0;
-        item.tagIds = [];
-      });
-    await transaction
-      .table<Highlight>('highlights')
-      .toCollection()
-      .modify({ tone: 'sage' });
+  workspaceUpgrade: async (transaction) => {
+    await transaction.modify<LibraryItem>('libraryItems', (item) => {
+      item.lastZoom = 'width';
+      item.status =
+        item.lastPage > 1
+          ? item.lastPage === item.pageCount
+            ? 'finished'
+            : 'reading'
+          : 'to-read';
+      item.progress =
+        item.lastPage > 1
+          ? Math.round((item.lastPage / Math.max(item.pageCount, 1)) * 100)
+          : 0;
+      item.tagIds = [];
+    });
+    await transaction.modify<Highlight>('highlights', { tone: 'sage' });
   },
 };
 
@@ -110,56 +113,38 @@ const schemaV4: SchemaVersion = {
     habitLogs:
       '[workspaceId+sheetId+habitId+localDate], [workspaceId+localDate], [workspaceId+sheetId+habitId]',
   },
-  upgrade: async (transaction) => {
-    await transaction
-      .table<Sheet>('sheets')
-      .toCollection()
-      .modify((sheet) => {
-        sheet.habits = sheet.habits.map((habit) => ({
-          ...habit,
-          revision: 0,
-          links: [],
-          startOn: habit.createdOn,
-          schedules: [
-            { effectiveOn: habit.createdOn, rule: { kind: 'daily' } },
-          ],
-        }));
-      });
-    await transaction
-      .table<HabitLog>('habitLogs')
-      .toCollection()
-      .modify({ state: 'completed' });
-    await transaction
-      .table<CalendarItem>('calendarItems')
-      .toCollection()
-      .modify({
-        kind: 'event',
-        completed: false,
+  workspaceUpgrade: async (transaction) => {
+    await transaction.modify<Sheet>('sheets', (sheet) => {
+      sheet.habits = sheet.habits.map((habit) => ({
+        ...habit,
+        revision: 0,
         links: [],
-      });
+        startOn: habit.createdOn,
+        schedules: [{ effectiveOn: habit.createdOn, rule: { kind: 'daily' } }],
+      }));
+    });
+    await transaction.modify<HabitLog>('habitLogs', { state: 'completed' });
+    await transaction.modify<CalendarItem>('calendarItems', {
+      kind: 'event',
+      completed: false,
+      links: [],
+    });
   },
 };
 
 const schemaV5: SchemaVersion = {
   version: 5,
   stores: {},
-  upgrade: async (transaction) => {
-    await transaction
-      .table<Sheet>('sheets')
-      .toCollection()
-      .modify({ frozenHeader: true });
+  workspaceUpgrade: async (transaction) => {
+    await transaction.modify<Sheet>('sheets', { frozenHeader: true });
   },
 };
 
 const schemaV6: SchemaVersion = {
   version: 6,
   stores: {},
-  upgrade: async (transaction) => {
-    await transaction.table('deviceSettings').update('device', {
-      coachNoticeAccepted: false,
-      allowedContext: [],
-      provider: undefined,
-    });
+  workspaceUpgrade: async (transaction) => {
+    await transaction.resetCoach();
   },
 };
 
@@ -177,26 +162,23 @@ const schemaV7: SchemaVersion = {
       '[workspaceId+noteId], [workspaceId+goalId], [workspaceId+updatedAt], &[workspaceId+highlightId], &[workspaceId+reviewWeekStart]',
     reviewCheckpoints: '[workspaceId+weekStart]',
   },
-  upgrade: async (transaction) => {
-    await transaction
-      .table<PreviousReview>('weeklyReviews')
-      .toCollection()
-      .modify((review) => {
-        review.reviewId = 'review-' + review.weekStart;
-        review.status = 'draft';
-        review.wins = review.reflection ?? '';
-        review.challenges = '';
-        review.learned = '';
-        review.intention = review.nextAction ?? '';
-        review.focusGoalIds = [];
-        review.createdAt ??=
-          review.savedAt ?? review.weekStart + 'T00:00:00.000Z';
-        review.updatedAt ??= review.savedAt ?? review.createdAt;
-        review.revision ??= 0;
-        delete review.reflection;
-        delete review.nextAction;
-        delete review.savedAt;
-      });
+  workspaceUpgrade: async (transaction) => {
+    await transaction.modify<PreviousReview>('weeklyReviews', (review) => {
+      review.reviewId = 'review-' + review.weekStart;
+      review.status = 'draft';
+      review.wins = review.reflection ?? '';
+      review.challenges = '';
+      review.learned = '';
+      review.intention = review.nextAction ?? '';
+      review.focusGoalIds = [];
+      review.createdAt ??=
+        review.savedAt ?? review.weekStart + 'T00:00:00.000Z';
+      review.updatedAt ??= review.savedAt ?? review.createdAt;
+      review.revision ??= 0;
+      delete review.reflection;
+      delete review.nextAction;
+      delete review.savedAt;
+    });
   },
 };
 
@@ -209,6 +191,53 @@ export const schemaVersions: readonly SchemaVersion[] = [
   schemaV6,
   schemaV7,
 ];
+export const databaseSchemaVersion = schemaVersions.at(-1)!.version;
+
+export async function migrateWorkspaceRows(
+  version: number,
+  rows: Record<string, object[]>,
+) {
+  const migration: Migration = {
+    async modify<T extends object>(
+      table: string,
+      change: Partial<T> | ((record: T) => void),
+    ) {
+      for (const row of rows[table] ?? []) {
+        if (typeof change === 'function') change(row as T);
+        else Object.assign(row, change);
+      }
+    },
+    async resetCoach() {
+      // Device data never enters a portable workspace.
+    },
+  };
+  for (const schema of schemaVersions) {
+    if (schema.version > version) await schema.workspaceUpgrade?.(migration);
+  }
+}
+
+function indexedMigration(transaction: Transaction): Migration {
+  return {
+    async modify<T extends object>(
+      table: string,
+      change: Partial<T> | ((record: T) => void),
+    ) {
+      const rows = transaction.table<T>(table).toCollection();
+      await rows.modify((row) => {
+        if (typeof change === 'function') change(row);
+        else Object.assign(row, change);
+      });
+    },
+    async resetCoach() {
+      await transaction.table('deviceSettings').update('device', {
+        coachNoticeAccepted: false,
+        allowedContext: [],
+        provider: undefined,
+      });
+    },
+  };
+}
+
 type EntityKey = [workspaceId: string, entityId: string];
 
 export class WorkspaceDatabase extends Dexie {
@@ -234,10 +263,21 @@ export class WorkspaceDatabase extends Dexie {
   constructor(name = workspaceDatabaseName, versions = schemaVersions) {
     super(name);
 
-    for (const { version, stores, upgrade } of versions) {
+    for (const { version, stores, upgrade, workspaceUpgrade } of versions) {
       const definition = this.version(version).stores(stores);
+      if (workspaceUpgrade)
+        definition.upgrade((transaction) =>
+          workspaceUpgrade(indexedMigration(transaction)),
+        );
       if (upgrade) definition.upgrade(upgrade);
     }
+
+    this.on('versionchange', (event) => {
+      if (event.newVersion !== null) return;
+      // An erase from another tab needs this connection to release immediately.
+      this.close({ disableAutoOpen: false });
+      return false;
+    });
 
     this.on('populate', async (transaction) => {
       const workspaceId = crypto.randomUUID();

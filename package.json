@@ -25,6 +25,7 @@
     "@tiptap/pm": "^3.35.1",
     "@tiptap/react": "^3.35.1",
     "@tiptap/starter-kit": "^3.35.1",
+    "@zip.js/zip.js": "^2.25.1",
     "dexie": "^4.2.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.2.4",

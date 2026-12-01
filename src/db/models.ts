@@ -276,6 +276,8 @@ export interface DeviceSettings {
   pdfSoftSurround?: boolean;
   libraryPersistence?: 'granted' | 'unavailable';
   lastBackupAt?: string;
+  backupSnoozeUntil?: LocalDate;
+  backupReminderDisabled?: boolean;
   helpRegion?: string;
   coachNoticeAccepted?: boolean;
   provider?: { origin: string; path: string; model: string };

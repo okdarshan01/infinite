@@ -35,7 +35,8 @@ export function detachPdfSource(
 ): DocumentNode {
   if (
     document.type === 'pdfSource' &&
-    ((itemId && document.attrs?.itemId === itemId) ||
+    ((!itemId && !highlightId) ||
+      (itemId && document.attrs?.itemId === itemId) ||
       (highlightId && document.attrs?.highlightId === highlightId))
   ) {
     return { type: 'text', text: String(document.attrs?.label ?? '') };

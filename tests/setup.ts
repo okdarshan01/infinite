@@ -6,7 +6,10 @@ import { afterEach } from 'vitest';
 afterEach(cleanup);
 
 // JSDOM exposes the element but lacks the native dialog methods.
-if (!HTMLDialogElement.prototype.showModal) {
+if (
+  typeof HTMLDialogElement !== 'undefined' &&
+  !HTMLDialogElement.prototype.showModal
+) {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
