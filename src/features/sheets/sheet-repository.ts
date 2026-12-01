@@ -5,6 +5,7 @@ import { withWorkspaceLock } from '../../db/workspace-lock';
 import {
   changeAxis,
   checkSize,
+  maxCellLength,
   newColumn,
   sheetTitle,
   SheetConflict,
@@ -14,6 +15,7 @@ import {
 import type { SheetDocument, SheetRows } from './sheet-domain';
 
 export function changedRows(before: SheetRows, after: SheetRows) {
+  if (before === after) return [];
   return [...new Set([...before.keys(), ...after.keys()])].filter(
     (row) => before.get(row) !== after.get(row),
   );
@@ -208,16 +210,32 @@ export class SheetRepository {
   }
 
   private async writeRows(
-    { workspaceId, sheetId }: Spreadsheet,
+    { workspaceId, sheetId, rowCount, columns }: Spreadsheet,
     rows: SheetRows,
     changes: number[],
   ) {
     const puts = [];
     const deletes: [string, string, number][] = [];
+    const columnIds = new Set(columns.map(({ id }) => id));
     for (const row of changes) {
       const cells = rows.get(row);
-      if (cells) puts.push({ workspaceId, sheetId, row, cells });
-      else deletes.push([workspaceId, sheetId, row]);
+      if (!cells) {
+        deletes.push([workspaceId, sheetId, row]);
+        continue;
+      }
+      if (
+        !Number.isInteger(row) ||
+        row < 0 ||
+        row >= rowCount ||
+        Object.entries(cells).some(
+          ([id, cell]) => !columnIds.has(id) || cell.raw.length > maxCellLength,
+        )
+      ) {
+        throw new SheetError(
+          'A cell is outside the worksheet or exceeds 20,000 characters.',
+        );
+      }
+      puts.push({ workspaceId, sheetId, row, cells });
     }
     if (puts.length) await this.db.spreadsheetRows.bulkPut(puts);
     if (deletes.length) await this.db.spreadsheetRows.bulkDelete(deletes);

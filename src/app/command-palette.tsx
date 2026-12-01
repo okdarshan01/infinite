@@ -17,7 +17,7 @@ import type { PlanningTitle } from '../features/planning/planning-titles';
 import type { LibraryItem, Note } from '../db/models';
 import { flushPendingEdits } from './pending-edits';
 import { useSettings } from './settings-context';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { Dialog } from '../shared/ui/dialog';
 import { Icon } from '../shared/ui/icons';
 import { navigationCommands } from './sections';
@@ -25,6 +25,7 @@ import styles from './shell.module.css';
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { workspace } = useSettings();
   const fileInput = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -65,7 +66,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       readPlanningTitles(planningRepository, workspace.workspaceId),
     ).subscribe({
       next: setPlanning,
-      error: () => setError('Goal and habit titles couldn’t be searched.'),
+      error: () =>
+        setError('Goal, habit, and sheet titles couldn’t be searched.'),
     });
     return () => subscription.unsubscribe();
   }, [workspace.workspaceId]);
@@ -75,21 +77,28 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     ...navigationCommands.map((item) => ({
       ...item,
       label:
-        item.path === '/search'
-          ? 'Search workspace'
-          : item.path === '/library'
-            ? 'Open Library'
-            : item.path === '/calendar'
-              ? 'Open Calendar'
-              : item.path === '/habits'
-                ? 'Open Habits'
-                : item.path === '/coach'
-                  ? 'Open Coach'
-                  : item.label,
+        item.path === '/sheets/all'
+          ? 'Open Sheets'
+          : item.path === '/search'
+            ? 'Search workspace'
+            : item.path === '/library'
+              ? 'Open Library'
+              : item.path === '/calendar'
+                ? 'Open Calendar'
+                : item.path === '/habits'
+                  ? 'Open Habits'
+                  : item.path === '/coach'
+                    ? 'Open Coach'
+                    : item.label,
     })),
     {
       path: '/habits?view=table',
       label: 'Open check-in table',
+      icon: 'sheets' as IconName,
+    },
+    {
+      path: '/sheets/all?new=sheet',
+      label: 'New sheet',
       icon: 'sheets' as IconName,
     },
     { path: 'add-pdf', label: 'Add PDF', icon: 'library' as IconName },
@@ -192,7 +201,15 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     }
     busy.current = true;
     try {
-      await flushPendingEdits();
+      const saved = await flushPendingEdits();
+      if (
+        !saved &&
+        pathname.startsWith('/sheets/') &&
+        pathname !== '/sheets/all'
+      ) {
+        setError('Return to the spreadsheet to review unsaved changes.');
+        return;
+      }
       if (path === 'new-note') {
         const note = await notesRepository.create(workspace.workspaceId);
         onClose();

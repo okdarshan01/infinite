@@ -177,7 +177,9 @@ function useRecords() {
 
 const matchLink = (left: RecordLink, right: RecordLink) =>
   left.kind === right.kind && left.id === right.id;
-const linkName = (link: RecordLink) => (link.kind === 'note' ? 'Note' : 'PDF');
+const recordLabels = { note: 'Note', pdf: 'PDF', sheet: 'Sheet' };
+const recordPaths = { note: '/notes/', pdf: '/library/', sheet: '/sheets/' };
+const linkName = (link: RecordLink) => recordLabels[link.kind];
 
 function LinkEditor({
   chosen,
@@ -199,15 +201,15 @@ function LinkEditor({
   return (
     <div className={styles.links}>
       <Input
-        label="Find a note or PDF"
+        label="Find a note, PDF, or sheet"
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {!records && <p role="status">Looking for notes and PDFs…</p>}
+      {!records && <p role="status">Looking for linked records…</p>}
       {records?.failed && (
         <p role="alert">
-          Notes and PDFs couldn’t be loaded. You can still save this item.
+          Link choices couldn’t be loaded. You can still save this item.
         </p>
       )}
       {records?.data &&
@@ -266,7 +268,7 @@ export function LinkFields({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        Link a note or PDF
+        Link a note, PDF, or sheet
       </Button>
       {open && <LinkEditor chosen={chosen} change={change} />}
     </div>
@@ -307,10 +309,7 @@ export function RelatedRecords({
               <li key={item.kind + item.id}>
                 {live ? (
                   <Link
-                    to={
-                      (item.kind === 'note' ? '/notes/' : '/library/') +
-                      encodeURIComponent(item.id)
-                    }
+                    to={recordPaths[item.kind] + encodeURIComponent(item.id)}
                   >
                     {linkName(item)} · {live.label}
                   </Link>
@@ -324,7 +323,7 @@ export function RelatedRecords({
           })}
         </ul>
       ) : (
-        <p>Link a note or PDF to keep related work close.</p>
+        <p>Link a note, PDF, or sheet to keep related work close.</p>
       )}
     </div>
   );

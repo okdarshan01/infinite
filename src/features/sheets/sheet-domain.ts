@@ -60,7 +60,12 @@ export function newColumn(
   header = columnLetter(index),
   kind: CellKind = 'text',
 ): SpreadsheetColumn {
-  return { id: crypto.randomUUID(), header, width: 144, kind };
+  // IDs are sheet-scoped. Compact random IDs keep dense sparse-row exports below the area ceiling.
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const id = btoa(String.fromCharCode(...bytes))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_');
+  return { id, header, width: 144, kind };
 }
 
 export function updateCells(

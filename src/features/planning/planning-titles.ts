@@ -1,4 +1,5 @@
 import type { PlanningRepository } from '../../db/planning-repository';
+import { sheetRepository } from '../sheets/sheet-repository';
 import type { IconName } from '../../shared/ui/icons';
 
 export interface PlanningTitle {
@@ -12,9 +13,10 @@ export async function readPlanningTitles(
   repository: PlanningRepository,
   workspaceId: string,
 ): Promise<PlanningTitle[]> {
-  const [goals, sheet] = await Promise.all([
+  const [goals, sheet, spreadsheets] = await Promise.all([
     repository.goals(workspaceId),
     repository.habitSheet(workspaceId),
+    sheetRepository.list(workspaceId),
   ]);
   return [
     ...goals.map((goal): PlanningTitle => ({
@@ -23,6 +25,14 @@ export async function readPlanningTitles(
       path: '/goals/' + goal.goalId,
       label: goal.title,
     })),
+    ...spreadsheets
+      .filter((entry) => !entry.trashedAt && !entry.archived)
+      .map((entry): PlanningTitle => ({
+        group: 'Sheets',
+        icon: 'sheets',
+        path: '/sheets/' + entry.sheetId,
+        label: entry.title,
+      })),
     ...(sheet
       ? [
           {

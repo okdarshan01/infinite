@@ -89,9 +89,11 @@ test('creates and completes a dated goal with milestones and keeps a removed not
   const create = page.getByRole('dialog', { name: 'New goal' });
   await create.getByLabel('Goal title').fill('Finish the study guide');
   await create.getByLabel('Target date').fill('2026-12-05');
-  await create.getByRole('button', { name: 'Link a note or PDF' }).click();
   await create
-    .getByRole('searchbox', { name: 'Find a note or PDF' })
+    .getByRole('button', { name: 'Link a note, PDF, or sheet' })
+    .click();
+  await create
+    .getByRole('searchbox', { name: 'Find a note, PDF, or sheet' })
     .fill('synthetic reading');
   await create
     .getByRole('button', { name: 'Note · A synthetic reading note' })

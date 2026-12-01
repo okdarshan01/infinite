@@ -32,6 +32,8 @@ const LibrarySearchResults = lazy(
 );
 
 const GoalsScreen = lazy(() => import('../features/goals/goals-screen'));
+const SheetsList = lazy(() => import('../features/sheets/sheet-list'));
+const SheetScreen = lazy(() => import('../features/sheets/sheet-screen'));
 const HabitsScreen = lazy(() => import('../features/habits/habits-screen'));
 const CalendarScreen = lazy(
   () => import('../features/calendar/calendar-screen'),
@@ -164,6 +166,22 @@ export function AppRoutes() {
                 element={
                   <Suspense fallback={<Skeleton label="Opening goals" />}>
                     <GoalsScreen />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/sheets/all"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening sheets" />}>
+                    <SheetsList />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/sheets/:sheetId"
+                element={
+                  <Suspense fallback={<Skeleton label="Opening spreadsheet" />}>
+                    <SheetScreen />
                   </Suspense>
                 }
               />
