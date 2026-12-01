@@ -361,6 +361,8 @@ test('restores an older schema while offline through the mobile keyboard path', 
 
 test('uses a quiet reminder on Today and Settings and erases only after strong confirmation', async ({
   page,
+  context,
+  baseURL,
 }) => {
   await openWorkspace(page);
   await importPdf(page);
@@ -395,6 +397,11 @@ test('uses a quiet reminder on Today and Settings and erases only after strong c
   await reminder.getByRole('button', { name: 'Remind me later' }).click();
   await expect(reminder).toHaveCount(0);
   await openBackup(page);
+  const other = await context.newPage();
+  await other.goto(baseURL! + '#/notes');
+  await expect(
+    other.getByRole('heading', { name: 'Notes', exact: true }),
+  ).toBeVisible();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.evaluate(async () => {
     sessionStorage.setItem('infinite:tab-draft:synthetic', 'working copy');
@@ -418,6 +425,10 @@ test('uses a quiet reminder on Today and Settings and erases only after strong c
   await expect(
     page.getByText('Your workspace data has been erased.'),
   ).toBeVisible();
+  await expect(
+    other.getByText('Your workspace data has been erased.'),
+  ).toBeVisible();
+  await other.close();
   expect(
     await page.evaluate(async () => ({
       draft: sessionStorage.getItem('infinite:tab-draft:synthetic'),

@@ -241,6 +241,7 @@ function indexedMigration(transaction: Transaction): Migration {
 type EntityKey = [workspaceId: string, entityId: string];
 
 export class WorkspaceDatabase extends Dexie {
+  private resetInProgress?: Promise<void>;
   declare workspaceGenerations: Table<WorkspaceGeneration, string>;
   declare deviceMeta: Table<DeviceMeta, 'device'>;
   declare deviceSettings: Table<DeviceSettings, 'device'>;
@@ -299,5 +300,40 @@ export class WorkspaceDatabase extends Dexie {
           .add({ workspaceId, formatVersion: 1, onboarded: false }),
       ]);
     });
+  }
+
+  waitForReset() {
+    return this.resetInProgress;
+  }
+
+  async resetStorage(
+    afterDelete: () => Promise<void>,
+    waitingForConnections: () => void,
+  ) {
+    let release!: () => void;
+    this.resetInProgress = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    try {
+      // Drain active reads before closing. Settings waits until the new database is ready.
+      await this.transaction('rw', this.tables, () =>
+        this.deviceMeta.get('device'),
+      );
+      this.close();
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const request = indexedDB.deleteDatabase(this.name);
+          request.onblocked = waitingForConnections;
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => resolve();
+        });
+        await afterDelete();
+      } finally {
+        await this.open();
+      }
+    } finally {
+      this.resetInProgress = undefined;
+      release();
+    }
   }
 }

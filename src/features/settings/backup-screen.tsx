@@ -289,7 +289,13 @@ export default function BackupScreen() {
         throw new BackupError(
           'Some edits couldn’t be saved. Close any unsaved work or try again.',
         );
-      await eraseWorkspace(database, erase, signal, clearDeviceCopies);
+      await eraseWorkspace(database, erase, signal, clearDeviceCopies, () =>
+        progress(
+          'Waiting for another Liminal tab to close its data connection',
+          0,
+          0,
+        ),
+      );
       latestRestore = undefined;
       handleErasureResult();
     });

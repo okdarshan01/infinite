@@ -307,17 +307,15 @@ export function eraseWorkspace(
   observed: WorkspaceVersion,
   signal: AbortSignal,
   clearDevice: () => Promise<void>,
+  waitingForConnections: () => void = () => {},
 ) {
   return operation('erase', signal, async (commit) => {
     matchWorkspace(await activeVersion(db), observed);
     signal.throwIfAborted();
-    await db.delete();
-    commit();
-    try {
+    await db.resetStorage(async () => {
+      commit();
       await clearDevice();
-    } finally {
-      await db.open();
-    }
+    }, waitingForConnections);
   });
 }
 

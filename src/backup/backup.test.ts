@@ -354,6 +354,41 @@ describe('transactional replacement', () => {
     expect(await db.notes.count()).toBe(1);
   });
 
+  it('keeps settings reads paused until a physical erase has created the fresh database', async () => {
+    const db = await database();
+    await seed(db);
+    const previous = await activeVersion(db);
+    let deleting!: () => void;
+    let finish!: () => void;
+    const deletingNow = new Promise<void>((resolve) => {
+      deleting = resolve;
+    });
+    const beforeRestart = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const erasing = eraseWorkspace(db, previous, signal(), async () => {
+      deleting();
+      await beforeRestart;
+    });
+    await deletingNow;
+    const observed = vi.fn();
+    const settings = new SettingsRepository(db).read().then(observed);
+    await Promise.resolve();
+    expect(observed).not.toHaveBeenCalled();
+    finish();
+    await erasing;
+    await settings;
+    expect(observed).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspace: expect.objectContaining({ onboarded: false }),
+      }),
+    );
+    expect((await activeVersion(db)).workspaceId).not.toBe(
+      previous.workspaceId,
+    );
+    expect(await db.notes.count()).toBe(0);
+  });
+
   it('keeps backup bookkeeping and the workspace unchanged on cancellation', async () => {
     const db = await database();
     await seed(db);
