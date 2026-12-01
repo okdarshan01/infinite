@@ -6,7 +6,7 @@
 | Date | 1 December 2026 |
 | Model | Codex, based on GPT-6. The exact variant was unavailable in this session. |
 | Capabilities used | Repository and dependency inspection, TypeScript, React, IndexedDB and Web Locks, synthetic data generation, Vitest and Testing Library, Playwright and axe, browser process measurement, Git, and GitHub CLI. |
-| Starting point | `main` at `ccc03b21` after the PDF.js security PR #9 merged. |
+| Starting point | `main` at `ccc03b21` after the PDF.js security PR #9 merged. Rebased to `b32f0d68`, including its Router, Vitest, jsdom, Node types, and PWA dependency updates. |
 
 ## Work completed
 
@@ -19,13 +19,14 @@
 
 - The owner approved per-area files in place of one `records.json`. A 12 MiB per-area limit has a file-specific error. The 16 MiB combined structured limit, 50 MiB per PDF, 512 MiB payload limit, and 128 MiB buffered-download limit remain in force.
 - The earlier plan included full backup and replacement. Milestone 8 also covers optional sections, keyboard launch commands, in-app reminders, and local erasure. Merge restore remains deferred. Archives use plaintext ZIP. Passphrase encryption remains deferred.
+- The reminder starts 14 local days after the last recorded backup or workspace creation if a backup has never been made. A snooze lasts seven days.
 - Exports flush pending edits in the initiating tab and use an exclusive, consistent snapshot of committed records across tabs. Browser fallback records completion when the archive is prepared and the download is handed to the browser. The browser manages the final save destination.
 - A safety copy of the previous workspace is optional after explicit acknowledgment. Replacement requires space for both generations during staging. An offline browser can still show first run immediately after erase. Reloading offline after cache removal requires a fresh online installation.
 
 ## Verification
 
-- Node 24.22.3 passed formatting, ESLint, strict TypeScript, the production build, and 200 Vitest unit and component tests. The production npm audit reported zero vulnerabilities.
-- All 59 Playwright tests passed in Chrome. Backup coverage includes clean-profile restore, a safety download, corrupt and unsupported files, cancellation, multi-tab replacement, offline mobile keyboard use, older-schema migration, reminders, and erasure with unrelated cache and storage preservation.
+- Node 24.22.3 passed formatting, ESLint, strict TypeScript, the production build, and 201 Vitest unit and component tests. The final verification used a clean locked install after rebasing. The production npm audit reported zero vulnerabilities.
+- All 59 Playwright tests passed in Chrome. Backup coverage includes clean-profile restore, a safety download, corrupt and unsupported files, cancellation, multi-tab replacement, offline mobile keyboard use, older-schema migration, reminders, and erasure with a second tab open and unrelated cache and storage preservation.
 - Axe reported zero violations for Backup, restore preview, and erase dialogs in both themes. The monitored recovery flows reported no browser errors or warnings and made no off-origin requests. The isolated Coach test exported real mock conversation records with their configured synthetic session key absent from the complete archive bytes.
 
 ## Performance
@@ -34,10 +35,10 @@ Chrome 156.0.8078.47 on Ubuntu 24.04.5 and an Intel Core i5-11300H ran the produ
 
 | Library size and operation | Time | Browser RSS baseline → sampled peak | Rendered frames | Longest sampled frame gap |
 | --- | ---: | ---: | ---: | ---: |
-| 100 MiB · download | 1.39 s | 998 → 1,294 MiB | 63 | 117 ms |
-| 100 MiB · validate and replace | 2.61 s | 1,277 → 1,330 MiB | 132 | 83 ms |
-| 200 MiB · stream to file | 1.88 s | 1,043 → 1,300 MiB | 113 | 17 ms |
-| 200 MiB · validate and replace | 4.20 s | 1,300 → 1,607 MiB | 206 | 67 ms |
+| 100 MiB · download | 1.39 s | 993 → 1,272 MiB | 73 | 67 ms |
+| 100 MiB · validate and replace | 2.50 s | 1,263 → 1,265 MiB | 124 | 67 ms |
+| 200 MiB · stream to file | 1.99 s | 1,043 → 1,287 MiB | 121 | 17 ms |
+| 200 MiB · validate and replace | 4.23 s | 1,287 → 1,585 MiB | 207 | 67 ms |
 
 RSS is the sum of Chrome process resident memory sampled every 125 ms. It includes browser overhead and may count shared pages more than once. Frame observations show the UI continued rendering through each operation. The workload uses valid synthetic PDF padding and is a size test rather than a limit on arbitrary PDF parsing time.
 

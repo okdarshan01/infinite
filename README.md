@@ -68,7 +68,7 @@ Open **Settings → Open backup and restore**, or choose **Back up my data** fro
 
 Keep the backup somewhere you control, such as an encrypted drive or secure folder. The archive contains personal data in plaintext. Use the Backup screen or **Restore a backup** from the welcome page to choose a file, review its contents, and replace a workspace. Download a safety backup before replacement if you may need the work currently in this browser. Restore works offline and keeps local appearance settings.
 
-Liminal can show a reminder on Today or in Settings after 14 days without a backup. You can snooze it or turn it off. The separate erase action removes the local workspace after typed confirmation. It offers a safety copy first. [Backup format](docs/backup-format.md)
+Liminal can show a reminder on Today or in Settings after 14 days without a backup. You can snooze it for seven days or turn it off. The separate erase action removes the local workspace after typed confirmation. It offers a safety copy first. [Backup format](docs/backup-format.md)
 
 ## Known limitations
 
