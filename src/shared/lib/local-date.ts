@@ -133,6 +133,31 @@ export function localDateAt(instant: Date, timeZone: string): LocalDate {
   return dateKey(part('year'), part('month'), part('day'));
 }
 
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+export function localDayFraction(instant: Date, timeZone: string) {
+  let formatter = timeFormatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-GB-u-nu-latn', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    timeFormatters.set(timeZone, formatter);
+  }
+  const parts = formatter.formatToParts(instant);
+  const value = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return (
+    (value('hour') * 3600 +
+      value('minute') * 60 +
+      value('second') +
+      instant.getUTCMilliseconds() / 1000) /
+    86400
+  );
+}
+
 export interface DayClock {
   now(): Date;
   timeZone(): string;
