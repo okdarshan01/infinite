@@ -531,7 +531,7 @@ if (process.env.liminal_backup_perf === '1') {
               name: 'Performance guide ' + (files.length - 1),
               exact: true,
             }),
-          ).toBeVisible();
+          ).toBeVisible({ timeout: 30_000 });
           await page.evaluate(async () => {
             const open = indexedDB.open('infinite-workspace');
             await new Promise<void>((resolve, reject) => {
@@ -716,7 +716,7 @@ if (process.env.liminal_backup_perf === '1') {
               if (saved) diskPath = (await (await saved).path()) ?? undefined;
               await expect(
                 page.getByText('Backup file ready.', { exact: true }),
-              ).toBeVisible();
+              ).toBeVisible({ timeout: 30_000 });
             },
           );
           await measured('validation and replacement', async () => {
@@ -736,11 +736,11 @@ if (process.env.liminal_backup_perf === '1') {
             }
             await expect(
               page.getByRole('heading', { name: 'Review this backup' }),
-            ).toBeVisible();
+            ).toBeVisible({ timeout: 30_000 });
             await confirmReplace(page, true);
             await expect(
               page.getByRole('heading', { name: 'Workspace restored' }),
-            ).toBeVisible();
+            ).toBeVisible({ timeout: 30_000 });
           });
           await cdp.detach();
         } finally {

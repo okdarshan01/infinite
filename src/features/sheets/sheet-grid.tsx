@@ -21,8 +21,18 @@ import styles from './sheets.module.css';
 
 const rowHeight = 36;
 const rowHeaderWidth = 52;
-const overscan = 5;
+const rowOverscan = 5;
+const columnOverscan = 288;
 const editableKeys = ['Enter', 'F2'];
+
+function viewportBounds(element: HTMLDivElement) {
+  return {
+    top: element.scrollTop,
+    left: element.scrollLeft,
+    height: element.clientHeight,
+    width: element.clientWidth,
+  };
+}
 
 export function selectionPositions(selection: Selection, visible: number[]) {
   const indexes = [
@@ -83,16 +93,21 @@ export function SheetGrid({
   const { doc } = session;
   const { columns } = doc.sheet;
   const id = useId();
-  const [position, setPosition] = useState({ top: 0, height: 420 });
+  const [position, setPosition] = useState({
+    top: 0,
+    left: 0,
+    height: 420,
+    width: 900,
+  });
   const [edit, setEdit] = useState<{ point: CellPosition; raw: string }>();
   const editor = useRef<HTMLTextAreaElement>(null);
   const editingCell = edit !== undefined;
   const cursor = selection.active;
   const activeIndex = visible.indexOf(cursor.row);
-  const start = Math.max(0, Math.floor(position.top / rowHeight) - overscan);
+  const start = Math.max(0, Math.floor(position.top / rowHeight) - rowOverscan);
   const end = Math.min(
     visible.length,
-    start + Math.ceil(position.height / rowHeight) + 2 * overscan,
+    start + Math.ceil(position.height / rowHeight) + 2 * rowOverscan,
   );
   const pinned = doc.sheet.frozen && visible[0] === 0;
   const shown = new Set(visible.slice(start, end));
@@ -103,10 +118,17 @@ export function SheetGrid({
   const selected = selectionPositions(selection, visible);
   const selectedRows = new Set(selected.rows);
   const available = visible.length > 0;
-  const width = columns.reduce(
-    (sum, column) => sum + column.width,
-    rowHeaderWidth,
-  );
+  let width = rowHeaderWidth;
+  const shownColumns = columns.flatMap((column, index) => {
+    const start = width;
+    width += column.width;
+    const nearViewport =
+      width >= position.left + rowHeaderWidth - columnOverscan &&
+      start <= position.left + position.width + columnOverscan;
+    return nearViewport || index === edit?.point.column
+      ? [{ column, index }]
+      : [];
+  });
   const metrics = {
     '--sheet-width': width + 'px',
     '--row-height': rowHeight + 'px',
@@ -141,8 +163,7 @@ export function SheetGrid({
   useLayoutEffect(() => {
     const viewport = grid.current;
     if (!viewport) return;
-    const measure = () =>
-      setPosition({ top: viewport.scrollTop, height: viewport.clientHeight });
+    const measure = () => setPosition(viewportBounds(viewport));
     const observer = new ResizeObserver(measure);
     observer.observe(viewport);
     measure();
@@ -393,7 +414,7 @@ export function SheetGrid({
         >
           {row + 1}
         </button>
-        {columns.map(({ id, kind }, column) => {
+        {shownColumns.map(({ column: { id, kind }, index: column }) => {
           const cell = cellAt(doc, row, column);
           const point = { row, column };
           const name = columnLetter(column) + (row + 1);
@@ -418,6 +439,7 @@ export function SheetGrid({
                 editing ? name : name + (display ? ', ' + display : ', empty')
               }
               className={styles.cell}
+              style={{ gridColumn: column + 2 }}
               data-active={focused || undefined}
               data-kind={kind}
               data-bold={cell.bold || undefined}
@@ -512,7 +534,11 @@ export function SheetGrid({
         aria-colcount={columns.length + 1}
         aria-multiselectable="true"
         aria-activedescendant={
-          shown.has(cursor.row) && !edit ? cellId(cursor) : undefined
+          shown.has(cursor.row) &&
+          shownColumns.some(({ index }) => index === cursor.column) &&
+          !edit
+            ? cellId(cursor)
+            : undefined
         }
         tabIndex={0}
         className={styles.viewport}
@@ -522,12 +548,7 @@ export function SheetGrid({
         onCut={(event) => copy(event, true)}
         onPaste={paste}
         onScroll={(event) => {
-          const { scrollTop: top, clientHeight: height } = event.currentTarget;
-          setPosition((previous) =>
-            previous.top === top && previous.height === height
-              ? previous
-              : { top, height },
-          );
+          setPosition(viewportBounds(event.currentTarget));
         }}
       >
         <div role="row" aria-rowindex={1} className={styles.gridHeader}>
@@ -545,7 +566,7 @@ export function SheetGrid({
           >
             ↘
           </button>
-          {columns.map((column, index) => (
+          {shownColumns.map(({ column, index }) => (
             <button
               key={column.id}
               type="button"
@@ -553,6 +574,7 @@ export function SheetGrid({
               aria-colindex={index + 2}
               tabIndex={-1}
               className={styles.columnHeading}
+              style={{ gridColumn: index + 2 }}
               onClick={() => {
                 if (!available) return;
                 select({

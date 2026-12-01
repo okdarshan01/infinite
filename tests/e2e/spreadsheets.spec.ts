@@ -364,6 +364,7 @@ if (process.env.liminal_sheet_perf === '1') {
     const openMs = performance.now() - opening;
     const scroll = await grid.evaluate(async (element) => {
       const times: number[] = [];
+      let mountedCells = 0;
       for (let step = 0; step < 65; step++) {
         const start = performance.now();
         element.scrollTop =
@@ -372,11 +373,12 @@ if (process.env.liminal_sheet_perf === '1') {
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
         );
         times.push(performance.now() - start);
+        mountedCells = Math.max(
+          mountedCells,
+          element.querySelectorAll('[role=gridcell]').length,
+        );
       }
-      return {
-        p95TwoFramesMs: times.sort((a, b) => a - b)[61],
-        mountedCells: element.querySelectorAll('[role=gridcell]').length,
-      };
+      return { p95TwoFramesMs: times.sort((a, b) => a - b)[61], mountedCells };
     });
     const save = performance.now();
     await grid.press('Control+End');
